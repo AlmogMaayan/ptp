@@ -105,7 +105,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
    folder that has already been planned or brainstormed is never touched by this step.
 1. **Decompose.** Invoke the `ptp:plan-multiple` skill with `$ARGUMENTS` **plus the resolved `parallel` posture** as an explicit input (the token was already parsed and stripped by `commands/full.md`; never re-parse it here). **When Phase 0 ran**, hand `plan-multiple` Phase 0's **change id** in place of the free text — for a fresh request that is the container id, so `plan-multiple` runs in container mode; passing the text again would allocate a second epic and orphan the reviewed brainstorm. **When a `/ptp:full` invocation carried a `scout:` token** (stripped by `commands/full.md`; `/ptp:full-plan` strips none, so its `$ARGUMENTS` already holds it and nothing is re-appended), re-append that token verbatim to the text handed to `plan-multiple` (its own parse consumes it); with no token, append nothing. Take the slice set — every slice's full `XXXX_NN_<desc>` change id, its one-line scope, **and** its declared dependencies (step 3's parallel-path recheck walks those dependency edges) — from `plan-multiple`'s **step-6 report**, the deterministic ascending-change-id report it emits after joining its members, exactly as `commands/full-plan.md` step 1 specifies. Do **not** re-derive the set from `npx -y openspec list`, and do **not** parse the internal `PLAN-MULTIPLE-SLICES` / `PLAN-MULTIPLE-FALLBACK` beat sentinels — they are `plan-multiple`'s own beat-2 → beat-3 handoff, not its return to a caller. **Single-change fallback:** if the work is one coherent unit, `plan-multiple` falls back to one `/ptp:plan` and reports exactly one id — that is fine, the slice set is one id. The slice set is **story ids only**: an epic container is never in it, so it is never plan-reviewed, applied, or handed to Phase B. If `plan-multiple` reports a refusal, or reports any slice as failed, unsuccessful, or cross-reference-unverified, **STOP** before step 2 and do not enter the apply phase. A slice that returned `NEEDS SPLIT` is none of these: it goes to the planner trigger below.
 
-   **`NEEDS SPLIT` is a decomposition instruction, never a failure and never a silent stop — and Phase A performs the re-cut itself (the planner trigger).** If `plan-multiple`'s report names any slice that returned `NEEDS SPLIT` (a slice that is still more than one unit of work), do **not** stop and do not ask the user to run the re-cut. Before step 2, walk the slice set in **ascending change id order** and re-cut each `NEEDS SPLIT` slice it meets, one at a time, via *Auto re-cut* under step 3 — its **planner trigger**, which is always on and reads no configuration key. A child id such as `0099_02_01` sorts after `0099_02` and before `0099_03`, so the walk reaches a fresh child before the next original slice: a child whose own `/ptp:plan` returned `NEEDS SPLIT` is re-cut in turn, depth-first per lineage, under that step's shared caps. Step 2 starts only when no slice in the set stands as `NEEDS SPLIT`. Never re-run the slice unchanged, and never plan-review a slice that was never planned. **Do not delete or move the un-planned slice's folder here**: the re-cut owns the parent's replacement (`ptp-change-selector` §4b), and it needs the brainstorm still in place.
+   **`NEEDS SPLIT` is a decomposition instruction, never a failure and never a silent stop — and Phase A performs the re-cut itself (the planner trigger).** If `plan-multiple`'s report names any slice that returned `NEEDS SPLIT` (a slice that is still more than one unit of work), do **not** stop and do not ask the user to run the re-cut. Before step 2, walk the slice set in **ascending change id order** and re-cut each `NEEDS SPLIT` slice it meets, one at a time, via *Auto re-cut* under step 3 — its **planner trigger**, which is always on and reads no configuration key. A child id such as `0099_02_01` sorts after `0099_02` and before `0099_03`, so the walk reaches a fresh child before the next original slice: a child whose own `/ptp:plan` returned `NEEDS SPLIT` is re-cut in turn, depth-first per lineage, under that step's shared caps. Step 2 starts only when no slice in the set stands as `NEEDS SPLIT`. Then the opus trigger's one pass (*Auto re-cut*) runs, and only then step 2. Never re-run the slice unchanged, and never plan-review a slice that was never planned. **Do not delete or move the un-planned slice's folder here**: the re-cut owns the parent's replacement (`ptp-change-selector` §4b), and it needs the brainstorm still in place.
 
    **A stopped planner trigger lineage STOPs before step 2.** The first lineage stop — a cap, an id already re-cut this run, the folderless guard, or a single-change fallback whose plan returns `NEEDS SPLIT` again (all under *Auto re-cut*) — ends step 1, fail-fast: do not enter step 2 or the apply phase. Report every slice still standing as `NEEDS SPLIT` as the **success state it is**, separately from the failures above: name each such slice, reproduce its proposed **child ids** and their one-line scopes verbatim, state the reason auto re-cut stopped, and recommend `/ptp:plan-multiple <that-slice-id>` — `plan-multiple`'s **re-cut** mode, which replaces that slice with its children in place per `ptp-change-selector` §4b. A planner trigger re-cut that reports a refusal, a failed or cross-reference-unverified member, or its implementation-already-started STOP likewise **STOPs** before step 2, reported exactly as for the first decomposition above.
 2. **Plan-review the slices.** Each slice's plan review is one `ptp:review-plan-full` run (two-phase main-agent→reviewer-agent artifact-review loop; default `roles.main=claude`: Claude→Codex) run to its terminal state. Which path is taken mirrors `commands/full-plan.md` step 2 exactly — assert the four `ptp-parallel-fanout` safety conditions (per-slice artifact **and** `openspec/changes/<id>/stages/` marker writes, so there is no shared review store; the branch guard already run once in the outer session; results sorted by ascending change id; gate applied after the join), then resolve the effective decision from the `parallel` input and downgrade it to serial if any condition is unestablished:
@@ -121,7 +121,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
 
    Under fan-out the Phase-B block is **strengthened, never relaxed**: the gate now sees **every** slice's outcome — including any slice made non-green by its recheck — before deciding, instead of short-circuiting on the first failure, so it names every problem the user must fix rather than only the earliest one. A non-green slice **anywhere** in the joined set prevents Phase B entirely.
 
-   **Auto re-cut (two triggers, one procedure).** Two triggers hand a slice to this one procedure,
+   **Auto re-cut (three triggers, one procedure).** Three triggers hand a slice to this one procedure,
    which re-cuts it instead of stopping the run — subject to the guards and recursion caps below:
 
    - **Planner trigger — always on.** A slice whose own `/ptp:plan` returned `NEEDS SPLIT`, named in a
@@ -134,6 +134,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
      `ARTIFACT BUDGET EXCEEDED` or `PHASE 2 ARTIFACT BUDGET EXCEEDED` is **not** treated as a
      run-stopping failure. With the value `false`, a budget halt STOPs the run exactly as before this
      change — a re-cut child's budget halt included.
+  - **Opus trigger — always on, optional.** One pass between step 1 and step 2 offers each slice whose effort.md line 1 is an explicit opus to /ptp:plan-multiple <id> with the opus re-cut input. It reads no configuration key, and an attempt that changes nothing never stops the run. Contract: skills/ptp-full/references/opus-recut.md.
 
    Invoke `/ptp:plan-multiple <that-slice-id>` in **re-cut mode**, with the resolved **`parallel`
    posture** as an explicit input exactly as step 1 passes it (never a re-parsed token), and take its
@@ -141,7 +142,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
    dependency it repointed, and where each moved artifact — `brainstorm.md`, `analysis.md` — landed).
    A re-cut that reports a refusal, a failed or cross-reference-unverified member, or its
    implementation-already-started STOP **STOPs** the run, reported exactly as step 1 reports the first
-   decomposition's.
+   decomposition's. An opus-trigger attempt that changed nothing is a no-op instead (references/opus-recut.md).
 
    - **If it splits** (the normal outcome), splice the children into the slice set at the parent's own
      position in ascending story order (`ptp-change-selector` §4b — children inherit the parent's
@@ -176,7 +177,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
 
    **Recursion safety — two guards and two caps, checked before every auto re-cut by either
    trigger.** A lineage that any of them stops **falls back to stopping**: in step 1 that is step 1's
-   lineage STOP (a standing `NEEDS SPLIT`); in step 3 it is today's plan-convergence STOP.
+   lineage STOP (a standing `NEEDS SPLIT`); in step 3 it is today's plan-convergence STOP. The opus trigger declines instead (references/opus-recut.md).
    - **No id is re-cut twice.** Phase A keeps the set of ids it has re-cut in this invocation. An id
      in that set is never handed to `/ptp:plan-multiple` again, whatever the trigger: its lineage
      stops instead. This also stops a budget-trigger re-cut of a slice whose planner-trigger re-cut fell
@@ -192,7 +193,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
      children are depth 2. A depth-2 slice needing another re-cut — by its own `NEEDS SPLIT` or by a
      budget halt — would require depth 3 and instead **falls back to stopping** for that lineage. This
      cap is checked directly — the depth of the slice about to be re-cut is always already known — and
-     never needs an estimate.
+     never needs an estimate. An opus split adds no depth: its children keep the parent's.
    - **Total growth cap, one budget for both triggers, checked in two passes because the child count is
      unknown before `/ptp:plan-multiple` runs (and its re-cut mode replaces the parent before returning
      it).** `/ptp:plan-multiple`'s own hard rule guarantees **at least two** children on a split (never
@@ -208,10 +209,10 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
      exist on disk would be strictly worse — but the terminal report **names the cap as exceeded** for
      that lineage's growth (see *Terminal report*) and **no further slice in this run may be
      auto-re-cut** by either trigger, cap or no cap, for the remainder of this invocation: one over-cap
-     surprise is tolerated and disclosed, never compounded.
+     surprise is tolerated and disclosed, never compounded. An opus split's net growth is left out of the total in both checks, so it never sets this lock.
    - Any guard or cap firing reports it and the lineage plainly (see *Terminal report*) and recommends
      the manual `/ptp:plan-multiple <that-slice-id>` command — identical to an un-recut halt's report,
-     just naming the reason auto re-cut stopped rather than never having tried.
+     just naming the reason auto re-cut stopped rather than never having tried. An opus-trigger decline stops no lineage, so it reports and recommends nothing.
 
    **Both gate paths, one content.** The auto-recut step runs **identically** on the serial and
    parallel paths: same triggers, same scope decision, same guards, same splice rule, same caps, same
@@ -284,15 +285,23 @@ Report at whichever terminal point is reached:
 
 - **Auto re-cut slices** — rendered on **every** STOP report (Phase A step 1's lineage and re-cut
   failure STOPs included) and on the ran-to-completion report whenever any auto re-cut ran during this
-  invocation (never rendered when none did). For each auto-recut parent, name: the trigger that fired
-  — `NEEDS SPLIT` for the planner trigger, or the budget halt's terminal state verbatim
-  (`ARTIFACT BUDGET EXCEEDED` / `PHASE 2 ARTIFACT BUDGET EXCEEDED`) for the budget trigger — the parent
+  invocation, an `opus` fallback or failed attempt included (never rendered when none did). For each auto-recut parent, name: the trigger that fired
+  — `NEEDS SPLIT` for the planner trigger, the budget halt's terminal state verbatim
+  (`ARTIFACT BUDGET EXCEEDED` / `PHASE 2 ARTIFACT BUDGET EXCEEDED`) for the budget trigger, or `opus`
+  for the opus trigger (defined in `skills/ptp-full/references/opus-recut.md`) — the parent
   id, its children ids and one-line scopes (or, for a planner-trigger fallback, the one id it kept),
   and where each moved artifact (`brainstorm.md`, `analysis.md`) landed — relayed **verbatim** from
-  that triggering `plan-multiple` re-cut's own step-6 report, never summarized or re-derived. When a
+  that triggering `plan-multiple` re-cut's own step-6 report, never summarized or re-derived.
+  For an `opus` split, also relay each child's own apply rating from that report, and mark **kept**
+  each successfully planned child rated `opus` or whose `proposal.md` `## Build state` declares
+  `RED`. Name each `opus` fallback (its id, kept at its rating) and each failed `opus` attempt — one
+  that reached `/ptp:plan-multiple`, neither split nor fell back, and did not STOP the run — with its
+  id and the reason the re-cut reported. When a
   lineage stopped on a guard or a recursion cap, name it (an id already re-cut, the folderless guard,
   per-lineage depth, or total growth) and the lineage it stopped, exactly as the *Plan-convergence
-  STOP* bullet's recommendation names the fallback manual command. Silence here would hide exactly the
+  STOP* bullet's recommendation names the fallback manual command.
+  No `opus` decline, fallback or failed attempt is named as a stopped lineage or recommends
+  `/ptp:plan-multiple <id>`, and a decline that never reached `/ptp:plan-multiple` is not named. Silence here would hide exactly the
   kind of automatic epic restructuring a user must be able to see and undo.
 
 ## Model/effort posture
@@ -308,6 +317,7 @@ There is **no effort gate** and no model/effort-switch suggestion. The plan phas
 - **`NEEDS SPLIT` from Phase A is a re-cut instruction, performed by Phase A itself and never a silent failure.** Phase A re-cuts every `NEEDS SPLIT` slice by *Auto re-cut*'s planner trigger — always on, one at a time in ascending change id order, before any plan review, under the shared guards and caps. A slice still standing as `NEEDS SPLIT` after its lineage stopped was not planned, so Phase A stops and Phase B is not entered; report it as a success with its proposed child ids, the reason auto re-cut stopped, and the manual `/ptp:plan-multiple <that-slice-id>`. Never treat it as a refusal, never let it pass the gate, never re-cut an id twice in one invocation, and never renumber a sibling to accommodate it — the children take the parent's own position (`ptp-change-selector` §4b).
 - **The plan-convergence gate blocks the apply phase.** Enter the apply phase only if **every** slice reached a green state (`BOTH PHASES DONE` or `PHASE 1 DONE — CODEX SKIPPED`). If any slice ends in `ITERATION CAP REACHED` (Phase-1 cap), `PHASE 2 ITERATION CAP REACHED` (Phase-2 cap), `ARTIFACT BUDGET EXCEEDED`, or `PHASE 2 ARTIFACT BUDGET EXCEEDED`, do not apply any code — STOP after the plan phase and report. A `PHASE 1 DONE — CODEX SKIPPED` slice is converged and does NOT block the apply phase. **This is evaluated over the whole set on both paths**: on the parallel path that means the joined set as updated by the post-join cross-slice recheck, so a non-green slice *anywhere* in it blocks Phase B — the block is strengthened by fan-out, never relaxed. **Exception:** with `review.autoRecutOnBudgetExceeded = true`, a slice ending in either budget-exceeded state is first offered to the auto re-cut step (above) — it blocks Phase B only after one of that step's guards or recursion caps stops its lineage; `ITERATION CAP REACHED` and `PHASE 2 ITERATION CAP REACHED` are never offered to auto re-cut and always block Phase B directly.
 - **`review.autoRecutOnBudgetExceeded` is a plan-review-only, capped, path-symmetric setting.** It keys only *Auto re-cut*'s budget trigger, which fires for exactly `ARTIFACT BUDGET EXCEEDED` / `PHASE 2 ARTIFACT BUDGET EXCEEDED` and never for an iteration cap; the planner trigger (a slice's own `/ptp:plan` returning `NEEDS SPLIT`) reads no key and is always on. Both triggers share one per-lineage depth cap of 2 and one total growth cap of `max(originalCount*3, originalCount+2)`; the step behaves identically on the serial and parallel gate paths; and it never touches `ptp-full-apply`'s apply-convergence gate. See *Auto re-cut* under Phase A step 3 for the full contract.
+- **An opus attempt that changes nothing never stops a run.** It reads no key and runs once between step 1 and step 2. A guard, cap, fallback or unchanged failure is a no-op with no STOP and no manual command. Its split is an ordinary re-cut that the other triggers' cap checks ignore. See references/opus-recut.md.
 - **Phase A's paths differ only in join point, never in verdict.** On the serial path the gate is applied after each slice and fails fast; on the parallel path every member is joined, the post-join cross-slice recheck runs, and only then does the gate apply. The decision rule — every slice green — is identical, and the parallel path never reaches Phase B without the recheck having run first.
 - **Consume the `ptp-parallel-fanout` contract in Phase A; never redefine it.** Cite the skill for the four conditions, the config resolution, the cap and its batching, the aggregation rule, and the join-then-gate rule. With the shipped default `parallel.mode` = `off`, with `parallel:off`, or with any condition unestablished, Phase A's per-slice reviews run serially in ascending story order exactly as before this change — that path stays live and is never bypassed.
 - **The parallel posture never reaches the apply phase.** It is a Phase-A input only: threaded into the delegated `ptp:plan-multiple` and used for Phase A step 2's fan-out decision. Phase B, the workflow launch, and its `stories`/`fast` args receive no parallel input and stay strictly sequential.

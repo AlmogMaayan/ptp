@@ -213,13 +213,13 @@ its epic `XXXX` already has another container, under `openspec/changes/` or (dat
 `openspec/changes/archive/archive_00/`, and names that container: "epic `XXXX` already has container `<existing-id>`; pass that id". With no
 other container it creates the folder under the id it was given.
 
-### 4b. Sub-story allocation (`NEEDS SPLIT` re-cuts only)
+### 4b. Sub-story allocation (`NEEDS SPLIT` and opus re-cuts only)
 
 When a change `XXXX_<path>_<desc>` returns `NEEDS SPLIT` (the terminal state owned by
-`ptp-writing-plans`), its replacement changes are its **children**: `XXXX_<path>_01_<desc1>`,
+`ptp-writing-plans`) or `/ptp:plan-multiple` re-cuts it under the opus re-cut input, its replacement changes are its **children**: `XXXX_<path>_01_<desc1>`,
 `XXXX_<path>_02_<desc2>`, …, numbered in dependency order. The same rule applies one level deeper if
 a child itself needs a split (`XXXX_<path>_01_01_…`). No fresh epic is allocated, and no sibling id
-changes — the children inherit the parent's position in story order (§1).
+changes — the children inherit the parent's position in story order (§1). An opus re-cut always sends `brainstorm.md` to rule 1's brainstorms path.
 
 Three rules make this safe:
 
