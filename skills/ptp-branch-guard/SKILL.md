@@ -66,6 +66,11 @@ never cuts a branch. Its deploy phase then uses the same ship-from-a-feature-bra
 `/ptp:deploy` above. It is deliberately **not** added to the write-capable list: the guard it runs is
 `backlog-continue`'s own, and it can never cut a branch here.
 
+**Write-then-full — `/ptp:prompt-write-and-full`:** the guard this command runs is
+`/ptp:prompt-write`'s own, inside its unchanged flow, so on `master`/`main` it **may cut a branch**,
+with the prompt-write change id as its leaf. The `ptp-full` guard that follows is then a **no-op**.
+It is deliberately **not** added to the write-capable list: it runs no preamble of its own.
+
 ## The guard (first write-affecting action, before writing any file)
 
 ### Branch safety
