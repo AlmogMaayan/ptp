@@ -1,0 +1,91 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-05T00:00:00Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "cbca31f97df7a6453430356490a494c94683e3cbf2d5420c19a4c09d77705fd5",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/apply.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/review-full.md",
+        "commands/review-loop.md",
+        "commands/review-plan-full.md",
+        "commands/review-plan-loop.md",
+        "commands/review-plan.md",
+        "commands/review.md",
+        "scripts/ptp-test.js",
+        "skills/ptp-agent-roles/SKILL.md",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-prd-full/SKILL.md",
+        "skills/ptp-prd/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-brainstorm/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-review-prd-full/SKILL.md",
+        "skills/ptp-review-prd/SKILL.md"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-apply-role-tests.js",
+        "scripts/ptp-resolve-roles.js",
+        "scripts/ptp-single-pass-role-tests.js",
+        "tests/cli/roles-resolver.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/plugin-docs/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "61b1a62dd86506eae0b88cef1f443954cc588c33",
+      "footprintDigest": "f114eb06db5b221f2119b6ea452d35db9d64d5ff27f36cfcfdb666b7548c4270",
+      "trackedDigest": "0b067abc4b63f3cd5591ebe0f9fadf335bc9715f40280f174391715a077354fa",
+      "untrackedDigest": "816588bfe9df2ea14920496b6bf50a5b456adaee2bb609fc27c0b4dc1a160651",
+      "contractDigest": "b03b824cafd354e32e12bf100985aff1b5003e1bb12c1584079ed88d7647a1a9"
+    }
+  }
+}

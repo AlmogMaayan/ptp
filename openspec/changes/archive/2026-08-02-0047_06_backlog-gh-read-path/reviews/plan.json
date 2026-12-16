@@ -1,0 +1,13 @@
+{
+  "kind": "artifact",
+  "changeId": "0047_06_backlog-gh-read-path",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "terminalState": "converged",
+  "iterations": 10,
+  "minSeverity": "medium",
+  "completedAt": "2026-08-02T13:26:00Z",
+  "notes": "Confirming Codex-only artifact-review pass (/ptp:codex-review-plan-loop) run on a fresh 10-iteration budget after the prior /ptp:review-plan-full terminated at PHASE 2 ITERATION CAP REACHED. Phase 1 (Superpowers) had already converged in that run and was not re-run. 20 findings raised across 10 Codex iterations: 17 confirmed and fixed, 1 rejected on the merits, 2 accepted as sub-medium and reported without fixing. Iteration 10 returned zero findings at or above medium with no fixes applied in that pass, which is the clean confirming pass the prior run's cap denied. openspec validate --strict passes. The github-projects-gh MODIFIED requirement header is byte-for-byte identical to 0047_05's ADDED header (sha256 e9bd4fb3966dcb4f4c5c025f078d4c4d6c8b98cb107e2470ecc5ad1aa587900a)."
+}

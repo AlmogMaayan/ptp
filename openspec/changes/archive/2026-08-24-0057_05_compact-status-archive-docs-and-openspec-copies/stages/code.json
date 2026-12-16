@@ -1,0 +1,78 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 3,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-24T14:39:03Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "aade49e17cafa72f3f555d04b89e10a864a1c956b8615f5dfc66c36b5c5df19f",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/apply.md",
+        "commands/archive.md",
+        "commands/brainstorm-full.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/codex-review-plan-loop.md",
+        "commands/codex-review-plan.md",
+        "commands/effort.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/review-plan-full.md",
+        "commands/review-plan-loop.md",
+        "commands/review-plan.md",
+        "commands/status.md",
+        "schemas/ptp-compact/schema.yaml",
+        "schemas/ptp-compact/templates/design.md",
+        "schemas/ptp-compact/templates/proposal.md",
+        "schemas/ptp-compact/templates/spec.md",
+        "schemas/ptp-compact/templates/tasks.md",
+        "scripts/ptp-compact-lint.js",
+        "skills/openspec-apply-change/SKILL.md",
+        "skills/openspec-explore/SKILL.md",
+        "skills/openspec-propose/SKILL.md",
+        "skills/ptp-archive-and-deploy/SKILL.md",
+        "skills/ptp-artifact-contract/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-review-brainstorm/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-telemetry/SKILL.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "baselines/ptp-token-reduction-2026-08.json",
+        "scripts/ptp-token-baseline.js",
+        "scripts/sync-openspec-skills.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/archive-and-deploy/spec.md",
+        "specs/openspec-skills/spec.md",
+        "specs/plugin-docs/spec.md",
+        "specs/status/spec.md",
+        "specs/workflow-packaging/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "9ebb93c165ce79619c3a96d79cd08b7af0d34425",
+      "footprintDigest": "ce51f6e867be2cbb9ad75855b6bb7969e4730800c40672659d3e7c2475dd3691",
+      "trackedDigest": "e52267335bd630960e001f0d9adea0e04b62d74a8441e6aec64a28684d94dadf",
+      "untrackedDigest": "933e08ba9415c7468ed1c864418d5b60c69cadc9962c9715103b3bbed6b69d45",
+      "contractDigest": "f0829137fd12849345a9079531112123a7877600c84fd6a887d18096f309368b"
+    }
+  }
+}

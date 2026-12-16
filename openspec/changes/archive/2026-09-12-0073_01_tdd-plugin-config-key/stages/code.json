@@ -1,0 +1,31 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "low",
+  "gateState": "BOTH_PHASES_DONE",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "b48ce772b32b5de5018ea95ea0e1e25793c0f83b2939f030c5fa2b6f645400d9",
+    "footprint": {
+      "codeTracked": ["README.md", "skills/ptp-config/SKILL.md", "skills/ptp-run-at-model/SKILL.md", "skills/ptp-workspace/SKILL.md"],
+      "codeUntracked": [],
+      "contract": ["tasks.md", "proposal.md", "design.md", "specs/config/spec.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "115d77841875c376f764a67656d0463ec21d4253",
+      "footprintDigest": "a6827bbbe847f8f51f60d5d994939e3efdccafa4d0c6e9c7369d9eaaf816c129",
+      "trackedDigest": "2ce6a4b622059d6adb77b1d54444f9de95afb010003694af679b556af5124fe0",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "a860a443a5bcc0e76bf2ccaf07d7f4afc25dc3c07499fc07a84d44939c52809d"
+    }
+  },
+  "timestamp": "2026-09-12T00:00:00Z",
+  "reviewTally": {
+    "ptp":   { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 },
+    "codex": { "cycles": 1, "found": 2, "accepted": 0, "rejected": 2, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 }
+  }
+}

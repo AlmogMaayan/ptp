@@ -1,0 +1,21 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-19T00:00:00Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the ptp-backlog-continue invocation reader" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the ptp-backlog-continue classification reader" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the ptp-backlog-continue target-selection reader" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the ptp-backlog-continue apply-flow reader" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the ptp-backlog-continue settle-write reader" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the ptp-backlog-continue report/hard-rules reader" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "the /ptp:backlog-continue invocation reader" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "the README reader" },
+    { "task": "6.1", "exempt": "prose contract", "reader": "the plugin/marketplace manifest reader" },
+    { "task": "7.1", "exempt": "prose contract", "reader": "the change verification reader" }
+  ]
+}

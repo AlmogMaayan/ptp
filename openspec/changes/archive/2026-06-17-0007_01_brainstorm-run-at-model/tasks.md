@@ -1,0 +1,34 @@
+# Tasks — 0007_01 brainstorm commands run at model
+
+## 1. Adopt run-at-model + autonomous rewrite in `commands/brainstorm.md`
+- [x] 1.1 In `commands/brainstorm.md`, keep BOTH the "Branch safety (first step)" section (`ptp-branch-guard` preamble) and step 1 (pick the change id) running in the **outer** session, with their current ordering unchanged: "Branch safety (first step)" stays literally first (on `master` it lazily reads the step-1 id to name the branch, per `commands/brainstorm.md:16`), then step 1's id allocation. Do not reorder them and do not move either into the subagent.
+- [x] 1.2 Rewrite step 4 ("Ask only the clarifying questions you truly need to evaluate options. Use AskUserQuestion when there are 2-4 discrete choices; otherwise ask in prose.") to **autonomous-assumption mode**: the brainstorm must NOT use AskUserQuestion and must NOT pause to ask the user clarifying questions; where a real choice exists it makes a reasonable assumption, proceeds, and documents that assumption inline in the brainstorm — mirroring `/ptp:plan`'s autonomous, no-clarifying-questions contract.
+- [x] 1.3 Change the execution of steps 2–8 so they run via `ptp-run-at-model` at `opus.high`: after the branch guard + id allocation, invoke `ptp-run-at-model` with target `opus.high` and a work description that instructs the subagent to perform steps 2–8 (load context, invoke `superpowers:brainstorming` in autonomous mode, present options, recommend, persist `openspec/changes/<id>/brainstorm.md`, then STOP and report). Reference the `ptp-run-at-model` skill for the spawn-and-relay mechanics rather than restating them, matching `commands/plan-multiple.md` / `commands/archive.md`.
+- [x] 1.4 In that work description, note that the subagent's own `ptp-branch-guard` check is a no-op (HEAD is already on the feature branch) and it must NOT attempt to launch `ptp-branch-prep`.
+- [x] 1.5 Preserve every other existing output and rule of `brainstorm.md`: the brainstorm-not-full-OpenSpec-artifacts rule, the "only file written is `brainstorm.md`" rule, the path-override to `openspec/changes/<id>/brainstorm.md`, the STOP-before-`proposal.md` rule, the do-not-write-to-`openspec/brainstorms/` rule, and the final report shape (options, recommendation, absolute path, next command). Only the executing model and the interactive→autonomous step change.
+
+## 2. Adopt run-at-model + autonomous rewrite in `commands/brainstorm-only.md`
+- [x] 2.1 In `commands/brainstorm-only.md`, keep ONLY the "Branch safety (first step)" section (`ptp-branch-guard` preamble) running in the **outer** session — the command is epic-less (allocates no change id), so the branch guard is its only outer-session precondition. Do not introduce a change-id allocation.
+- [x] 2.2 Rewrite step 3 ("Ask only the clarifying questions you truly need to explore the space. Use AskUserQuestion when there are 2-4 discrete choices; otherwise ask in prose.") to **autonomous-assumption mode**, identically to task 1.2: no AskUserQuestion, no pausing to ask; make reasonable assumptions, proceed, and document them inline in the brainstorm.
+- [x] 2.3 Change the execution of steps 1–7 so they run via `ptp-run-at-model` at `opus.high`: after the branch guard, invoke `ptp-run-at-model` with target `opus.high` and a work description that instructs the subagent to perform steps 1–7 (load context, invoke `superpowers:brainstorming` in autonomous mode, present options, recommend, persist `openspec/brainstorms/YYYY-MM-DD-<topic>-brainstorm.md`, then STOP and report). Reference the `ptp-run-at-model` skill rather than restating spawn-and-relay.
+- [x] 2.4 In that work description, note that the subagent's own `ptp-branch-guard` check is a no-op (HEAD is already on the feature branch) and it must NOT attempt to launch `ptp-branch-prep`.
+- [x] 2.5 Preserve every other existing output and rule of `brainstorm-only.md`: the change-agnostic/epic-less contract, the "do NOT create any `openspec/changes/<id>/*` files" rule, the write-to-`openspec/brainstorms/` path, the STOP rule, and the final report shape (options, recommendation, absolute path). Only the executing model and the interactive→autonomous step change.
+
+## 3. SKILL documentation-table update
+- [x] 3.1 In `skills/ptp-run-at-model/SKILL.md`, add to the "Which commands use this skill" table (`Target | Commands | Slice`) row(s) recording `brainstorm` and `brainstorm-only` at target `opus.high` under slice `0007_01`. Match the existing table layout; this is documentation only (the skill still resolves the target from the caller, never the table).
+
+## 4. Spec delta
+- [x] 4.1 Confirm `openspec/changes/0007_01_brainstorm-run-at-model/specs/run-at-model/spec.md` exists with a `## ADDED Requirements` section and one `### Requirement:` that brainstorm and brainstorm-only run at `opus.high` via `ptp-run-at-model`, including the interactive→autonomous rewrite, using the same delta format as the `0005_03` run-at-model delta.
+- [x] 4.2 Confirm the delta includes four `#### Scenario:` blocks: (a) `/ptp:brainstorm` runs in an `opus.high` subagent without prompting to switch the session model; (b) the subagent runs autonomously — no AskUserQuestion / clarifying questions, assumptions documented inline; (c) `/ptp:brainstorm`'s outer branch guard + step-1 id allocation run before the spawn so the subagent's guard no-ops; (d) `/ptp:brainstorm-only` is epic-less — only the branch guard is outer.
+
+## 5. Version bump (0.1.14 → 0.1.15)
+- [x] 5.1 Set the `version` field in `.claude-plugin/plugin.json` to `0.1.15` (from `0.1.14`).
+- [x] 5.2 Set the `version` field in the plugin entry of `.claude-plugin/marketplace.json` to `0.1.15` (the SAME value as `plugin.json`).
+
+## 6. Verification (maps to Success criteria)
+- [x] 6.1 `commands/brainstorm.md` contains `ptp-run-at-model` and `opus.high`; "Branch safety (first step)" still precedes the `ptp-run-at-model` invocation; step 1 (id allocation) is still outer; no interactive AskUserQuestion / "ask clarifying questions" instruction remains inside the wrapped steps (the step is autonomous-assumption mode).
+- [x] 6.2 `commands/brainstorm-only.md` contains `ptp-run-at-model` and `opus.high`; "Branch safety (first step)" is the only outer precondition (no change-id allocation introduced); no interactive clarifying-question instruction remains inside the wrapped steps.
+- [x] 6.3 `skills/ptp-run-at-model/SKILL.md`'s "Which commands use this skill" table lists `brainstorm` and `brainstorm-only` at `opus.high` under slice `0007_01`.
+- [x] 6.4 `openspec/changes/0007_01_brainstorm-run-at-model/specs/run-at-model/spec.md` exists with the ADDED requirement and four scenarios.
+- [x] 6.5 `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` both carry version `0.1.15`.
+- [x] 6.6 `npx -y openspec validate 0007_01_brainstorm-run-at-model --strict` passes.

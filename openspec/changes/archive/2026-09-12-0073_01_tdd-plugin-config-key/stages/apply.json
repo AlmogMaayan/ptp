@@ -1,0 +1,18 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-12T10:54:24Z",
+  "tasksChecked": 7,
+  "tasksTotal": 7,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the /ptp:config flow" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the /ptp:config flow" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the outer-session ptp-run-at-model reader" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the ptp-workspace merge contract reader" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the README reader" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "openspec validate --strict" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "openspec validate --strict and node scripts/ptp-skill-behavior-tests.js" }
+  ]
+}

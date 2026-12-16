@@ -1,0 +1,65 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-26T18:45:26Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "06bf3991becc435887bcc1a1fc51cd1892c4cd139f3b946a16bf8219872e8c38",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-brainstorming/pressure-tests.md"
+      ],
+      "codeUntracked": [
+        "skills/ptp-brainstorming/behavior-tests.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/ptp-brainstorming/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "670b2410fbeae0632983b38f921d9ffa1c550685",
+      "footprintDigest": "2b106df38750f9441a681b0c1a3ee513be4f4f0743405badba51d6d334463039",
+      "trackedDigest": "91509cadb8dcfbf9fb8d83b86fa72fde9c670de995cbf2b89c2ec746cdec363a",
+      "untrackedDigest": "ffb8c7a7a1f542559516ee7ae4373ce311d887769b55a05f47e33e05ffb62d7e",
+      "contractDigest": "ba984f48e3e28cde704c9f0af5ff9c8aabf611077c3810babb318bfab7e1b37e"
+    }
+  }
+}

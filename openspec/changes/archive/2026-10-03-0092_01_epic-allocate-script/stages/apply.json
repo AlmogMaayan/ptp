@@ -1,0 +1,65 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-10-02T21:02:42Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "test": "node -e require(scripts/ptp-resolve-workspace.js).deriveSlug asserts",
+      "red": "node -e deriveSlug asserts -> failed: m.deriveSlug is not a function",
+      "green": "node -e deriveSlug asserts -> passed"
+    },
+    {
+      "task": "2.1",
+      "test": "node scripts/ptp-allocate-epic.js --self-test",
+      "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: 4 CLI cases exited 0 against the stub main",
+      "green": "node scripts/ptp-allocate-epic.js --self-test -> passed"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-allocate-epic.js --self-test",
+      "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: scanLocal/readState not defined, no-remote case not implemented",
+      "green": "node scripts/ptp-allocate-epic.js --self-test -> passed"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-allocate-epic.js --self-test",
+      "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: claim not implemented, porcelainFlag not defined",
+      "green": "node scripts/ptp-allocate-epic.js --self-test -> passed"
+    },
+    {
+      "task": "2.4",
+      "test": "node scripts/ptp-allocate-epic.js --self-test",
+      "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: under mutations MAX_ATTEMPTS=1 and no-re-read-check (cases passed first run; the loop landed with 2.3)",
+      "green": "node scripts/ptp-allocate-epic.js --self-test -> passed"
+    },
+    {
+      "task": "2.5",
+      "test": "node scripts/ptp-allocate-epic.js --self-test",
+      "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: seed not implemented",
+      "green": "node scripts/ptp-allocate-epic.js --self-test -> passed"
+    },
+    {
+      "task": "2.6",
+      "test": "node scripts/ptp-allocate-epic.js --self-test",
+      "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: under mutations of the GCM_INTERACTIVE override and the exit-128 classification (cases passed first run)",
+      "green": "node scripts/ptp-allocate-epic.js --self-test -> passed"
+    },
+    {
+      "task": "3.1",
+      "test": "node scripts/ptp-test.js --list",
+      "red": "node scripts/ptp-test.js --list -> failed: apply-role-tests directly follows roles-resolver-self-test",
+      "green": "node scripts/ptp-test.js --list -> passed"
+    },
+    {
+      "task": "3.2",
+      "test": "grep -c \"epic-allocation self-test\" README.md",
+      "red": "grep -c \"epic-allocation self-test\" README.md -> failed: printed 0",
+      "green": "grep -c \"epic-allocation self-test\" README.md -> passed"
+    }
+  ]
+}

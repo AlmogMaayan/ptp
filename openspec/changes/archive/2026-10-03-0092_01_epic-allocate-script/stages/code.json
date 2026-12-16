@@ -1,0 +1,63 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 3,
+  "minSeverity": "medium",
+  "timestamp": "2026-10-02T21:17:16Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 3,
+      "found": 5,
+      "accepted": 3,
+      "rejected": 1,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 3,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "72a885d1c0ad7b131ea22aaa20a0c351b05d7f23ab22657737332df98b50f44f",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "scripts/ptp-resolve-workspace.js",
+        "scripts/ptp-test.js"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-allocate-epic.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/epic-allocation/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "f97ecb1d8df40423a8d915b6de33ad39f6ed411f",
+      "footprintDigest": "ad90a2875b7d9fd37894382eecde3889e3b9eddc626187d8b2f015ce23ee5f4d",
+      "trackedDigest": "aba0fbecbfa0de7129714d830de986144c27ab71994e242cbf988919630b1090",
+      "untrackedDigest": "dc72bf256721f65522d746d5c48682cb394d73b53246edaee7061aaf394da2b0",
+      "contractDigest": "30ff50c266a17575d107a86b5f1e3cc1eeed4d1bc0cdbebfe045a666cc6b243a"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-03T13:18:36Z",
+  "reviewTally": {
+    "ptp": { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 },
+    "codex": { "cycles": 1, "found": 1, "accepted": 0, "rejected": 1, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "a62389ca710c52cf93a88f0b3e6c55f8caaf63975954f57a7bf281c1cf78cd71",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-apply.md",
+        "commands/apply.md",
+        "commands/codex-review.md",
+        "commands/effort.md",
+        "commands/review-plan.md",
+        "commands/review.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-test-driven-development/SKILL.md",
+        "skills/ptp-test-driven-development/behavior-tests.md",
+        "skills/ptp-verification-before-completion/SKILL.md",
+        "skills/ptp-workspace/SKILL.md",
+        "skills/ptp-writing-plans/SKILL.md",
+        "skills/ptp/SKILL.md",
+        "tests/pressure/code-review-skills.json"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-test.js",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-writing-plans/behavior-tests.md",
+        "tests/cli/ptp-test.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/plugin-docs/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "4b3b58f45aaa78ce6ca76ef3c6dfaf1490776323",
+      "footprintDigest": "b71654bc4447c3553ad69663cd214d99c61cfa5ff8be91f25d84c3f292eb92d6",
+      "trackedDigest": "3b4829b93359db1fde6d055701e0ef9561656f578722d766f5bd9aa4b5bf65d1",
+      "untrackedDigest": "7b5039a41dcea8ac5213633a66fb123eceb02ef577f4b912a8fdd81995386839",
+      "contractDigest": "d4164787c41d3908c8f94c91062dd31b77d59ac1312248fda4b0561080af87e7"
+    }
+  }
+}

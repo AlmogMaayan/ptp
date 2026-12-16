@@ -1,0 +1,8 @@
+{
+  "kind": "artifact",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 8,
+  "minSeverity": "medium",
+  "changeId": "0044_09_telemetry-router-and-docs"
+}

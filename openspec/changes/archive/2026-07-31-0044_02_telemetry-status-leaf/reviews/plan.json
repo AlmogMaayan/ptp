@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "changeId": "0044_02_telemetry-status-leaf",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 5,
+  "minSeverity": "medium",
+  "timestamp": "2026-07-31T07:39:19Z"
+}

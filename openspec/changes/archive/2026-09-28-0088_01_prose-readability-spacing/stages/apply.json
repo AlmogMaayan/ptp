@@ -1,0 +1,20 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-28T11:46:46Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "grep -cF pointer skills/ptp-brainstorming/SKILL.md -> failed: pointer absent (0)", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "3.2", "test": "node -e assert version equality", "red": "node -e assert version equality -> failed: version was 0.22.2", "green": "node -e assert version equality -> passed" },
+    { "task": "4.1", "test": "grep -rlF pointer skills commands", "red": "grep -rlF pointer skills commands -> failed: fewer than 8 files matched", "green": "grep -rlF pointer skills commands -> passed" },
+    { "task": "4.2", "test": "node scripts/ptp-test.js 0088_01_prose-readability-spacing", "red": "node scripts/ptp-test.js -> failed: manifests/README/pointer changes not yet applied", "green": "node scripts/ptp-test.js -> passed (prompt-budgets pre-existing 8 violations unchanged)" }
+  ]
+}

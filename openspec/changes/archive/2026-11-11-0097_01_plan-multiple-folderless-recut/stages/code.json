@@ -1,0 +1,62 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-11-11T17:21:25Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "fd305475fe2700ea4c1a9e30eb66286f6af16441922fcd50c2c761f8f83e25ad",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/plan-multiple.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/plan-multiple/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "46e7bd84f437e7b8263b24d1c929dadc60111a14",
+      "footprintDigest": "0358979a096ba6f21a66af8db2c5b959cf0a95d8495bf62c3fb95b388d640ecd",
+      "trackedDigest": "9527f978b6e7b106ca32e52e587fe0780ee1aa7ffb0dc5c6616b0cbd3def66e0",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "f2c5e919acce34bb8b850894b0fc2f2fe6dd6eac875691cba79dfc1a1924332f"
+    }
+  }
+}

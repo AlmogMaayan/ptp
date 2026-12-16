@@ -1,0 +1,9 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-08-28T15:18:44Z",
+  "tasksChecked": 13,
+  "tasksTotal": 13,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent"
+}

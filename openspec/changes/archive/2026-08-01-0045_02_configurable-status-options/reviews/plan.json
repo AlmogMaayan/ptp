@@ -1,0 +1,8 @@
+{
+  "kind": "artifact",
+  "changeId": "0045_02_configurable-status-options",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 6,
+  "minSeverity": "medium"
+}

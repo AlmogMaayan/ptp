@@ -1,0 +1,8 @@
+{
+  "kind": "plan",
+  "changeId": "0044_06_telemetry-export-leaf",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 3,
+  "minSeverity": "medium"
+}

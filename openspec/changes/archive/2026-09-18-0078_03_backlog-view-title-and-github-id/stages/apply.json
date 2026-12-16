@@ -1,0 +1,18 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-17T20:14:26Z",
+  "tasksChecked": 7,
+  "tasksTotal": 7,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "grep -qi \"title\" commands/backlog.md && grep -qi \"node id\" commands/backlog.md", "red": "grep -qi \"node id\" commands/backlog.md -> failed: no match", "green": "grep -qi \"title\" commands/backlog.md && grep -qi \"node id\" commands/backlog.md -> passed" },
+    { "task": "1.2", "test": "grep -qi \"board node id\" skills/ptp-backlog/SKILL.md", "red": "grep -qi \"board node id\" skills/ptp-backlog/SKILL.md -> failed: no match", "green": "grep -qi \"board node id\" skills/ptp-backlog/SKILL.md -> passed" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "3.1", "test": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.16.0')process.exit(1)\"", "red": "n/a: version was already 0.16.0 from sibling slice 0078_01", "green": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.16.0')process.exit(1)\" -> passed" },
+    { "task": "3.2", "test": "node -e \"const a=require('./.claude-plugin/plugin.json').version,b=require('./.claude-plugin/marketplace.json').plugins[0].version;if(a!==b||a!=='0.16.0')process.exit(1)\"", "red": "n/a: versions were already aligned at 0.16.0 from sibling slice 0078_01", "green": "node -e \"const a=require('./.claude-plugin/plugin.json').version,b=require('./.claude-plugin/marketplace.json').plugins[0].version;if(a!==b||a!=='0.16.0')process.exit(1)\" -> passed" },
+    { "task": "3.3", "test": "grep -c \"^| \\*\\*0\\.16\\.0\\*\\* |\" README.md", "red": "grep -c \"^| \\*\\*0\\.16\\.0\\*\\* |\" README.md -> failed: row existed but lacked 0078_03 mention", "green": "grep -c \"^| \\*\\*0\\.16\\.0\\*\\* |\" README.md -> passed (prints 1)" },
+    { "task": "4.1", "test": "npx -y openspec validate 0078_03_backlog-view-title-and-github-id --strict && node scripts/ptp-compact-lint.js --assume-contract=ptp-compact --change 0078_03_backlog-view-title-and-github-id", "red": "n/a: verification-only task run after prior tasks completed", "green": "both commands -> passed, lint summary high=0 medium=0 low=0" }
+  ]
+}

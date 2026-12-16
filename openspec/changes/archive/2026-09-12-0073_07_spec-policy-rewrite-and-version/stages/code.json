@@ -1,0 +1,90 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-12T12:11:48Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 2,
+      "accepted": 0,
+      "rejected": 2,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "1fe10e727d390b1c38a917aa6bd00da0614454b6cbe5e469b903b0ca593a411a",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/analyze.md",
+        "commands/brainstorm-full.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/codex-review-loop.md",
+        "commands/codex-review-plan-loop.md",
+        "commands/codex-review-prd-loop.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-loop.md",
+        "commands/review-plan-full.md",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-skill-contract/SKILL.md",
+        "skills/ptp-workspace/SKILL.md",
+        "workflows/ptp-full-apply.js"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-superpowers-delivery-tests.js",
+        "scripts/ptp-superpowers-invocation-gate.js",
+        "scripts/ptp-superpowers-invocation-gate.test.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/superpowers-migration/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "115d77841875c376f764a67656d0463ec21d4253",
+      "footprintDigest": "678445a6d838ed42872717066c80bc484c3cfa9b80157784a4903a0743172d5f",
+      "trackedDigest": "7a7f6466461bcd8ee9a51372adc4d9f14ad2169332727b13b60f17435860a588",
+      "untrackedDigest": "874e1a1a7e491b5916c921bb60ddee428a4fc7b615fd76930938540b3768ed0c",
+      "contractDigest": "f65f7c52826590c70b203fd7fc99cb6c4c154093f4643de1fb1efce5bb6a48ae"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-24T13:48:59Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "c490f69387e1f46b1970b9576a18c7d32240de38b4868704ab6cc5139826b251",
+    "footprint": {
+      "codeTracked": [
+        "commands/brainstorm-full.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/effort.md",
+        "commands/plan.md",
+        "schemas/ptp-compact/schema.yaml",
+        "schemas/ptp-compact/templates/design.md",
+        "schemas/ptp-compact/templates/proposal.md",
+        "schemas/ptp-compact/templates/spec.md",
+        "schemas/ptp-compact/templates/tasks.md",
+        "scripts/ptp-compact-lint.js",
+        "skills/ptp-artifact-contract/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-telemetry/SKILL.md"
+      ],
+      "codeUntracked": [
+        "baselines/ptp-token-reduction-2026-08.json",
+        "scripts/ptp-token-baseline.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/compact-writers/spec.md",
+        "specs/effort-rubric/spec.md",
+        "specs/run-at-model/spec.md",
+        "specs/tasks-authoring/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "9ebb93c165ce79619c3a96d79cd08b7af0d34425",
+      "footprintDigest": "049d9398bbdd2fb8846f4ecbad94df859ea16fb7580f54861d164e385be63965",
+      "trackedDigest": "5c0ba2c4dedbaf5f62e704bb3b77fa6546f64496195ba0cb7933af4180155d5e",
+      "untrackedDigest": "8aa87ec44de4631e40002084153d55e78c7fcb804cd45368b4196e8908730baa",
+      "contractDigest": "ca5f9b1a269ddba74dc48c34ab2579e7f1101a9c61af2efdab1819789f9e70ab"
+    }
+  }
+}

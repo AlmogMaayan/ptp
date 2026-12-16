@@ -18,9 +18,5 @@ desktop.ini
 *.log
 
 # ptp / local tooling
-/.claude/
-/.codex/
 /docs/
-/openspec/
 .claude/settings.local.json
-CLAUDE.md

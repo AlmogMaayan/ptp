@@ -212,7 +212,7 @@ Run the `/ptp:full-plan` flow exactly as that command specifies:
      surprise is tolerated and disclosed, never compounded. An opus split's net growth is left out of the total in both checks, so it never sets this lock.
    - Any guard or cap firing reports it and the lineage plainly (see *Terminal report*) and recommends
      the manual `/ptp:plan-multiple <that-slice-id>` command — identical to an un-recut halt's report,
-     just naming the reason auto re-cut stopped rather than never having tried. An opus-trigger decline stops no lineage, so it reports and recommends nothing.
+     just naming the reason auto re-cut stopped rather than never having tried. An opus-trigger decline stops no lineage and recommends nothing, and no section but *Opus re-cut* names it.
 
    **Both gate paths, one content.** The auto-recut step runs **identically** on the serial and
    parallel paths: same triggers, same scope decision, same guards, same splice rule, same caps, same
@@ -301,8 +301,20 @@ Report at whichever terminal point is reached:
   per-lineage depth, or total growth) and the lineage it stopped, exactly as the *Plan-convergence
   STOP* bullet's recommendation names the fallback manual command.
   No `opus` decline, fallback or failed attempt is named as a stopped lineage or recommends
-  `/ptp:plan-multiple <id>`, and a decline that never reached `/ptp:plan-multiple` is not named. Silence here would hide exactly the
+  `/ptp:plan-multiple <id>`, and a decline that never reached `/ptp:plan-multiple` is named in no section but *Opus re-cut*. Silence here would hide exactly the
   kind of automatic epic restructuring a user must be able to see and undo.
+- **Opus re-cut** — rendered on **every** report once Phase A has started: each Phase A step-1
+  STOP, each opus-pass STOP, each plan-convergence STOP, and the ran-to-completion / apply-phase halt report, beside
+  *Auto re-cut slices*, whose rule above is unchanged. The Phase 0 STOP and the `required` +
+  `codex` missing report render none. One line per slice, in ascending change id order: each slice
+  the opus pass walked whose `effort.md` line 1 is `opus`, missing or unparseable, as
+  `<id>: split into <child ids>` or `<id>: not split, because <reason>`, with the outcome the pass
+  kept (`skills/ptp-full/references/opus-recut.md`, *Report outcomes*); each slice a step-1 STOP or
+  a pass STOP left unwalked, as `<id>: did not run`; and each slice spliced in after the pass ended,
+  as `<id>: not checked`. A walked slice keeps its line after a later re-cut replaces it. Then one
+  summary line counting the lines above: `Opus re-cut: <s> split, <n> not split, <d> did not run, <c> not checked`.
+  With no slice ids the section is the line `Opus re-cut: did not run` alone. Every line comes from
+  in-session state, never from a file, as the tally rule above does.
 
 ## Model/effort posture
 

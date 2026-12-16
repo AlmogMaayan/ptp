@@ -1,0 +1,4 @@
+*.ndjson
+.ptp-telemetry-credential
+.ptp-otel-sink.pid
+!*.csv

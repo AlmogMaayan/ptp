@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": ["superpowers", "codex"],
+  "iterations": 5,
+  "minSeverity": "medium",
+  "change": "0047_05_backlog-gh-cli-transport",
+  "timestamp": "2026-08-02T00:00:00Z"
+}

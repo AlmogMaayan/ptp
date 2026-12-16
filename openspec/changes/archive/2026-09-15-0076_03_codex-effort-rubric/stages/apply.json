@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-15T09:31:05Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1", "exempt": "prose contract", "reader": "the apply executor and every effort.md consumer" },
+    { "task": "2", "exempt": "prose contract", "reader": "the main=codex apply consumer of effort.md line 2" },
+    { "task": "3", "exempt": "prose contract", "reader": "the fix-mode roles.main=codex reader" },
+    { "task": "4", "exempt": "prose contract", "reader": "ptp-run-at-model main=codex apply branch" },
+    { "task": "5", "exempt": "prose contract", "reader": "openspec validate --strict and spec readers" },
+    { "task": "6", "exempt": "prose contract", "reader": "openspec validate --strict and spec readers" },
+    { "task": "7", "exempt": "prose contract", "reader": "release/version consumers" },
+    { "task": "8", "exempt": "prose contract", "reader": "final-verification: openspec validate --strict and node scripts/ptp-test.js both passed" }
+  ]
+}

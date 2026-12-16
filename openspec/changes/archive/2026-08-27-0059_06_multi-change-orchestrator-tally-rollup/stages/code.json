@@ -1,0 +1,78 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-27T11:28:57Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 6,
+      "accepted": 4,
+      "rejected": 0,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 4,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 4,
+      "accepted": 1,
+      "rejected": 2,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "ae5aaf039afda954a4b4d3ce6cf58a7c9254e025eb7f36089395a41b3b367b36",
+    "footprint": {
+      "codeTracked": [
+        "agents/ptp-review.md",
+        "commands/apply.md",
+        "commands/brainstorm-full.md",
+        "commands/plan.md",
+        "commands/prd-full.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-prd-full/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd-full/SKILL.md",
+        "workflows/ptp-full-apply.js"
+      ],
+      "codeUntracked": [
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/review-tally-table.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/full-apply-review-target/spec.md",
+        "specs/full-plan/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "317fdebdc8d72642de282f379015be99c5f2c881",
+      "footprintDigest": "33cf5be945c054973e468d2bbf085f175ab30548e10027c7d94215a98be276cf",
+      "trackedDigest": "b8acd42ce257d1c98c1d0111b4206e7c00937ff0ead49dfa5be421ece258a24d",
+      "untrackedDigest": "e0e400d21a8c8026c5d11c5efdaaac14c8a8a7b60b53b44642425ad95ac8aabe",
+      "contractDigest": "3afbbf94b3363c8fad3fed0d7654f241421d21ef1281561915568316fb71f2d4"
+    }
+  }
+}

@@ -297,9 +297,10 @@ marker — the only durable on-disk side effect beyond the artifact edits the lo
 distinct from the in-conversation loop control state above, which is NEVER persisted.
 
 **Stage-record family.** The three review kinds this skill writes (`brainstorm`, `plan`, `code`)
-are the **review** members of a five-kind **stage-record family**. The other two are the *lifecycle* kinds
-`apply` (`stages/apply.json`, written by the apply executor) and `archive` (`stages/archive.json`, written
-by the archive flow after a successful archive). The family's full contract — the folder, the record
+are the **review** members of a six-kind **stage-record family**. The other three are the *lifecycle* kinds
+`apply` (`stages/apply.json`, written by the apply executor), `archive` (`stages/archive.json`, written
+by the archive flow after a successful archive) and `opus-recut` (`stages/opus-recut.json`, the outcome of
+`ptp-full`'s opus re-cut pass). The family's full contract — the folder, the record
 shape, the per-kind `terminalState` vocabularies, the tolerant read (an absent, unreadable, malformed, or
 kind-mismatched record resolves to **unknown**, never an error and never a block), and the non-deciding
 rule — lives in the `stage-records` capability, which remains deliberately silent about *this* skill's
@@ -308,7 +309,7 @@ contract are all unchanged by that membership, and this skill stays authoritativ
 
 Every lifecycle stage record is **non-deciding**: no lifecycle stage record is an input to the code-review
 skip predicate — that decision is made over `stages/code.json` alone — and no kind other than `code`
-carries a `fingerprint` or a `gateState` field. Neither `stages/apply.json` nor `stages/archive.json` may
+carries a `fingerprint` or a `gateState` field. None of `stages/apply.json`, `stages/archive.json` and `stages/opus-recut.json` may
 authorize, block, shorten, or otherwise steer any review step.
 
 **Which kinds write a marker.** **Every** kind writes one — `brainstorm`, `artifact`, and

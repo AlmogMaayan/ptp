@@ -1,0 +1,9 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-16T09:27:35Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-command"
+}

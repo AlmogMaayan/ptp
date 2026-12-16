@@ -1,0 +1,13 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-11-23T12:00:00Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "2.1", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: stub resolveLearning throws", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "outer sessions resolving learning-mode" }
+  ]
+}

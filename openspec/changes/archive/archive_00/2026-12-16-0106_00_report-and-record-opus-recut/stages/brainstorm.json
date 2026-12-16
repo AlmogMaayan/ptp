@@ -1,0 +1,33 @@
+{
+  "kind": "brainstorm",
+  "terminalState": "converged",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-16T11:26:09Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 5,
+      "accepted": 1,
+      "rejected": 2,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 4,
+      "found": 7,
+      "accepted": 4,
+      "rejected": 3,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 4,
+      "capped": 0
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-08T07:06:05Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "e2d5445ee5d7d7ee7f439002d74007d79ea5f61d7951eed05372efcd8769f99",
+    "footprint": {
+      "codeTracked": [
+        "skills/ptp-test-driven-development/SKILL.md",
+        "skills/ptp-test-driven-development/behavior-tests.md",
+        "skills/ptp-verification-before-completion/SKILL.md",
+        "skills/ptp-writing-plans/SKILL.md",
+        "skills/ptp-writing-plans/behavior-tests.md",
+        "tests/pressure/code-review-skills.json"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/code-review-skills/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "a4158376b29adcd0c99b821b62fdfd8a94d605c6",
+      "footprintDigest": "adaba8ef8a7fe0c310f5d2f8ea7ad3373db5153e313348fb5f1a7508f121b5d",
+      "trackedDigest": "80212ffd1a0593c613868d3de1f8450815f36c3dd1453591db14e63a89e2bad",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b85",
+      "contractDigest": "63b2b76b3163801b7d258b922b3148560f372ce5b649eb9fe8b38c8f8ce5302"
+    }
+  }
+}

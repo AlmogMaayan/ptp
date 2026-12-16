@@ -1,0 +1,68 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-27T10:08:23Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "4f62d6b71904e73eac314eeb723ae6775f940d052b798f921626879addd31ca7",
+    "footprint": {
+      "codeTracked": [
+        "agents/ptp-review.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd-full/SKILL.md"
+      ],
+      "codeUntracked": [
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/review-tally-table.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/review-tally-format/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "317fdebdc8d72642de282f379015be99c5f2c881",
+      "footprintDigest": "2e81cd47c3d67c00e48a354c60975f08910dd5b5730429faacdd1b00a2f7bf33",
+      "trackedDigest": "0de2d4b0f7cc5b030060b693f6bf7704e44930eacae237098721f1d74e2fdd06",
+      "untrackedDigest": "890e8b5d8439fa72a839c42c7c844e8bfe10b906b1520cf14f1a76b9bd2ef703",
+      "contractDigest": "801223be29bd2a7774496742483b73e1b8a2e1c4842daf9a985ca3f89b6889be"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 3,
+      "accepted": 0,
+      "rejected": 0,
+      "fixed": 0,
+      "capped": 0,
+      "belowThreshold": 3,
+      "droppedManual": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "fixed": 1,
+      "capped": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0
+    }
+  }
+}

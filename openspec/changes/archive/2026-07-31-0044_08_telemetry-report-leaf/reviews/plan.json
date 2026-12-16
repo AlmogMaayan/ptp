@@ -1,0 +1,8 @@
+{
+  "kind": "artifact",
+  "changeId": "0044_08_telemetry-report-leaf",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 8,
+  "minSeverity": "medium"
+}

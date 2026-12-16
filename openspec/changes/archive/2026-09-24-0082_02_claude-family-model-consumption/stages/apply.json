@@ -1,0 +1,76 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-24T09:32:29Z",
+  "tasksChecked": 14,
+  "tasksTotal": 14,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "family-command outer sessions"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "ptp-run-at-model readers"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "/ptp:analyze outer session"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "prompt-family outer sessions"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "brainstorm outer sessions"
+    },
+    {
+      "task": "2.4",
+      "exempt": "prose contract",
+      "reader": "brainstorm-family runs"
+    },
+    {
+      "task": "2.5",
+      "exempt": "prose contract",
+      "reader": "plan-review outer sessions"
+    },
+    {
+      "task": "2.6",
+      "exempt": "prose contract",
+      "reader": "apply-review outer sessions"
+    },
+    {
+      "task": "2.7",
+      "exempt": "prose contract",
+      "reader": "review-loop callers"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "full-apply launchers"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "full-apply launchers"
+    },
+    {
+      "task": "4.0",
+      "exempt": "prose contract",
+      "reader": "/ptp:config editor and README readers"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "README and manifest readers"
+    }
+  ]
+}

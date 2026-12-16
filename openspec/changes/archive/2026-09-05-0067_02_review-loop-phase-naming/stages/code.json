@@ -1,0 +1,49 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 3,
+  "minSeverity": "low",
+  "timestamp": "2026-09-05T09:18:01Z",
+  "reviewTally": {
+    "ptp":   { "cycles": 1, "found": 1, "accepted": 1, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 1, "capped": 0 },
+    "codex": { "cycles": 3, "found": 2, "accepted": 2, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 2, "capped": 0 }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "a97bef98fce4fd437508222ccc0f5770618ff253fd1400730f0d7be6c75096b6",
+    "footprint": {
+      "codeTracked": [
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "scripts/ptp-test.js",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd-full/SKILL.md"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-apply-role-tests.js",
+        "scripts/ptp-resolve-roles.js",
+        "tests/cli/roles-resolver.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/review-loop/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "61b1a62dd86506eae0b88cef1f443954cc588c33",
+      "footprintDigest": "9d245a80eb95acacf46b37aaa428210d24ba5064316ac5ae01cfae66b0f7e8c4",
+      "trackedDigest": "30a09ccc74a38fc5878c27c7a4fc3bd37f10252b21f1444269ae48c55c40b9f3",
+      "untrackedDigest": "1bd953356ead9097929d4fb65804e2831c99fe409b06179d5c4b926ec6d42939",
+      "contractDigest": "aaec968bb8f7bd798059ab6815aabe4376a89735623c9663fc2cbee363b2694a"
+    }
+  }
+}

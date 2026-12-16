@@ -1,0 +1,31 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-05T09:57:37Z",
+  "reviewTally": {
+    "ptp":   { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 },
+    "codex": { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "6dfd785b8c13e2c7396df330d60d06984af4fb86acc4d129a5182f719bc19d57",
+    "footprint": {
+      "codeTracked": ["agents/ptp-apply.md", "agents/ptp-review.md", "commands/apply.md", "commands/brainstorm-only.md", "commands/brainstorm.md", "commands/plan-multiple.md", "commands/plan.md", "commands/review-full.md", "commands/review-plan-full.md", "scripts/ptp-test.js", "skills/ptp-analyze/SKILL.md", "skills/ptp-brainstorm-full/SKILL.md", "skills/ptp-prd-full/SKILL.md", "skills/ptp-prd/SKILL.md", "skills/ptp-review-brainstorm-full/SKILL.md", "skills/ptp-review-loop/SKILL.md", "skills/ptp-review-loop/behavior-tests.md", "skills/ptp-review-prd-full/SKILL.md"],
+      "codeUntracked": ["scripts/ptp-apply-role-tests.js", "scripts/ptp-resolve-roles.js", "tests/cli/roles-resolver.json"],
+      "contract": ["design.md", "proposal.md", "specs/run-at-model/spec.md", "tasks.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "61b1a62dd86506eae0b88cef1f443954cc588c33",
+      "footprintDigest": "ecb9a0005adc2f685eb1a082348ed4f6dfbccf2b452a6a7b5ba3bab7d28e3cfb",
+      "trackedDigest": "f900315ba67015398632357404690687fbbcf6860b1635006a236c145d8210fc",
+      "untrackedDigest": "1bd953356ead9097929d4fb65804e2831c99fe409b06179d5c4b926ec6d42939",
+      "contractDigest": "2795185cb0e04a9bd9db2122fb2c5ee5eafe1f9ef3699e8ced13e7e204ab9ae8"
+    }
+  }
+}

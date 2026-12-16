@@ -1,0 +1,79 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-11-26T11:15:14Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 5,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 4,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "11bd695e54999d8562526d0c2e30f4b8b85beff1f962cd7a22fcc8d0c58ea034",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-learn/SKILL.md",
+        "skills/ptp-prompt-draft/SKILL.md",
+        "skills/ptp-prompt-write-to-backlog/SKILL.md",
+        "skills/ptp-prompt-write/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-run-at-model/references/codex-model-token.md",
+        "skills/ptp-run-at-model/references/family-default-target.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "commands/prompt-new.md",
+        "skills/ptp-prompt-new/SKILL.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/config/spec.md",
+        "specs/learnings-read-back/spec.md",
+        "specs/learnings-size-line/spec.md",
+        "specs/plugin-docs/spec.md",
+        "specs/ptp-prompt-draft/spec.md",
+        "specs/ptp-prompt-new/spec.md",
+        "specs/ptp-prompt-write/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "838e360d7af60deb33d5f97598d2c6bb23a11121",
+      "footprintDigest": "f6217f0b240ea7311f5196bfe3cb6030868eb4fe8354a700acad781e7dab37a1",
+      "trackedDigest": "245eb492f9e452105aaf40b53dee4a428884de7d4bc7be6808064d94d9dc09c0",
+      "untrackedDigest": "b130caf27cf4bfbe532ca8fd8771dee328b9da2d51a6f04948d97096b5818e44",
+      "contractDigest": "5debff1aca458028edf1345f77522733d2e1065f619dba01a5713dca185c2b50"
+    }
+  }
+}

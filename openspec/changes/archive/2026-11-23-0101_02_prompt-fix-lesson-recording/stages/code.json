@@ -1,0 +1,72 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-11-23T11:48:35Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "6df1fac7e19043ea51e202ea1c20d7518115e9145111cff9101939b34b6c3cfc",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/prompt-fix.md",
+        "scripts/ptp-resolve-workspace.js",
+        "scripts/ptp-test.js",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp-prompt-draft/SKILL.md",
+        "skills/ptp-workspace/SKILL.md"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-learn.js",
+        "skills/ptp-learn/SKILL.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/plugin-docs/spec.md",
+        "specs/ptp-learn/spec.md",
+        "specs/ptp-prompt-draft/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "faf8b53181da26d34b6a1ff9a6d2616217d334d4",
+      "footprintDigest": "5b7c2cb4b9ea87e5df40614a6332cddc952d86ca9c90b822f8ec2660d49b893e",
+      "trackedDigest": "d3011287c45a85c8aa6de437d47fb933a1c67fc037768d5b845f78a30ec8ad11",
+      "untrackedDigest": "123cdf490c334d4e404f6162ff33638ecaf23022f86343fef7f222f6dc16fc5b",
+      "contractDigest": "ab81b05044eede19d008473da69cbcfbf38fe7e3fb2bc83a766b6cb70b048f30"
+    }
+  }
+}

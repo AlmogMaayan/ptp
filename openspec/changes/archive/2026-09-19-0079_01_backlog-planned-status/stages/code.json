@@ -1,0 +1,64 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-19T06:42:11Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "26c233f410df781294bb04feeedb5a07ac350efa7d9de9227b02ecf43d8a7fac",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "skills/ptp-backlog/SKILL.md",
+        "skills/ptp-backlog/references/status-transitions.md",
+        "skills/ptp-backlog/references/the-board-mapping.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/backlog/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "11855747972ee91af46587d0761be7fc803aa0ee",
+      "footprintDigest": "89f1a70de1f276aeafb5c52be7fe51c4cfc45d5a43a7ab8988034c595ebd6ea6",
+      "trackedDigest": "f43cf050d05c97e8b704229aa74f0f71260ecfb63d7b03a97862fdbcbc5e3703",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "4d5f0bbcdf9c5ba0e4f54f191c0864078ca42de04c8d8b5bf640a05b4e01a291"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "low",
+  "timestamp": "2026-09-04T06:05:24Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 4,
+      "accepted": 1,
+      "rejected": 3,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "a07f716af841ac9479953db001802f9a9855a96adec126346beaba5e3a186f59",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/analyze.md",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/analyze/spec.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "fc8e74a9a43d3980d6a9b0e3f07f41abe57186bc",
+      "footprintDigest": "7570485bba379065a8019942fd9df32399b239b79b29be680211017dfd3ef66d",
+      "trackedDigest": "7d11c91cee1113c087e31859f1cd2d57479ddc08f356394400a4758529a049c4",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "e7146cea409761e7698c6f2ee4fd6a620adb1e66460608152ed318316163140e"
+    }
+  }
+}

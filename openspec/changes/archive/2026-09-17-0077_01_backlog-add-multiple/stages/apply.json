@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-17T00:00:00Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "users and the plugin command loader" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "ptp maintainers resolving command ownership" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "4.1", "test": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.15.0')process.exit(1)\"", "red": "node -e ... -> failed: version was 0.14.4", "green": "node -e ... -> passed" },
+    { "task": "4.2", "test": "node -e \"...marketplace.json...\"", "red": "node -e ... -> failed: version was 0.14.4", "green": "node -e ... -> passed" },
+    { "task": "4.3", "exempt": "prose contract", "reader": "README changelog readers" },
+    { "task": "5.1", "test": "npx -y openspec validate 0077_01_backlog-add-multiple --strict && node scripts/ptp-compact-lint.js --assume-contract=ptp-compact --change 0077_01_backlog-add-multiple", "red": "openspec validate -> failed: change not yet complete", "green": "openspec validate -> passed; compact lint -> no keyed-budget overrun" }
+  ]
+}

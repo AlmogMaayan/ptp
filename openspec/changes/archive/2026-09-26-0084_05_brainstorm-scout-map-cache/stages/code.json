@@ -1,0 +1,94 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-26T19:13:20Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 6,
+      "accepted": 2,
+      "rejected": 0,
+      "belowThreshold": 4,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "4f424e0f1e28c53573bc5562638cad49093b82044f96574d4164ac5f54c15e10",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/brainstorm-decompose.md",
+        "commands/brainstorm-full.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "scripts/check-prompt-budgets.js",
+        "scripts/ptp-skill-behavior-tests.js",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-brainstorming/pressure-tests.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-review-brainstorm/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-telemetry/references/3-the-ledger-record.md"
+      ],
+      "codeUntracked": [
+        "agents/ptp-brainstorm-scout.md",
+        "scripts/ptp-resolve-scout-gate.js",
+        "scripts/ptp-scout-map-cache.js",
+        "scripts/ptp-scout-map-check.js",
+        "skills/ptp-brainstorm-full/behavior-tests.md",
+        "skills/ptp-brainstorming/behavior-tests.md",
+        "skills/ptp-review-brainstorm-full/behavior-tests.md",
+        "skills/ptp-review-brainstorm/behavior-tests.md",
+        "skills/ptp-run-at-model/behavior-tests.md",
+        "skills/ptp-run-at-model/references/scout-map-cache.md",
+        "skills/ptp-run-at-model/references/scout-prestep.md",
+        "tests/cli/scout-gate.json",
+        "tests/cli/scout-map-cache.json",
+        "tests/cli/scout-map-check.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/brainstorm-scout/spec.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "670b2410fbeae0632983b38f921d9ffa1c550685",
+      "footprintDigest": "7a362396ab64b0e293f3f04969fc212d5430f5683e1b7f359a7bd1da972eea38",
+      "trackedDigest": "0f496a75f91d69ab11499a8e416b7027be25f428aed14db0b1779358c84ecc9d",
+      "untrackedDigest": "0ffaa5ea0d3bdfd982bd13a9062766565771277ce6b2bfa00d109bbb10a085ce",
+      "contractDigest": "ea38b1a52378f6afd9cdd6810466429b4ee6a2bedefd5606649a8e5da3f07eed"
+    }
+  }
+}

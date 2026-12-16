@@ -1,0 +1,12 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-10-03T12:00:00Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "3.2", "test": "node scripts/ptp-allocate-epic.js --self-test", "red": "node scripts/ptp-allocate-epic.js --self-test -> failed: gate cases not ok before the gate", "green": "node scripts/ptp-allocate-epic.js --self-test -> passed" }
+  ]
+}

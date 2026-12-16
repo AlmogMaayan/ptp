@@ -1,0 +1,8 @@
+{
+  "kind": "artifact",
+  "changeId": "0046_03_in-review-stage-transitions",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 3,
+  "minSeverity": "medium"
+}

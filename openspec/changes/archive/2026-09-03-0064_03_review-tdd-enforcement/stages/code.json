@@ -1,0 +1,76 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-03T12:52:55Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "4c9f76d842e85110ba743ec7c44ce7f44f925d816bccb817eb1435955afdf07a",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "agents/ptp-apply.md",
+        "commands/apply.md",
+        "commands/codex-review.md",
+        "commands/review.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-test-driven-development/SKILL.md",
+        "skills/ptp-test-driven-development/behavior-tests.md",
+        "skills/ptp-verification-before-completion/SKILL.md",
+        "skills/ptp-workspace/SKILL.md",
+        "skills/ptp/SKILL.md",
+        "tests/pressure/code-review-skills.json"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-test.js",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "tests/cli/ptp-test.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/review-loop/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "4b3b58f45aaa78ce6ca76ef3c6dfaf1490776323",
+      "footprintDigest": "27c59f131ed16cd0b922ff17a96da49aeda0e166120cfe3a017e8b6ec0994070",
+      "trackedDigest": "5e1ef6d7cb20db4ca709c3cba7d87f736c199fe158b374434f21cf18ee252143",
+      "untrackedDigest": "c83710a8c6115b422203ba61c982c14d48032728b76b28b4370dc3a2b9c6bbf7",
+      "contractDigest": "0fe1849e5000b6d1f89c6b16188b1b1a03ff57a6f537178e41dd32afbead30ae"
+    }
+  }
+}

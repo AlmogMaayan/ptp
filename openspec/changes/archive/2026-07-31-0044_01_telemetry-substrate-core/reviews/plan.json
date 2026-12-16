@@ -1,0 +1,54 @@
+{
+  "kind": "plan",
+  "changeId": "0044_01_telemetry-substrate-core",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 12,
+  "minSeverity": "medium",
+  "timestamp": "2026-07-31T06:42:30Z",
+  "amendments": [
+    {
+      "timestamp": "2026-07-31T00:00:00Z",
+      "trigger": "cross-slice recheck by sibling 0044_07_telemetry-analyze-leaf",
+      "scope": "targeted, judgment-based; no full review-plan loop re-run",
+      "findings": [
+        {
+          "id": "XS-1",
+          "title": "LR-3 anchor-citation form was unsatisfiable for 14 of the 29 sections the analyze leaf cites",
+          "resolution": "Registry gap confirmed for the 6 substrate targets and closed by minting anchors for §9.1 (receiver-artifacts-and-store), §9.6 (raw-entry-envelope), §10.2 (span-value-encodings), §10.3 (span-kind-set), §10.5 (raw-record-superset), §11.2 (ledger-join-window-rules) — registry grows 60 -> 66. The other 8 targets (§12.4, §17.4, §18.2, §19.4, §20.1-§20.3, §21.2) are leaf-owned subsections of sibling leaves, are deliberately left unanchored, and are covered by a new closed LR-3 case 3 (unanchored leaf-owned target keeps §N and resolves through the redirect stub). Criterion (c) is now stated as exhaustive in the leaf->substrate direction, so case 3 can never cover a substrate target.",
+          "artifacts": ["proposal.md", "design.md §3, §3.2, §3.1 registry, §6 LR-3, §9", "specs/telemetry/spec.md", "tasks.md Tasks 3, 6, 7, 10"]
+        },
+        {
+          "id": "XS-2",
+          "title": "Goal 3's 'zero edits to either script' overpromised relative to design.md §5",
+          "resolution": "Goal 3 narrowed to 'no edits beyond the citations extraction makes cross-file — at most a handful of comment-line repoints of a file-identity pointer; no §N token, no logic, no behavior, no executable line changes'. design.md §5 now states the guarantee as citation resolvability rather than byte-immutability and names the permitted repoint (a script header's `Normative contract:` line when the methodology it names actually moves). The spec delta carries the same narrowing plus a scenario. This slice itself still edits zero script lines (success criterion 7, unchanged in substance).",
+          "artifacts": ["proposal.md Goals/Non-goals/Design/Success criteria", "design.md §5, §8", "specs/telemetry/spec.md", "tasks.md Task 1.2 (§0.3 prose)"]
+        }
+      ],
+      "notes": "Sibling artifacts were not modified. 0044_07's design.md §3.3 still cites '0044_01's 60-anchor registry' and its 15/14 split; that is now stale in count only — path 2 (mint the missing anchors) was taken for the substrate subset and path 1 (a bounded citation-form exemption) for the leaf-owned subset. openspec validate --strict re-run and passing."
+    },
+    {
+      "timestamp": "2026-07-31T12:00:00Z",
+      "trigger": "apply-agent block on task 10.10 — the apply agent implementing this slice completed 40 of 41 tasks and refused the final verification task, having found that amendment 1's own registry-completeness claim was false",
+      "scope": "targeted, judgment-based; no full review-plan loop re-run",
+      "findings": [
+        {
+          "id": "XS-3",
+          "title": "Amendment 1's criterion-(c) completeness claim was scoped to one leaf, so the 66-anchor registry was not exhaustive",
+          "detail": "The audit behind amendment 1's '66 anchors is exhaustive' claim walked only the analyze leaf's (§23) outbound citations. Because the obligation to anchor is created by the CITING leaf, a substrate target cited only from export/report/start is invisible to such a walk. This was independently re-derived here by a whole-partition walk (attribute every line of the numbered body to its governing region under the §0.2 region rule; collect every line governed by a class=leaf region — 19 regions across all 7 leaf-owning subcommands; resolve every §N token to its heading's governing class; assert the set of substrate targets whose own heading carries no sentinel is empty). The walk reproduced the apply agent's finding exactly.",
+          "resolution": "Five further substrate targets were found cited from a leaf with no anchor, and all five are now anchored: §2.1 store-git-policy (cited 3x from §12.3, export), §3.2 command-phase-mapping (1x from §18.4, report), §10.1 span-csv-columns (2x from §16.1 and §18.3, report), §11.4 join-never-drops (2x from §19.1 and §21.2, report), §15.5 preamble-cache (1x from §14.1, start). All five are class=substrate inside class=substrate parents with no owner=, i.e. pure citation handles that change no heading's class; the only regions they reshape (§11.3 into ledger-join-window-rules, §15.6-§15.8 into preamble-cache) are substrate-to-substrate. Registry 66 -> 71 (24 section + 47 subsection anchors). Re-running the whole-partition walk after minting returns zero unanchored substrate targets.",
+          "countsUpdated": "tasks.md 2.2 14->16, 3.3 38->42, 4.2 47->52, 5.3 66->71, 10.1 66->71, and the '67th sentinel' grep warning ->72nd; design.md §3 '42 subsection/66 total'->'47/71', §3.1 registry rows 66->71 with the # column renumbered and the #34/#38/#55/#60 back-references in §4 repointed to #38/#42/#60/#65, §9 item 1 '66 ids'->'71 ids'; proposal.md 'What Changes' 66->71 and Design '42 subsection anchors - 66 total'->'47/71'; TLDR.md 3 sites. The apply agent's shorthand ('2.2 14->15, 3.3 38->41, 4.2 47->49') was NOT copied: it was internally inconsistent (cumulative counts cannot rise by +3 then +2), and the per-task figures were re-derived from which task's sentinel table each new anchor actually belongs to — §2.1 and §3.2 in Task 2 (§0-§7), §10.1 and §11.4 in Task 3 (§8-§13), §15.5 in Task 4 (§14-§15).",
+          "claimFixed": "The completeness CLAIM was rewritten, not just the number. design.md §3.2 is retitled 'audited exhaustively across every leaf region' and now states the audit's unit (the leaf region, not the leaf ## section), scope (all 19 regions, all 7 leaf-owning subcommands, therefore all 7 leaf-extraction slices), method, and pass condition (the unanchored-substrate set is empty), and says in terms that walking one leaf is insufficient and was the original error. proposal.md success criterion 3 and Goal 2 carry the same whole-partition framing, and tasks.md 10.1a is rewritten from a §23-only spot check into a four-step whole-partition walk that cannot pass without covering every leaf.",
+          "artifacts": ["proposal.md (What Changes, Goal 2, Design, success criterion 3, Amendment 2)", "design.md §3, §3.1 registry, §3.2, §4, §9", "tasks.md 2.1, 2.2, 3.1, 3.2a, 3.3, 4.1, 4.1a, 4.2, 5.3, 10.1, 10.1a", "TLDR.md", "skills/ptp-telemetry/SKILL.md (5 sentinels + 5 §0.5 registry rows, applied directly)"]
+        },
+        {
+          "id": "XS-4",
+          "title": "design.md §3.2 said 'the other thirteen distinct sections §23 cites' where its own bullets said fifteen already-anchored plus eight leaf-owned",
+          "resolution": "Corrected to 'the other twenty-three' (15 + 8 = 23 of the 29, the remaining 6 being the anchors amendment 1 minted). Pre-existing arithmetic slip in the same paragraph being amended; no behavioral consequence.",
+          "artifacts": ["design.md §3.2"]
+        }
+      ],
+      "notes": "The delta spec specs/telemetry/spec.md needed NO edit and was not modified: it already required the condition to hold for 'any leaf region' and names no anchor count anywhere. The requirement was correct all along — the audit that was supposed to discharge it was not. No sibling slice's files were touched. skills/ptp-telemetry/SKILL.md was already 40/41 applied on disk, so the 5 new sentinels and 5 registry rows were applied directly to keep the working tree consistent with the corrected plan; nothing else in that file was changed and its diff still contains zero removed lines. Verified after the edit: sentinel count 71, registry 71 rows, bijection clean in both directions with no duplicates, zero leaf sentinels missing owner= and zero substrate sentinels carrying it, both bundled scripts unmodified. openspec validate --strict re-run and passing."
+    }
+  ]
+}

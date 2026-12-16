@@ -1,0 +1,68 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-27T10:17:00Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 3,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 4,
+      "accepted": 1,
+      "rejected": 2,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "e72e0c5c0b828590cc706b4ab40f210aab8d762eacfae37475388420cb58f049",
+    "footprint": {
+      "codeTracked": [
+        "agents/ptp-review.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd-full/SKILL.md"
+      ],
+      "codeUntracked": [
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/review-tally-table.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/stage-records/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "317fdebdc8d72642de282f379015be99c5f2c881",
+      "footprintDigest": "dd4c67200fe2aaac1673801a578f6717f8addc38569efbeab691e603d7c5b2b7",
+      "trackedDigest": "4be722cfbb8388e897774c7843375b4c03fa15c1003e5d0174a7dbad151c9230",
+      "untrackedDigest": "d65422298fd174cd847db53f72147312c78b2a0411b299bdbac319b0d3ec651a",
+      "contractDigest": "74ee5d73cd3fc22e95a4de96a1585e357d99adb0cb08efbb3ed248dee733098b"
+    }
+  }
+}

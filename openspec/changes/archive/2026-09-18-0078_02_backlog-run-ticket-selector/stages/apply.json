@@ -1,0 +1,20 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-17T20:11:21Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "ptp-backlog-run readers" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "ptp-backlog-run readers" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "ptp-backlog-run readers" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "users invoking /ptp:backlog-run" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "5.2", "exempt": "prose contract", "reader": "README changelog readers" },
+    { "task": "6.1", "exempt": "prose contract", "reader": "plugin manifest readers" },
+    { "task": "7.1", "exempt": "prose contract", "reader": "stance-reversal check" },
+    { "task": "7.2", "exempt": "prose contract", "reader": "openspec strict validator" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-17T08:27:01Z",
+  "tasksChecked": 6,
+  "tasksTotal": 6,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "contract readers" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "ptp writers reading the artifact contract" },
+    { "task": "2.1", "test": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.15.1')process.exit(1)\"", "red": "node -e ... -> failed: version was 0.15.0", "green": "node -e ... -> passed" },
+    { "task": "2.2", "test": "node -e \"const a=require('./.claude-plugin/plugin.json').version,b=require('./.claude-plugin/marketplace.json').plugins[0].version;if(a!==b||a!=='0.15.1')process.exit(1)\"", "red": "node -e ... -> failed: marketplace version was 0.15.0", "green": "node -e ... -> passed" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "README changelog readers" },
+    { "task": "3.1", "test": "npx -y openspec validate 0077_03_markdown-readability-and-plain-english --strict && node scripts/ptp-compact-lint.js --assume-contract=ptp-compact --change 0077_03_markdown-readability-and-plain-english", "red": "not applicable — verification-only task, no prior failing state", "green": "openspec validate -> valid; compact-lint -> summary: high=0 medium=0 low=0" }
+  ]
+}

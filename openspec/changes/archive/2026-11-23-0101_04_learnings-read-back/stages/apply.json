@@ -1,0 +1,21 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-11-23T12:13:44Z",
+  "tasksChecked": 12,
+  "tasksTotal": 12,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "ptp-prompt-draft spec archive" },
+    { "task": "2.1", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: the eight list-* cases exit 2 unknown argument --list-insights (47/55)", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "2.2", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: list-* cases (unknown argument --list-insights)", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "3.1", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: readback-rules-in-reference cannot read the reference", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "ptp-run-at-model main runs" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "ptp-learn readers" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "prompt outer session" },
+    { "task": "4.3", "exempt": "prose contract", "reader": "brainstorm outer session" },
+    { "task": "4.4", "exempt": "prose contract", "reader": "brainstorm-full outer session" },
+    { "task": "4.5", "exempt": "prose contract", "reader": "decompose outer session" }
+  ]
+}

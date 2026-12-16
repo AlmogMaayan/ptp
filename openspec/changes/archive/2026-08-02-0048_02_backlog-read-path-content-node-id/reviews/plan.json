@@ -1,0 +1,9 @@
+{
+  "kind": "artifact",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 2,
+  "minSeverity": "medium",
+  "changeId": "0048_02_backlog-read-path-content-node-id",
+  "timestamp": "2026-08-02"
+}

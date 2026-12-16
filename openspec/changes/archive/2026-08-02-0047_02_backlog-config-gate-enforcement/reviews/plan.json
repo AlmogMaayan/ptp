@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": ["superpowers", "codex"],
+  "iterations": 8,
+  "minSeverity": "medium",
+  "change": "0047_02_backlog-config-gate-enforcement",
+  "timestamp": "2026-08-02T00:00:00Z"
+}

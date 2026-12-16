@@ -1,0 +1,92 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-24T09:52:02Z",
+  "writer": "ptp-review-agent",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "2c2363076b3837d0d19602d4e257dfe1219caed4218f8785a1c28e5bcd653645",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-review.md",
+        "commands/brainstorm-decompose.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/codex-review-plan.md",
+        "commands/codex-review-prd.md",
+        "commands/codex-review-uncommitted.md",
+        "commands/codex-review.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "commands/review-plan.md",
+        "commands/review.md",
+        "scripts/ptp-apply-role-tests.js",
+        "scripts/ptp-single-pass-role-tests.js",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-prompt-draft/SKILL.md",
+        "skills/ptp-prompt-write-to-backlog/SKILL.md",
+        "skills/ptp-prompt-write/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-brainstorm/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd-full/SKILL.md",
+        "skills/ptp-review-prd/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md"
+      ],
+      "codeUntracked": [
+        "skills/ptp-run-at-model/references/family-default-target.md"
+      ],
+      "contract": [
+        "proposal.md",
+        "specs/config/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "05fe62fb0fec6b9f445d12039eea487f94ddc658",
+      "footprintDigest": "3ec344649aeb987227108cc1a3f5c56232dfe1a639d74b988af85a3a5e7542f9",
+      "trackedDigest": "aa6b35e6a807d97ca6cf2d8edd9922da7754c56124c7f3f95d396f6c5f22bfff",
+      "untrackedDigest": "53d6cc461afe17d117246b680e670166a43a0d90f4f7908917d167e2820084f4",
+      "contractDigest": "374125d259a7628f472b53c8b012d7f673b20310e9bd110d695d5cf19444eb4b"
+    }
+  }
+}

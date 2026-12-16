@@ -1,0 +1,70 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-15T10:25:14Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 3,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "de531c6c748d8e567396fb34378cc048af4b59e07d48affd6deca6fff8823e0f",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/effort.md",
+        "scripts/ptp-apply-role-tests.js",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "workflows/ptp-full-apply.js"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/full-apply-review-target/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "87bef3fe072d69f88ab78428f1af6d9f58ef16e8",
+      "footprintDigest": "267c79393b355863293c1250592c1339e7044069de41ffd25495aeed047f2521",
+      "trackedDigest": "23b2084b9a6c7eb1a9d35808b6d35dbc4ee5c7c040f286bb6f7a506a9cff4e7b",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "9152dc95ce3c6e4a774de6fcb4609b97659144576a9751a05afb60d6cb0ecb49"
+    }
+  }
+}

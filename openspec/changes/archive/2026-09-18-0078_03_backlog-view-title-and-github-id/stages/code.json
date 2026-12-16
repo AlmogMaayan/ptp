@@ -1,0 +1,66 @@
+{
+  "kind": "code",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "1ffe679ab40071ec251aa4f961a6e4be27f7e3611dddbaa670f23719234aff87",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/backlog-run.md",
+        "commands/backlog.md",
+        "commands/effort.md",
+        "skills/ptp-backlog-continue/SKILL.md",
+        "skills/ptp-backlog-run/SKILL.md",
+        "skills/ptp-backlog/SKILL.md",
+        "skills/ptp-backlog/references/read-protocol.md",
+        "skills/ptp-backlog/references/slice-0036_01-scope-note.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/backlog/spec.md",
+        "specs/plugin-docs/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "1037b33ef39662c57f90f55cf9396afc7273bb43",
+      "footprintDigest": "1e472dc393600ed4956cade9be57ab6d4a0eab90964bcff9fbfe2c4c30c37b3e",
+      "trackedDigest": "050a271c4b32794dd1dcc2dd1dc3250b7e3afd93e3dee9bc0bd6eed856d462f8",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "20979d93f1dccf6224d11478fbd73fdd0429e6498bc1fb62666776873f02a8cc"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": false
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": false
+    }
+  }
+}

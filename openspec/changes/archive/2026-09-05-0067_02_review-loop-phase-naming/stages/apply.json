@@ -1,0 +1,17 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-05T00:00:00Z",
+  "tasksChecked": 6,
+  "tasksTotal": 6,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "callers of the reviewer input" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "an agent following step (b) dispatch" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "readers of the review-full inputs" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "agents driving the brainstorm/prd -full loops" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the workflow spawning ptp-review" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the change validator" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "changeId": "0044_05_telemetry-stop-leaf",
+  "reviewers": ["codex"],
+  "terminalState": "converged",
+  "iterations": 11,
+  "minSeverity": "medium",
+  "completedAt": "2026-07-31T12:40:00Z"
+}

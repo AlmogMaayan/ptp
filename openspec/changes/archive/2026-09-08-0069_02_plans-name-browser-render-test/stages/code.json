@@ -1,0 +1,41 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-08T00:00:00Z",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewTally": {
+    "ptp":   { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 },
+    "codex": { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "df5c2b799d5f7f4c297e582b4fbcc50c2acf01fef85924e933b397f97b37a809",
+    "footprint": {
+      "codeTracked": [
+        "skills/ptp-test-driven-development/SKILL.md",
+        "skills/ptp-test-driven-development/behavior-tests.md",
+        "skills/ptp-writing-plans/SKILL.md",
+        "skills/ptp-writing-plans/behavior-tests.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/tasks-authoring/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "a4158376b29adcd0c99b821b62fdfd8a94d605c6",
+      "footprintDigest": "bb123a3793b22d00efedc7091d1f864c938b7255a8ef65742dd34ad63363aad3",
+      "trackedDigest": "f800b55d8d39e4cd6c5916b8335778863cfa68e029209fad054166fc196f4eab",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "5ac71bb1b17dc89185a80fd6b86e3076ac8a3de26de3f61121f58908abaf492f"
+    }
+  }
+}

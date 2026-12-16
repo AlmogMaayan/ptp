@@ -1,0 +1,18 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-12T12:05:48Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "ptp-skill-contract readers" },
+    { "task": "2.1", "test": "node scripts/ptp-superpowers-invocation-gate.test.js", "red": "node scripts/ptp-superpowers-invocation-gate.test.js -> failed: script absent before authoring", "green": "node scripts/ptp-superpowers-invocation-gate.test.js -> passed" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "README prerequisites readers" },
+    { "task": "3.3", "exempt": "prose contract", "reader": "changelog readers" },
+    { "task": "3.4", "exempt": "prose contract", "reader": "README reader" },
+    { "task": "5.1", "test": "node scripts/ptp-superpowers-invocation-gate.js", "red": "node scripts/ptp-superpowers-invocation-gate.js -> failed: unadmitted tokens in gate test fixtures before concatenation refactor", "green": "node scripts/ptp-superpowers-invocation-gate.js -> passed" }
+  ]
+}

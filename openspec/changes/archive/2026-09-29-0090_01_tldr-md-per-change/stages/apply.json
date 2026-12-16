@@ -1,0 +1,59 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-28T22:42:10Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: tldr-missing-is-low-advisory, uppercase-tldr-satisfies, tldr-over-soft-budget (contractVersion 1, TLDR_PRESENT)",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "contract readers"
+    },
+    {
+      "task": "2.2",
+      "test": "npx -y openspec schema validate ptp-compact",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: contractVersion 1, expected 2",
+      "green": "npx -y openspec schema validate ptp-compact -> passed"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: three tldr cases in tests/cli/compact-lint.json",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "plan runs"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "artifact reviewers"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "archive runs"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "README readers"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "plugin loader"
+    }
+  ]
+}

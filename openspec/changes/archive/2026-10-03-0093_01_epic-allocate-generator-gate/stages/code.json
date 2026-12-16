@@ -1,0 +1,68 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-10-03T07:14:30Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 1,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "efddf86525c33a32e9bbcfd0c1e39808d3a3a67bfd4b20c01312b05c680d74a3",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "scripts/ptp-resolve-workspace.js",
+        "scripts/ptp-test.js",
+        "skills/ptp-backlog-run/SKILL.md",
+        "skills/ptp-change-selector/SKILL.md",
+        "skills/ptp-deploy/SKILL.md"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-allocate-epic.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/epic-allocation/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "f97ecb1d8df40423a8d915b6de33ad39f6ed411f",
+      "footprintDigest": "f9da25b3e7c3065171ce16e43ead898f3c0ee4609b7e95c8dd5837b45c6ad179",
+      "trackedDigest": "f5e3f99c4fcac926b16a1982368d9fb09839370655d0a504a9fe528c88be9526",
+      "untrackedDigest": "37ffdb805f1d6eb76667e09c0a94378ddf7c9cefd64182eab68b50bb62ac76b8",
+      "contractDigest": "0b563a3cc4cebdc62c6208a034c7cb0bed4d1aa551a87fef2313036b00ad8cca"
+    }
+  }
+}

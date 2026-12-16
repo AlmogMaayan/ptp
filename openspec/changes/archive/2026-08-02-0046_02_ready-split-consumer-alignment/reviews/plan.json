@@ -1,0 +1,11 @@
+{
+  "kind": "artifact",
+  "changeId": "0046_02_ready-split-consumer-alignment",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "terminalState": "converged",
+  "iterations": 7,
+  "minSeverity": "medium"
+}

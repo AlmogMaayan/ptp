@@ -1,0 +1,80 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-03T13:08:13Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 1,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 2,
+      "accepted": 0,
+      "rejected": 2,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "317df636e3c7586f9d4326ba675d83485d474866175cb49d9ceb4a23442495bb",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "agents/ptp-apply.md",
+        "commands/apply.md",
+        "commands/codex-review.md",
+        "commands/effort.md",
+        "commands/review-plan.md",
+        "commands/review.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-test-driven-development/SKILL.md",
+        "skills/ptp-test-driven-development/behavior-tests.md",
+        "skills/ptp-verification-before-completion/SKILL.md",
+        "skills/ptp-workspace/SKILL.md",
+        "skills/ptp-writing-plans/SKILL.md",
+        "skills/ptp/SKILL.md",
+        "tests/pressure/code-review-skills.json"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-test.js",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-writing-plans/behavior-tests.md",
+        "tests/cli/ptp-test.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/tasks-authoring/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "4b3b58f45aaa78ce6ca76ef3c6dfaf1490776323",
+      "footprintDigest": "fa2836465bfba231dc0e7c9915d894f1490398a0626d7f9408b30b2aab4f906d",
+      "trackedDigest": "5eed633c6376b8520403b93a474154d83c50fdc391526c5c0fb383bf1e339dcb",
+      "untrackedDigest": "7b5039a41dcea8ac5213633a66fb123eceb02ef577f4b912a8fdd81995386839",
+      "contractDigest": "1c011065e5ba534d3e3bae110917a492c70b17b772e75f3b0fbc8688f984699b"
+    }
+  }
+}

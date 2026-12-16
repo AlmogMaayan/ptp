@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-11-23T11:56:00Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: size-* cases exit 2 unknown argument --size (38/46)", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "outer session of every invoked command" },
+    { "task": "2.1", "test": "node scripts/check-learnings-size-line.js --self-test", "red": "node scripts/check-learnings-size-line.js -> failed: 52 missing-sentence findings", "green": "node scripts/check-learnings-size-line.js --self-test -> passed" },
+    { "task": "2.2", "test": "node scripts/ptp-test.js --list", "red": "node scripts/ptp-test.js -> failed: learnings-size-line FAIL before the sweep", "green": "node scripts/ptp-test.js --list -> passed" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "outer session of ordinary commands" },
+    { "task": "3.3", "exempt": "prose contract", "reader": "outer session of owner commands" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "plugin installer and changelog readers" }
+  ]
+}

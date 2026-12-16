@@ -1,0 +1,60 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-08T18:09:06Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "6dbd7d8c69619a972ebc4986200f0967e13313ac9b6ea0c74f5d63c451676b9f",
+    "footprint": {
+      "codeTracked": [
+        "agents/ptp-review.md",
+        "commands/backlog-continue.md",
+        "commands/codex-review-loop.md",
+        "commands/codex-review-plan-loop.md",
+        "commands/codex-review-prd-loop.md",
+        "commands/full-plan.md",
+        "commands/review-brainstorm-full.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-loop.md",
+        "commands/review-plan-full.md",
+        "commands/review-plan-loop.md",
+        "commands/review-prd-full.md",
+        "commands/status.md",
+        "skills/ptp-backlog-continue/SKILL.md",
+        "skills/ptp-backlog/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-prd/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd-full/SKILL.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/backlog-continue/spec.md",
+        "specs/review-loop/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "2ec92c150d3887203b93e9fc2aa3a9517efe2565",
+      "footprintDigest": "bbcd0ae14036dc31fa3b3e2e3cf8c20bd95ff1555f8d734e69bb6dce1a881351",
+      "trackedDigest": "c610c15cb977685f277be64ffd49b120fb56b2883d887380de29fb4f28541ef5",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "17c12d3188e1aa8ed07602ef464bdd8b6de4c4136761807f9a25ff94b4748579"
+    }
+  }
+}

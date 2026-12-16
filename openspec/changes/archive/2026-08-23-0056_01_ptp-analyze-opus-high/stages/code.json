@@ -1,0 +1,27 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["superpowers", "codex"],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-23T06:33:46Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "efd3e4de8796fe947dd50771d2b7b4e6016a76306881eefeb5f08c7e9087722f",
+    "footprint": {
+      "codeTracked": ["commands/analyze.md", "skills/ptp-analyze/SKILL.md", "skills/ptp-run-at-model/SKILL.md"],
+      "codeUntracked": [],
+      "contract": ["design.md", "proposal.md", "specs/analyze/spec.md", "tasks.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "488a01cd6b2e271c1e4d6c82de9ea13af8ec5c3e",
+      "footprintDigest": "cd6e12c8755439d20874523bf493d1e28fea8d1a9a8494ce5e63700272f69655",
+      "trackedDigest": "c6762ad2e7f97bca15d09836f3626d67116de84376be5006ff41bac052956f75",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "9d05935e223d3f23d54f0c46fe3db16921dc21952e9b257d120d26f2058939a0"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 3,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-16T10:55:08Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "823418316d6124b9294322b68d7cc31765cbcb90bdc5d66686420b74b48cf181",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "commands/merge-to-master.md",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp-deploy/SKILL.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/deploy/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "95158f719bba123607c449abd0f458a7a8e7be87",
+      "footprintDigest": "177b9a4821c01b35b86256ccc902571a6f0db33751f21536872ea7fbc3291cfb",
+      "trackedDigest": "86951c4cb53f15e9d3552e4b3e4d0d4a33bd2e5342b9f14bc075f47f47accf55",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "490bba9d1b0530e954b3c2e2228fba1edcae32f5845e9f33354ce3e71029f339"
+    }
+  }
+}
