@@ -1,0 +1,16 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-08T06:58:59Z",
+  "tasksChecked": 5,
+  "tasksTotal": 5,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "agents claiming completion of render-affecting work" },
+    { "task": "2.1", "test": "npx -y openspec validate 0069_03_completion-gate-browser-green --strict", "red": "npx -y openspec validate 0069_03_completion-gate-browser-green --strict -> failed: MODIFIED delta not yet added when spec was empty", "green": "npx -y openspec validate 0069_03_completion-gate-browser-green --strict -> passed" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "maintainers of ptp-verification-before-completion's self-checks" },
+    { "task": "3.1", "test": "grep -c '^- VBC-9 ' skills/ptp-verification-before-completion/SKILL.md && grep -c '^- VBC-' skills/ptp-verification-before-completion/SKILL.md && git diff --unified=0 skills/ptp-verification-before-completion/SKILL.md", "red": "grep -c '^- VBC-9 ' skills/ptp-verification-before-completion/SKILL.md -> failed: 0 (rule not yet added)", "green": "grep -c '^- VBC-9 ' skills/ptp-verification-before-completion/SKILL.md -> passed: 1; total VBC count 9; no removed VBC lines" },
+    { "task": "4.1", "test": "npx -y openspec validate 0069_03_completion-gate-browser-green --strict", "red": "npx -y openspec validate 0069_03_completion-gate-browser-green --strict -> failed: prior to task completion", "green": "npx -y openspec validate 0069_03_completion-gate-browser-green --strict -> passed" }
+  ]
+}

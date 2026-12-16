@@ -1,0 +1,21 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-24T09:41:34Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/ptp-single-pass-role-tests.js", "red": "node scripts/ptp-single-pass-role-tests.js -> failed: 14 assertions (codex-family-default, codex-review-*-cmd, review-code/review-plan lookup chain)", "green": "node scripts/ptp-single-pass-role-tests.js -> passed" },
+    { "task": "1.2", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: 2 codex.apply-review assertions", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "Codex call-site authors" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "main=codex run callers" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "Codex override runners" },
+    { "task": "2.4", "exempt": "prose contract", "reader": "single-pass and loop reviewers" },
+    { "task": "2.5", "exempt": "prose contract", "reader": "dual-reviewer orchestrators" },
+    { "task": "2.6", "exempt": "prose contract", "reader": "full-apply target resolvers" },
+    { "task": "2.7", "exempt": "prose contract", "reader": "/ptp:config editor" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "plugin users" }
+  ]
+}

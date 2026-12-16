@@ -1,0 +1,67 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 3,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-08T08:41:08Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 3,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 3,
+      "found": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "4498f741a43f12547a26d654cbc04fed99899feaa9fb6a393f5e046dd43758ef",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/brainstorm.md",
+        "scripts/check-prompt-budgets.js",
+        "skills/ptp-change-selector/SKILL.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "commands/brainstorm-decompose.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/brainstorm-decompose/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "7b06fcedaef46b3a7eca50441d71acd194206730",
+      "footprintDigest": "71725c91ff444559c7700e42dc0a2ac8c8e4227719c518e8f1e18864a7ec806a",
+      "trackedDigest": "b2961e67c4eecf019bc1af040f834db141e3b1f67c268f7471c01d4bcb147080",
+      "untrackedDigest": "80934fe484dd3d21b8cc15b4570fadbb8092ca9976621d8229109837039ed220",
+      "contractDigest": "4c6ffd8406b2c59c7215d33dab9aaabb6b8061a8619ce344bcad4391b26141e0"
+    }
+  }
+}

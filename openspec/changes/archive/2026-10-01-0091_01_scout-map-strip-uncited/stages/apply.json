@@ -1,0 +1,12 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-10-01T12:00:00Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "2.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: new scout-map-check cases", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" }
+  ]
+}

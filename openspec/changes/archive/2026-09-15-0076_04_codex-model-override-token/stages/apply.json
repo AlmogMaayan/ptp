@@ -1,0 +1,18 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-15T09:42:17Z",
+  "tasksChecked": 7,
+  "tasksTotal": 7,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "3", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "4", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "5", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "6", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "7", "test": "npx -y openspec validate 0076_04_codex-model-override-token --strict && node scripts/ptp-compact-lint.js --workspace \"E:\\git\\AlmogMaayan\\ptp\" --change 0076_04_codex-model-override-token --assume-contract=ptp-compact", "red": "node scripts/ptp-compact-lint.js ... -> failed: TASK_RATIONALE_HEAVY medium findings on tasks.md:32,48 (over 60-word budget)", "green": "openspec validate -> valid; ptp-compact-lint -> summary: high=0 medium=0 low=0" }
+  ]
+}

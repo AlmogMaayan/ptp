@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-12T00:00:00Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the ptp-run-at-model main=claude subagent" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the ptp-run-at-model main=codex shell-out" },
+    { "task": "2.1", "test": "node -c workflows/ptp-full-apply.js", "red": "node -c workflows/ptp-full-apply.js -> RED slice per compact-artifact-contract; behavior regression deferred to 0073_04, static syntax check only", "green": "node -c workflows/ptp-full-apply.js -> passed" },
+    { "task": "2.2", "test": "grep -c tddPluginDirective(tddPlugin), workflows/ptp-full-apply.js", "red": "RED slice: no site reads the directive yet (0073_04 restores reads); static count check only", "green": "grep -c -> 2; node -c -> passed" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the ptp-full-apply launcher" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "the ptp-full Phase-B launcher" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "openspec validate --strict" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "openspec validate --strict" }
+  ]
+}

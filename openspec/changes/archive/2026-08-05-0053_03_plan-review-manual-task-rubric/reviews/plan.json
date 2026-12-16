@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 5,
+  "minSeverity": "medium",
+  "changeId": "0053_03_plan-review-manual-task-rubric",
+  "timestamp": "2026-08-05T13:25:19Z"
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-11T14:18:12Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "ptp-run-at-model supporting callers" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "/ptp:prompt and /ptp:prompt-fix dispatch" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "/ptp:prompt and /ptp:prompt-fix readers" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "/ptp:prompt-write dispatch" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "/ptp:prompt and /ptp:prompt-fix users" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "/ptp:prompt-write users" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "5.2", "exempt": "prose contract", "reader": "changelog readers" },
+    { "task": "5.3", "test": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.12.0')process.exit(1)\"", "red": "node -e ... -> failed: version was 0.11.1", "green": "node -e ... -> passed" },
+    { "task": "5.4", "test": "node -e \"const a=require('./.claude-plugin/plugin.json').version,b=require('./.claude-plugin/marketplace.json').plugins[0].version;if(a!==b||a!=='0.12.0')process.exit(1)\"", "red": "node -e ... -> failed: marketplace version was 0.11.1", "green": "node -e ... -> passed" },
+    { "task": "6.1", "test": "npx -y openspec validate 0071_01_prompt-commands-run-at-model --strict", "red": "npx -y openspec validate ... -> failed: prior to task completion, spec deltas unimplemented", "green": "npx -y openspec validate ... -> passed" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-12T11:54:31Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "4.1", "test": "node scripts/ptp-superpowers-delivery-tests.js", "red": "node scripts/ptp-superpowers-delivery-tests.js -> failed: mode1 closure recomputed from disk so a deleted required member dropped out instead of failing delivery", "green": "node scripts/ptp-superpowers-delivery-tests.js -> passed" },
+    { "task": "1.1", "exempt": "prose contract", "reader": "the ptp-skill-contract reader" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the ptp-skill-contract reader" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the ptp-run-at-model reader" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the ptp-run-at-model reader" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "openspec validate" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "openspec validate" },
+    { "task": "5.2", "exempt": "prose contract", "reader": "the regression guard" }
+  ]
+}

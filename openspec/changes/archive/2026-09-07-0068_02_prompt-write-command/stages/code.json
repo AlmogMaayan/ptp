@@ -1,0 +1,47 @@
+{
+  "kind": "code",
+  "reviewers": ["ptp", "codex"],
+  "mainAgent": "claude",
+  "reviewerAgent": "codex",
+  "terminalState": "converged",
+  "iterations": 1,
+  "minSeverity": "low",
+  "gateState": "BOTH_PHASES_DONE",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "ae3dee1ce60725fda704996f1a747439aca09dfe9cf6048365a242bbb6f8459b",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "scripts/check-prompt-budgets.js",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "commands/prompt-fix.md",
+        "commands/prompt-write.md",
+        "commands/prompt.md",
+        "skills/ptp-prompt-draft/SKILL.md",
+        "skills/ptp-prompt-write/SKILL.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/ptp-prompt-write/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "1df11906026a8d87b76743da40aeb366f6f6fa5c",
+      "footprintDigest": "8a94438d8b060ebe938e62f1cf5e519160c7d9ff4d278c7add33324d50839f6b",
+      "trackedDigest": "131d02076ea6c68a01db4766d05d1e79adeaf0f23eb130267c074f73854402f5",
+      "untrackedDigest": "9249c7ddad81c6a6e4f21f360a27c12d30fb06a05660d1213f415f928fefab24",
+      "contractDigest": "30fa4deb40771fde01b5a08da11efa3ac1938426ad7633a542bad6bf8911e60a"
+    }
+  },
+  "reviewTally": {
+    "ptp": { "found": 0, "fixed": 0, "rejected": 0, "carried": 0 },
+    "codex": { "found": 0, "fixed": 0, "rejected": 0, "carried": 0 }
+  }
+}

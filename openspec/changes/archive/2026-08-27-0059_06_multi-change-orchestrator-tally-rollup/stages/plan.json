@@ -1,0 +1,8 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 3,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-27T09:20:47Z"
+}

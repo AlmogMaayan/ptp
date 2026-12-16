@@ -1,0 +1,68 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-11-23T11:36:14Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "675b64a6edc8b643546c8f2004817db32eb5df204024d888c61b83c2a759854b",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "scripts/ptp-resolve-workspace.js",
+        "scripts/ptp-test.js",
+        "skills/ptp-workspace/SKILL.md"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-learn.js",
+        "skills/ptp-learn/SKILL.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/plugin-docs/spec.md",
+        "specs/ptp-learn/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "faf8b53181da26d34b6a1ff9a6d2616217d334d4",
+      "footprintDigest": "cd68f1e97921725219626bd0fdbbec4df08a22a5827cf74c37055f9f5785ba4b",
+      "trackedDigest": "400ad016734e83fbc15e9af581a6018cb5e8b0b32876f39351327dbb93a463ee",
+      "untrackedDigest": "af153d4acea5108068cf84279c4583c9ac73f853262c823b65b93d223b1478c0",
+      "contractDigest": "ea9f074eb7b56a42bae66853e3d29c0723351c059bf8ff8438073531e958e685"
+    }
+  }
+}

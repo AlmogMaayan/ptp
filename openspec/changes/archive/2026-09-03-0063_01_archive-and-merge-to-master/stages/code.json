@@ -1,0 +1,64 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "claude",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-03T06:53:05.088Z",
+  "reviewTally": {
+    "claude": {
+      "cycles": 2,
+      "found": 3,
+      "accepted": 2,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "fixed": 2,
+      "capped": 0,
+      "droppedManual": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "fixed": 1,
+      "capped": 0,
+      "droppedManual": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "2d2ee3e80b1275d99cfef5fcbbd0689fcf11b9df595ae7dcf6efa31c1968b39a",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md"
+      ],
+      "codeUntracked": [
+        "commands/archive-and-merge-to-master.md",
+        "skills/ptp-archive-and-merge-to-master/SKILL.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/archive-and-merge-to-master/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "df1fb8635a0dfc2d92eecc32930e882d8644de4b",
+      "footprintDigest": "2367369268ec22abbb26acb4686e128ca2782f8700c7e5d9a97878e60b43515f",
+      "trackedDigest": "7f4c995dc5d31cbaf7ad1750a167ef386bca2cf42bf2a3f8a30c48729ba03963",
+      "untrackedDigest": "2217dc0ece3401d06ad9c3ac4a2c913432bfa03eaebba5f98b542a435fc0fd8a",
+      "contractDigest": "5c06b335ac0c626f9a2737949aba197ca785975df56b0cdb2ab999b92e89e50e"
+    }
+  }
+}

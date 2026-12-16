@@ -1,0 +1,31 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-05T00:00:00Z",
+  "reviewTally": {
+    "ptp": { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 },
+    "codex": { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "afae1b4b8fa1a8f305adec0617164490c1f8700faba29cd2d0f0f4b7d1d51bab",
+    "footprint": {
+      "codeTracked": ["agents/ptp-apply.md","agents/ptp-review.md","commands/apply.md","commands/brainstorm-only.md","commands/brainstorm.md","commands/plan-multiple.md","commands/plan.md","commands/review-full.md","commands/review-loop.md","commands/review-plan-full.md","commands/review-plan-loop.md","commands/review-plan.md","commands/review.md","scripts/ptp-test.js","skills/ptp-analyze/SKILL.md","skills/ptp-brainstorm-full/SKILL.md","skills/ptp-prd-full/SKILL.md","skills/ptp-prd/SKILL.md","skills/ptp-review-brainstorm-full/SKILL.md","skills/ptp-review-brainstorm/SKILL.md","skills/ptp-review-loop/SKILL.md","skills/ptp-review-loop/behavior-tests.md","skills/ptp-review-prd-full/SKILL.md","skills/ptp-review-prd/SKILL.md"],
+      "codeUntracked": ["scripts/ptp-apply-role-tests.js","scripts/ptp-resolve-roles.js","scripts/ptp-single-pass-role-tests.js","tests/cli/roles-resolver.json"],
+      "contract": ["design.md","proposal.md","specs/review-loop/spec.md","tasks.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "61b1a62dd86506eae0b88cef1f443954cc588c33",
+      "footprintDigest": "27fca62d7fbfeadbaede5c9c35ceb7fefa3e1e598a87bccc0afe145ae16bd62c",
+      "trackedDigest": "d1aedff5c5a1abb72466300b496384694087a075092d53c6bc0212d9ee6c4cdf",
+      "untrackedDigest": "816588bfe9df2ea14920496b6bf50a5b456adaee2bb609fc27c0b4dc1a160651",
+      "contractDigest": "b28efeb6c7a621604e27346f57de7939281f0847bac7b109b04e54d8044c76bb"
+    }
+  }
+}

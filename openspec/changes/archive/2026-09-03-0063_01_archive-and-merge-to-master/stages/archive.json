@@ -1,0 +1,8 @@
+{
+  "kind": "archive",
+  "terminalState": "archived",
+  "timestamp": "2026-09-03T06:54:38Z",
+  "archivedTo": "openspec/changes/archive/2026-09-03-0063_01_archive-and-merge-to-master",
+  "specsSynced": true,
+  "writer": "ptp-archive-agent"
+}

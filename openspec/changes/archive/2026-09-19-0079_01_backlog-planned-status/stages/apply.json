@@ -1,0 +1,18 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-19T00:00:00Z",
+  "tasksChecked": 7,
+  "tasksTotal": 7,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "ptp-backlog schema readers and backlog commands" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "ptp-backlog-write status-commit reader" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "transition-table readers and backlog commands" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "transition-table readers" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "/ptp:backlog-edit repair and refusal reader" },
+    { "task": "6.1", "exempt": "prose contract", "reader": "transition-table readers" },
+    { "task": "7.1", "exempt": "prose contract", "reader": "the apply executor" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-11-23T11:42:41Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: 12 new append/git/heading cases fail (unknown argument --append)", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "1.2", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: append-format, append-*, heading-re-export (unknown argument --append, export null)", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "1.3", "test": "node scripts/ptp-learn.js --self-test", "red": "node scripts/ptp-learn.js --self-test -> failed: git-ignored, git-not-ignored, git-no-git (git null), append-write-failure (exit 1 without JSON)", "green": "node scripts/ptp-learn.js --self-test -> passed" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "ptp-learn readers" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "ptp-prompt-draft readers" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "ptp-prompt-draft readers" },
+    { "task": "2.4", "exempt": "prose contract", "reader": "command and guard readers" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "README readers" }
+  ]
+}

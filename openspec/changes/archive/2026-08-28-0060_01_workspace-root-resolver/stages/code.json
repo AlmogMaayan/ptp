@@ -1,0 +1,65 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-28T10:04:15Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 5,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 5,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 4,
+      "found": 9,
+      "accepted": 6,
+      "rejected": 0,
+      "belowThreshold": 3,
+      "droppedManual": 0,
+      "fixed": 6,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "d09b480d90ea0d35ecda7516e2047ac3cfef9689edfaa89bd57f70930d55a16e",
+    "footprint": {
+      "codeTracked": [
+        "scripts/ptp-skill-behavior-tests.js"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-resolve-workspace.js",
+        "skills/ptp-workspace/SKILL.md",
+        "skills/ptp-workspace/behavior-tests.md",
+        "tests/cli/workspace-resolver.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/skill-behavior-tests/spec.md",
+        "specs/workspace/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "d09da17a24cc216830032aa3e3ea474a94d75c48",
+      "footprintDigest": "aeec5de61843a1eff47fb7cecbcc60ebc3f454707ccf166ec11d725d950e3034",
+      "trackedDigest": "efb710870cb30cc4e9a512b1c51754330ad5dc9529ef1c9390bf7d3a6c24c1d1",
+      "untrackedDigest": "140f629b1d385b4095610f094783734c37a9125af83985f5091f4799b4425491",
+      "contractDigest": "7b9f79f38bcacab714245c01114ac917cbe84cc4814fe69b4dacc30d6e1d6ae2"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+﻿run_id,epic,change_id,command,phase,agent_role,agent_label,cli,session_id,t_start,t_end,outcome
+"merge-to-master:|2026-08-02T15:59:04.592Z|9f0d71f5-4f42-437b-b1a6-ca5f394fc999","","","/ptp:merge-to-master","deploy","subagent","merge-to-master:","claude","9f0d71f5-4f42-437b-b1a6-ca5f394fc999","2026-08-02T15:59:04.592Z","2026-08-02T16:02:00.231Z","completed"

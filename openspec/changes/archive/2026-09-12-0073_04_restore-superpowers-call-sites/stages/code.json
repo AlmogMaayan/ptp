@@ -1,0 +1,83 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-12T11:35:16Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "6c589f251c7d253423e252513ea215ab86f3433734dbbffa7f75e93a8744a72c",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/analyze.md",
+        "commands/brainstorm-full.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/codex-review-loop.md",
+        "commands/codex-review-plan-loop.md",
+        "commands/codex-review-prd-loop.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-loop.md",
+        "commands/review-plan-full.md",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-workspace/SKILL.md",
+        "workflows/ptp-full-apply.js"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/superpowers-migration/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "115d77841875c376f764a67656d0463ec21d4253",
+      "footprintDigest": "ad159de78fa4195deb947eec0d3385cd3d2d9125e75953cb1282ec9218e6ed6d",
+      "trackedDigest": "00c2cc02b5586af5eca081cb0207cff082c3c005bd5c045cc2db5f88c0e50677",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "992501a5c11e6b8fce1a28815d44a42372c34a550974f6ceb2ff7001374ab8f0"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-28T13:08:12Z",
+  "tasksChecked": 13,
+  "tasksTotal": 13,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: FAIL ptp-run-at-model sp-0..sp-4",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "1.2",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: FAIL ptp-brainstorm-full scout-req-15, scout-forbid-0, scout-forbid-1",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "1.3",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: superpowers directive matches ptp-run-at-model occurs 0 times",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "run-at-model main runs"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: superpowers directive matches ptp-run-at-model occurs 0 times",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "brainstorm-command subagents"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "plan subagents"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "brainstorm-full runs"
+    },
+    {
+      "task": "3.4",
+      "exempt": "prose contract",
+      "reader": "skill authors"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "README readers"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "plugin loader"
+    }
+  ]
+}

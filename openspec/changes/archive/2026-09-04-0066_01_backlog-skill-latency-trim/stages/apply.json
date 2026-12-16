@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-04T08:16:03Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "content-body mutation writers" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "readers of the surface/contentScope cross-references" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "slice 0036_01 auditors" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "3.2", "test": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.7.2')process.exit(1)\"", "red": "node -e ... -> failed: version was 0.7.1", "green": "node -e ... -> passed" },
+    { "task": "3.3", "test": "node -e \"const a=require('./.claude-plugin/plugin.json').version,b=require('./.claude-plugin/marketplace.json').plugins[0].version;if(a!==b||a!=='0.7.2')process.exit(1)\"", "red": "node -e ... -> failed: marketplace version was 0.7.1", "green": "node -e ... -> passed" },
+    { "task": "4.1", "test": "npx -y openspec validate 0066_01_backlog-skill-latency-trim --strict", "red": "npx -y openspec validate 0066_01_backlog-skill-latency-trim --strict -> failed: not yet run pre-change", "green": "npx -y openspec validate 0066_01_backlog-skill-latency-trim --strict -> passed" },
+    { "task": "4.2", "test": "node scripts/check-prompt-budgets.js", "red": "node scripts/check-prompt-budgets.js -> failed: greps mismatched before wording fix (2 occurrences of 'did not ship' in reference file)", "green": "node scripts/check-prompt-budgets.js -> passed" }
+  ]
+}

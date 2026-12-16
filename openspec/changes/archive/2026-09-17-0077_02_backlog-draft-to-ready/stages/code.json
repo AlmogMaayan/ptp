@@ -1,0 +1,31 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-17T08:24:16Z",
+  "reviewTally": {
+    "ptp":   { "cycles": 2, "found": 1, "accepted": 1, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 1, "capped": 0 },
+    "codex": { "cycles": 1, "found": 0, "accepted": 0, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 0, "capped": 0 }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "a17852b61c261b53c2a5aedc0c0949f5975c139424dda35643a55f6e567321c1",
+    "footprint": {
+      "codeTracked": [".claude-plugin/marketplace.json", ".claude-plugin/plugin.json", "README.md", "skills/ptp-backlog/SKILL.md", "skills/ptp-backlog/references/status-transitions.md", "skills/ptp-branch-guard/SKILL.md"],
+      "codeUntracked": ["commands/backlog-add-multiple.md", "commands/backlog-draft-to-ready.md"],
+      "contract": ["tasks.md", "proposal.md", "design.md", "specs/backlog/spec.md", "specs/plugin-docs/spec.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "5db4c0a69a032f949a20cd225668c2826062244b",
+      "footprintDigest": "05ce75c447f10b0ec195977cdfc7316737f544bcb6798a967bbe6f0ca4dca34e",
+      "trackedDigest": "76af1d21df0138577e7b2979c1ed2bc0c59125b183638f431b73134739372cd8",
+      "untrackedDigest": "384b7b45e95b78a2586a1ea51a8b7188e4151a9bdc7ff8ade9382d7b522c18c1",
+      "contractDigest": "746a9201c1131426a7336d4b6573edd1552aab72e7d62c1b6ecc883d647ecdd4"
+    }
+  }
+}

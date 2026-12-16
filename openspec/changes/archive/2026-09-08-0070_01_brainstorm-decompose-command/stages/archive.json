@@ -1,0 +1,13 @@
+{
+  "kind": "archive",
+  "terminalState": "completed",
+  "timestamp": "2026-09-08T00:00:00Z",
+  "changeId": "0070_01_brainstorm-decompose-command",
+  "archivePath": "openspec/changes/archive/2026-09-08-0070_01_brainstorm-decompose-command",
+  "specsUpdated": [
+    { "capability": "brainstorm-decompose", "operation": "create", "added": 4, "modified": 0, "removed": 0 }
+  ],
+  "validateStrict": "passed",
+  "tasksComplete": true,
+  "skipSpecs": false
+}

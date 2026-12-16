@@ -1,0 +1,114 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-25T09:15:46Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "edaa793b683e269a75be6bb3718879f09009ec8833e68d17809667e5bb9edf80",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "commands/archive.md",
+        "commands/brainstorm-decompose.md",
+        "commands/brainstorm-full.md",
+        "commands/brainstorm.md",
+        "commands/codex-review-plan.md",
+        "commands/codex-review-prd-loop.md",
+        "commands/codex-review-prd.md",
+        "commands/full-plan.md",
+        "commands/full.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/prd-full.md",
+        "commands/prd.md",
+        "commands/prompt-write.md",
+        "commands/review-plan.md",
+        "commands/review-prd-full.md",
+        "commands/review-prd.md",
+        "commands/status.md",
+        "scripts/check-prompt-budgets.js",
+        "scripts/ptp-compact-lint.js",
+        "scripts/ptp-single-pass-role-tests.js",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-archive-and-deploy/SKILL.md",
+        "skills/ptp-archive-and-merge-to-master/SKILL.md",
+        "skills/ptp-archive-force/SKILL.md",
+        "skills/ptp-artifact-contract/SKILL.md",
+        "skills/ptp-backlog-continue/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp-change-selector/SKILL.md",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-prd-full/SKILL.md",
+        "skills/ptp-prd/SKILL.md",
+        "skills/ptp-prompt-write/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-brainstorm/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/references/bounded-review.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/stable-finding-key.md",
+        "skills/ptp-review-prd-full/SKILL.md",
+        "skills/ptp-review-prd/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-run-at-model/references/codex-model-token.md",
+        "skills/ptp-run-at-model/references/family-default-target.md",
+        "skills/ptp-skill-contract/SKILL.md",
+        "skills/ptp-telemetry-report/SKILL.md",
+        "skills/ptp-telemetry/references/3-the-ledger-record.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "tests/cli/compact-lint.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/archive-and-deploy/spec.md",
+        "specs/archive-and-merge-to-master/spec.md",
+        "specs/change-selector/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "b693bd5c4b0f392044d2bb4f98f5af88a902bcac",
+      "footprintDigest": "eb0d1ade836e9136484f4e285d150a956ed34fd28e62a9bdf6eb6f9cc702f55d",
+      "trackedDigest": "3104857ce3fd178a95a186e1125771f2aa68cac56a257232e8dcea03dde1f7f8",
+      "untrackedDigest": "3ae84cf215e54fab1a33d779db3089fb56390327113bdcbbb7bdb78491935cd0",
+      "contractDigest": "d4a44b7ff6031ff1b15171ce739dfb8eb1f02220972712d63b6de3324537ca00"
+    }
+  }
+}

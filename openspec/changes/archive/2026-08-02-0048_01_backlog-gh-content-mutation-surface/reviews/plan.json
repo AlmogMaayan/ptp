@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "change": "0048_01_backlog-gh-content-mutation-surface",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-02T00:00:00Z"
+}

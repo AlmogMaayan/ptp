@@ -1,0 +1,1 @@
+{"kind":"apply","terminalState":"completed","timestamp":"2026-10-22T18:57:32Z","tasksChecked":7,"tasksTotal":7,"validationPassed":true,"writer":"ptp-apply-agent","tests":[{"task":"1.1","exempt":"prose contract","reader":"the outer session"}]}

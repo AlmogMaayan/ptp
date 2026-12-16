@@ -1,0 +1,27 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-27T09:44:47Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "a19fbc5d739fb4ff8474d704d6316d3548a62a18cd27d410652a29b4753724e2",
+    "footprint": {
+      "codeTracked": ["skills/ptp-review-loop/SKILL.md"],
+      "codeUntracked": [],
+      "contract": ["design.md", "proposal.md", "specs/review-cycle-tally/spec.md", "tasks.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "317fdebdc8d72642de282f379015be99c5f2c881",
+      "footprintDigest": "40c57e0a85c055fc5565303316ca3ec14b4305c99fbc9e4ab9a1bec911a49429",
+      "trackedDigest": "e06dd83326a83917f554921bfd4ddd8c39dcff4f76e53d46b63d0b63d513d24a",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "fe00121833c7fdd205536f07c8f791eca41493c026f69df00285bc9fcea6b373"
+    }
+  }
+}

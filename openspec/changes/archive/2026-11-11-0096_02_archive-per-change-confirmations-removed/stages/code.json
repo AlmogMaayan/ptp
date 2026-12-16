@@ -1,0 +1,76 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-11-11T08:23:38Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "eb4b88565432951784b313e2d657d5b9a3bcb2331995cb32122cfb3234112293",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/apply.md",
+        "commands/archive-and-deploy.md",
+        "commands/archive-and-merge-to-master.md",
+        "commands/archive-force.md",
+        "commands/archive.md",
+        "skills/ptp-archive-and-deploy/SKILL.md",
+        "skills/ptp-archive-and-merge-to-master/SKILL.md",
+        "skills/ptp-archive-force/SKILL.md",
+        "skills/ptp-backlog-continue/SKILL.md",
+        "skills/ptp-change-selector/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/archive-and-deploy/spec.md",
+        "specs/archive-and-merge-to-master/spec.md",
+        "specs/backlog-continue/spec.md",
+        "specs/review-severity/spec.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "f230f53c09f064c2c3497d6111a2eb0e2b5a6ee6",
+      "footprintDigest": "70a806852faaef3576d6ba30ca1c82ddc45ab3c227ac452008f4a5ac29a59835",
+      "trackedDigest": "f6fce15f7dd4bbfb30124d98c83be850301b44633dcc84730061a6ae3248128d",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "7667759f66bc907df5f38635dd455304b57a6395584ac5303e76c7d32e3fa1b7"
+    }
+  }
+}

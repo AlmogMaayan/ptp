@@ -1,0 +1,24 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-05T13:50:28Z",
+  "fingerprint": {
+    "version": 1,
+    "algorithm": "sha256",
+    "value": "ce96247631a71f625ef0c599320b9cafc112c0d00196f4fbd23f2356d64345c3",
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "524779da59808a8b81c7f5019e3eceaf710e0c92",
+      "trackedDigest": "267f2e2a4b05f4928821792075f79812d2df024182b5b360bde32dd3af43d161",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "9e8a2605b9337c13070ea0ab2983a06700af2adf63f75e4f907f06f268ba3a5c"
+    }
+  }
+}

@@ -1,0 +1,223 @@
+# review-cycle-tally Specification
+
+## ADDED Requirements
+
+### Requirement: A review cycle is one review-loop iteration attributed to its reviewer
+
+PTP SHALL define a **review cycle** as exactly one `ptp-review-loop` iteration: an execution that
+begins at step (a) and ends at whichever comes first — the step (f) `DONE` exit, or the completion of
+step (h). A converging iteration therefore never reaches steps (g)–(i) and is a full cycle
+nonetheless. Every cycle SHALL be attributed to the `reviewer` of the phase that ran it, either `ptp`
+or `codex`.
+
+The cycle count for a reviewer SHALL equal the number of iterations that reviewer's loop **completed**
+— the same number the run reports as `iterations` — so the vocabulary introduces no second way to
+count. At `ITERATION CAP REACHED` this is the resolved cap, not the `iteration` variable's final
+value: step (a) increments that variable *past* `MAX_ITERATIONS` and aborts before running a pass, and
+that aborted increment is not a cycle.
+
+This definition SHALL be stated in `skills/ptp-review-loop/SKILL.md`, the owner of the loop's
+iteration semantics, and SHALL NOT be restated normatively elsewhere.
+
+#### Scenario: A standalone loop run attributes its cycles to one reviewer
+
+- **WHEN** `/ptp:review-plan-loop` drives the loop with `reviewer = ptp` and it terminates after three
+  iterations
+- **THEN** the run records three cycles attributed to `ptp`, and none attributed to `codex`
+
+#### Scenario: The cycle count is the completed-iteration count
+
+- **WHEN** a loop run terminates at `ITERATION CAP REACHED`, step (a) having incremented `iteration`
+  past the resolved cap and aborted without running a review pass
+- **THEN** the cycle count recorded for that reviewer is the resolved cap — the number of iterations
+  that completed — and the aborted increment adds no cycle
+
+### Requirement: Five dispositions map onto counters the loop already produces
+
+PTP SHALL define exactly five review-finding dispositions and SHALL pin each to a step the loop
+already performs, so that no disposition requires a new measurement:
+
+1. **found** — every finding the step (b) review pass raised, counted before any step (c) filter.
+2. **accepted** — findings step (e) marked `CONFIRMED` and in scope after the step (c) filters.
+3. **rejected** — findings step (e) marked `REJECTED`, together with findings step (d) marked
+   `REJECTED (carry-over)`.
+4. **fixed** — accepted findings whose step (g2) edit was applied and which were not raised again by
+   any later iteration's step (b) pass.
+
+   Recognition SHALL use the loop's existing **stable finding key**, and the counter SHALL have this
+   lifecycle: applying a finding's edit at step (g2) records its stable key as a **fixed candidate**;
+   a later iteration's step (b) pass raising a finding whose stable key matches a retained candidate
+   SHALL remove that candidate, the fix having not held. `fixed` SHALL therefore be **finalized once
+   at the terminal state** as the number of candidates still retained — it is not accumulated per
+   iteration and is never provisionally reported mid-run. The retained-candidate set SHALL be
+   in-conversation state held beside `rejected_findings`, never persisted.
+
+   This SHALL NOT be read as step (d)'s `REJECTED (carry-over)` test, which matches only findings
+   already in `rejected_findings`: a fixed finding that recurs arrives as a fresh candidate at
+   step (e), never as a carry-over.
+5. **capped** — in-scope accepted findings still open when the run ends at `ITERATION CAP REACHED`.
+
+Two reconciling counters SHALL be recorded beside the five: **belowThreshold**, the size of the step
+(c2) below-threshold bucket, and **droppedManual**, the count of findings dropped by the step (c1)
+manual-check / tests-required filter.
+
+A below-threshold finding SHALL NOT be counted as **rejected**. Such a finding was never confirmed,
+and the loop already requires it to be reported with an explicit `(unconfirmed)` marker; counting it
+as a rejection would publish an unexamined finding as a judged non-defect.
+
+The counters SHALL reconcile as `found = droppedManual + belowThreshold + rejected + accepted`, so a
+consumer can detect a lost finding rather than absorb it silently. The reconciliation is
+**per iteration**, and the counters SHALL accumulate finding **instances** rather than distinct
+findings across the run: a finding raised again by a later iteration's pass — including one step (d)
+marks `REJECTED (carry-over)` — increments `found` and its disposition counter again in that
+iteration.
+
+**capped** SHALL be a terminal quantity, computed once at `ITERATION CAP REACHED` from the last
+completed review pass, and SHALL be `0` at the `DONE` terminal state, which is reached only when the
+iteration confirmed zero in-scope findings.
+
+#### Scenario: A below-threshold finding is not a rejection
+
+- **WHEN** an iteration's review pass raises four findings, one of which is ranked under the resolved
+  `MIN_SEVERITY` and is therefore never confirmed
+- **THEN** that finding increments `belowThreshold` and increments neither `rejected` nor `accepted`
+
+#### Scenario: The counters reconcile against the findings raised
+
+- **WHEN** an iteration raises six findings, of which one is dropped by the manual-check filter, one
+  falls below threshold, two are rejected, and two are confirmed
+- **THEN** `found` is 6 and equals `droppedManual` 1 plus `belowThreshold` 1 plus `rejected` 2 plus
+  `accepted` 2
+
+#### Scenario: A fix that does not hold is not counted as fixed
+
+- **WHEN** an iteration applies the edit for a confirmed finding, and a later iteration's step (b)
+  pass raises a finding whose stable key matches that one
+- **THEN** the retained fixed candidate is removed, the terminal `fixed` count does not include it,
+  and the re-raised instance is counted in the later iteration's `found` and disposition counters
+
+#### Scenario: capped is zero on convergence
+
+- **WHEN** a loop run reaches the `DONE` terminal state
+- **THEN** its `capped` counter is `0`
+
+#### Scenario: An unfixed confirmed finding at the cap is counted as capped
+
+- **WHEN** a loop run reaches `ITERATION CAP REACHED` with two in-scope confirmed findings still open
+  in the last completed review pass
+- **THEN** its `capped` counter is `2`
+
+### Requirement: The loop accumulates a per-run reviewTally keyed by reviewer
+
+`ptp-review-loop` SHALL maintain a per-run `reviewTally`, an object keyed by reviewer (`ptp` or
+`codex`), each key holding the cycle count and the seven counters above. It SHALL be initialized
+empty at the start of a loop run, and its `capped` counter SHALL be set once at the
+`ITERATION CAP REACHED` terminal state.
+
+The **per-iteration counters** — `cycles`, `found`, `droppedManual`, `belowThreshold`, `rejected` and
+`accepted` — SHALL be accumulated **exactly once per iteration, at the point that iteration ends**:
+at step (h), alongside the existing `per_iteration_summary` entry, for an iteration that reached the
+fix pass; and at the **step (f) exit** for the converging iteration that leaves the loop with zero
+confirmed in-scope findings — which never reaches step (h). Accumulating only at step (h) would drop
+the converging iteration's cycle together with its `found`, `droppedManual`, `belowThreshold` and
+`rejected` counts, and would leave the cycle count one short of the completed-iteration count at
+`DONE`.
+
+The two **terminal counters** are `fixed` and `capped`: neither is accumulated per iteration, and
+both SHALL be computed once at the terminal state — `fixed` from the retained fixed-candidate set,
+`capped` at `ITERATION CAP REACHED` only. Alongside `rejected_findings`, the loop SHALL therefore
+hold the retained fixed-candidate keys as in-conversation state for the duration of the run.
+
+`reviewTally` SHALL sit **alongside** `per_iteration_summary`, never replacing it: the per-iteration
+rows carry fix-target, fix-dispatch, fully-honored and verification detail the tally does not.
+
+`reviewTally` SHALL be **in-conversation state**, listed in the loop's in-conversation state table
+beside `iteration`, `rejected_findings` and `per_iteration_summary`. This change (`review-cycle-tally`)
+adds only accumulation and the terminal-outcome return; it SHALL add no on-disk side effect of its own
+and SHALL NOT itself modify the review-convergence marker schema. This is a **scope boundary, not a
+standing prohibition**: a separate capability (`stage-records`, via `review-tally-in-stage-markers`)
+MAY add `reviewTally` to the marker schema as its own additive field, sourced from this requirement's
+return value — that is a different change to a different spec, not a violation of this one.
+
+Because a single loop invocation runs exactly one reviewer, a standalone run's `reviewTally` SHALL
+carry exactly one key. The map shape exists so a dual-reviewer orchestrator can merge two phase
+returns by key-wise addition without a mapping table.
+
+#### Scenario: The tally is accumulated per iteration
+
+- **WHEN** a loop run completes its second iteration and appends its `per_iteration_summary` entry at
+  step (h)
+- **THEN** the `reviewTally` entry for that run's reviewer has been updated in the same step, and its
+  cycle count is `2`
+
+#### Scenario: The converging iteration is counted before the loop exits
+
+- **WHEN** an iteration's review pass confirms zero in-scope findings and the loop leaves at the step
+  (f) exit without reaching step (h)
+- **THEN** that iteration's cycle and its `found`, `droppedManual`, `belowThreshold` and `rejected`
+  counts are accumulated into `reviewTally` at that exit, and the final cycle count equals the loop's
+  `iteration` value
+
+#### Scenario: This change writes the tally to disk nowhere
+
+- **WHEN** a loop run terminates and writes its per-kind review-convergence marker, under this
+  change (`review-cycle-tally`) alone
+- **THEN** the marker's fields are unchanged from the schema it carried before this change — this
+  requirement itself adds no marker field and no other file. (A later, separate change may add
+  `reviewTally` to the marker schema as its own additive field; see the scope-boundary note above.)
+
+### Requirement: The terminal outcome returns reviewTally in both marker modes
+
+At both terminal states — `DONE` and `ITERATION CAP REACHED` — `ptp-review-loop` SHALL return
+`reviewTally` in its terminal outcome, beside `terminalState`, `reviewer`, `iterations` and
+`minSeverity` — the singular `reviewer` the loop's terminal outcome already carries, not the
+`reviewers` array of the review-convergence marker. This SHALL hold identically in the standalone `deferMarker = false` mode and in the
+`deferMarker = true` mode a `-full` orchestrator drives, and for all four loop kinds — `code`,
+`artifact`, `brainstorm` and `prd`.
+
+The addition SHALL be purely additive: no existing consumer keys on the field, no marker version is
+bumped, and no stored record is rewritten. A consumer reading a return that carries no `reviewTally`
+SHALL treat it as **not reported**, never as a tally of zeroes.
+
+#### Scenario: A deferred-marker phase returns its tally to the orchestrator
+
+- **WHEN** a `-full` orchestrator drives a phase loop with `deferMarker = true` and that phase reaches
+  a terminal state
+- **THEN** the phase writes no marker and returns `terminalState`, `reviewer`, `iterations`,
+  `minSeverity` and `reviewTally` to the orchestrator
+
+#### Scenario: Every kind returns a tally
+
+- **WHEN** the loop is driven with `kind` set to `code`, `artifact`, `brainstorm` or `prd`
+- **THEN** each run's terminal outcome carries a `reviewTally` for the reviewer that ran it
+
+#### Scenario: An absent tally is not zero
+
+- **WHEN** a consumer receives a terminal outcome carrying no `reviewTally` field
+- **THEN** it reports the tally as not reported rather than rendering zeroes
+
+### Requirement: The tally decides nothing and depends on no telemetry
+
+Capturing the tally SHALL change no loop behavior: convergence, the severity threshold, the iteration
+cap, the terminal states, the fix target, fix dispatch, and the review-convergence markers SHALL all
+behave exactly as they do today. No counter SHALL be an input to any gate, skip predicate, or
+terminal-state decision.
+
+The in-memory `reviewTally` SHALL be the **primary source of truth** for review-cycle counts. PTP
+telemetry is off by default, so a tally sourced from it would be empty on a default install; this
+capability SHALL therefore take no dependency on `ptp-telemetry` in either direction, and no
+telemetry record SHALL be required for a tally to be produced.
+
+This slice SHALL add no rendering, no persistence, no orchestrator or command output. Those are the
+scope of later slices in the same epic.
+
+#### Scenario: Convergence is unaffected by the tally
+
+- **WHEN** a loop run's `reviewTally` records a non-zero `belowThreshold` or `rejected` count
+- **THEN** the step (f) exit check is decided solely by the count of confirmed in-scope findings,
+  exactly as before
+
+#### Scenario: A tally is produced with telemetry disabled
+
+- **WHEN** a loop run completes on an installation where ptp telemetry has never been enabled
+- **THEN** its terminal outcome still carries a fully populated `reviewTally`

@@ -1,0 +1,13 @@
+{
+  "kind": "plan",
+  "changeId": "0057_10_ptp-code-review-and-verification-skills",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "terminalState": "converged",
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-24T11:59:36Z",
+  "updatedAt": "2026-08-24T11:59:36Z"
+}

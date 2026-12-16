@@ -1,0 +1,17 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-05T09:02:05Z",
+  "tasksChecked": 6,
+  "tasksTotal": 6,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: fixture 'script' does not exist: scripts/ptp-resolve-roles.js", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "1.2", "test": "node scripts/ptp-resolve-roles.js --self-test", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: missing script", "green": "node scripts/ptp-resolve-roles.js --self-test -> passed" },
+    { "task": "2.1", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: 10 assertions failed (agent role branch absent)", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "2.2", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: role branch not yet in agents/ptp-apply.md", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "3.1", "test": "node scripts/ptp-test.js --list", "red": "node scripts/ptp-test.js --list -> failed: new step names absent", "green": "node scripts/ptp-test.js --list -> passed" },
+    { "task": "4.1", "test": "node scripts/ptp-test.js 0067_01_apply-stage-codex-role", "red": "node scripts/ptp-test.js -> failed: steps not wired", "green": "node scripts/ptp-test.js 0067_01_apply-stage-codex-role -> passed" }
+  ]
+}

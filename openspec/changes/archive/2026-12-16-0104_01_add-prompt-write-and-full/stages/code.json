@@ -1,0 +1,66 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-16T09:33:10Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 2,
+      "accepted": 0,
+      "rejected": 2,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "858640db95929e9db032fda62a3fff6f2b4abae1b7e18fddc2128b3a773d0e3d",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "commands/prompt-write-and-full.md",
+        "skills/ptp-prompt-write-and-full/SKILL.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/prompt-write-and-full/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "19e81c27463f637c52bf481c7aae2060a1a3cbb4",
+      "footprintDigest": "27f9f462b1ec990e13074678058f65925cf69f5512c90ab03509f806a14177a6",
+      "trackedDigest": "298d3639308e26e4abcaff32f5da07d7bc83c48c9f17437c9e20f35666e3f5b6",
+      "untrackedDigest": "df1f363f50b0e3ab08126c442b0eb0f7d9caf68acbdf6cd12c92ab34a8acb3bd",
+      "contractDigest": "23afef9076fe95493cd17208d3236bfb7b8a61ea06f7d889786e2f919006a711"
+    }
+  }
+}

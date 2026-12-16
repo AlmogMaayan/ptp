@@ -1,0 +1,64 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-05T09:06:22Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "75e485999e4e255e0ae2afeef8f832ced5086ef8da1d09ae896587ccec64f7ef",
+    "footprint": {
+      "codeTracked": [
+        "agents/ptp-apply.md",
+        "scripts/ptp-test.js"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-apply-role-tests.js",
+        "scripts/ptp-resolve-roles.js",
+        "tests/cli/roles-resolver.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/agent-roles/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "61b1a62dd86506eae0b88cef1f443954cc588c33",
+      "footprintDigest": "598538910071eedf9d878016d13dfb49ea641c763ff08e7e4c33ef8b33c3ed76",
+      "trackedDigest": "f57a51546118d232793f24084f4bdcb3b6bcf65f4251b28b594e2ded909d524d",
+      "untrackedDigest": "1bd953356ead9097929d4fb65804e2831c99fe409b06179d5c4b926ec6d42939",
+      "contractDigest": "13d0e7c91148a20eccc05617b6f5a84587674fe832a94a52435df262a85e0a31"
+    }
+  }
+}

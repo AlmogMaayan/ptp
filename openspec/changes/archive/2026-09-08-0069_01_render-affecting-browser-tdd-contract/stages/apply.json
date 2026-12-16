@@ -1,0 +1,17 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-08T06:50:34Z",
+  "tasksChecked": 6,
+  "tasksTotal": 6,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "readers of ptp-test-driven-development's RED/GREEN cycle authoring a render-affecting task" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "implementing agents recording tests evidence for a render-affecting task" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "readers of ptp-test-driven-development configuring the browser lane" },
+    { "task": "4.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: missing render-affecting self-check assertions", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "maintainers of ptp-test-driven-development's pressure-test fixtures" },
+    { "task": "5.1", "test": "npx -y openspec validate 0069_01_render-affecting-browser-tdd-contract --strict && node scripts/ptp-skill-behavior-tests.js", "red": "n/a -> verification task, no prior failing state", "green": "both commands -> passed" }
+  ]
+}

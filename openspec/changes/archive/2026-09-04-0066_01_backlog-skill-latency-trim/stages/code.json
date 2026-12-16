@@ -1,0 +1,67 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "low",
+  "timestamp": "2026-09-04T08:25:43.786Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 3,
+      "accepted": 2,
+      "rejected": 1,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "67ba02a98649b291ca9dfe6920b2ebd62bf0c4eadb2b94f87c1c6ae51e7a5fca",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "skills/ptp-backlog/SKILL.md",
+        "skills/ptp-github-projects-gh/SKILL.md",
+        "skills/ptp-github-projects-gh/references/the-shell-invocation-contract.md"
+      ],
+      "codeUntracked": [
+        "skills/ptp-backlog/references/slice-0036_01-scope-note.md",
+        "skills/ptp-github-projects-gh/references/content-body-mutation-route.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/prompt-compaction/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "a72540f39a3c0373a600a4d0450492b00b79f3d5",
+      "footprintDigest": "707dbe519606de7da1d6ae71b0774e31429db82efc4c5fc50a08b6c506ecfab2",
+      "trackedDigest": "63bf90440b9262ae6d901dff085aaf9f764674628ec8f12ce7007cb90313ac40",
+      "untrackedDigest": "e2e5008f05be888fcab6e88101797e7aa45fd61efbcab5e389d9f6f0df29be59",
+      "contractDigest": "418105451340ba968000360d16e6b15a7c4315847d070d4b2f9e2ed25c61f1b5"
+    }
+  }
+}

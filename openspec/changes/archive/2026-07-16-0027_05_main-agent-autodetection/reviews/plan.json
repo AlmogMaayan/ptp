@@ -1,0 +1,10 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 2,
+  "timestamp": "2026-07-15T16:29:25Z"
+}

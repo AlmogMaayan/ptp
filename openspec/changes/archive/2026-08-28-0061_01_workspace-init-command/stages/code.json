@@ -1,0 +1,120 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 6,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-28T15:51:50Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 4,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 4,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 6,
+      "found": 16,
+      "accepted": 13,
+      "rejected": 1,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 12,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "c1ae6c070d46e3c7cc462389fe244689bd86cd1a149520c9ee4af2e8fd5ca419",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/analyze.md",
+        "commands/apply.md",
+        "commands/archive.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/codex-review-plan.md",
+        "commands/codex-review-prd.md",
+        "commands/codex-review-uncommitted.md",
+        "commands/codex-review.md",
+        "commands/config.md",
+        "commands/effort.md",
+        "commands/full-plan.md",
+        "commands/full.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/prd.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "commands/review-plan.md",
+        "commands/review.md",
+        "scripts/ptp-compact-lint.js",
+        "scripts/ptp-otel-sink.js",
+        "scripts/ptp-skill-behavior-tests.js",
+        "scripts/ptp-telemetry-analyze.js",
+        "scripts/ptp-token-baseline.js",
+        "skills/ptp-agent-roles/SKILL.md",
+        "skills/ptp-archive-and-deploy/SKILL.md",
+        "skills/ptp-backlog-continue/SKILL.md",
+        "skills/ptp-backlog-run/SKILL.md",
+        "skills/ptp-backlog/SKILL.md",
+        "skills/ptp-backlog/references/recovery-and-reconciliation.md",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp-change-selector/SKILL.md",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-deploy-master/SKILL.md",
+        "skills/ptp-deploy/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-github-projects-gh/SKILL.md",
+        "skills/ptp-parallel-fanout/SKILL.md",
+        "skills/ptp-review-brainstorm/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-prd/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-telemetry-analyze/SKILL.md",
+        "skills/ptp-telemetry/references/1-config-resolution.md",
+        "skills/ptp/SKILL.md",
+        "workflows/ptp-branch-prep.js",
+        "workflows/ptp-full-apply.js"
+      ],
+      "codeUntracked": [
+        "commands/workspace-init.md",
+        "scripts/ptp-resolve-workspace.js",
+        "skills/ptp-workspace-init/SKILL.md",
+        "skills/ptp-workspace-init/behavior-tests.md",
+        "skills/ptp-workspace/SKILL.md",
+        "skills/ptp-workspace/behavior-tests.md",
+        "tests/cli/workspace-resolver.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/workspace-init/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "d09da17a24cc216830032aa3e3ea474a94d75c48",
+      "footprintDigest": "e42576b7af43cdc6c74597e0e713b86b25420e2b407a8481a02b971e05fdea5a",
+      "trackedDigest": "ba1a3d53f9eff62cd3b4cfc39087052573c3f85670407b1f50d615235bcc9367",
+      "untrackedDigest": "18f2423d6c11ee576e2d191072378b23b8fb658e3c614b85b1fb00f78c84d0bc",
+      "contractDigest": "790832b31306d1ba58c0271e9b8940171393b26237c0be69ce6ba05bf0725e2c"
+    }
+  }
+}

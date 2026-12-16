@@ -1,0 +1,41 @@
+{
+  "kind": "plan",
+  "changeId": "0044_07_telemetry-analyze-leaf",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 4,
+  "minSeverity": "medium",
+  "validate": "passed",
+  "timestamp": "2026-07-31T07:40:25Z",
+  "amendments": [
+    {
+      "timestamp": "2026-07-31T00:00:00Z",
+      "trigger": "reconciliation with 0044_01_telemetry-substrate-core's post-convergence amendment, which discharged both prerequisites this slice had recorded against it",
+      "scope": "targeted, judgment-based; no full review-plan loop re-run; no sibling artifact modified",
+      "findings": [
+        {
+          "id": "XS-1-recon",
+          "title": "Task 0.1 gate cleared - the LR-3 registry gap was closed by 0044_01",
+          "resolution": "0044_01 upheld the finding and minted six anchors for the substrate subset of the 14 unanchored cited sections: 9.1 receiver-artifacts-and-store, 9.6 raw-entry-envelope, 10.2 span-value-encodings, 10.3 span-kind-set, 10.5 raw-record-superset, 11.2 ledger-join-window-rules. Its registry is now 66, not 60. The remaining eight (12.4, 17.4, 18.2, 19.4, 20.1-20.3, 21.2) are private subsections of sibling leaves, deliberately unanchored, and covered by LR-3's now-explicit closed third case; criterion (c) is exhaustive in the leaf-to-substrate direction, so no substrate target this slice cites can lack an anchor. This slice's artifacts now describe the registry as 66-anchor, name all six new anchors (plus the six anchored leaf targets) in the new skill's Substrate dependencies list, and describe the eight as correct case-3 citations rather than unresolvable blockers.",
+          "artifacts": [
+            "design.md 3.2, 3.3",
+            "proposal.md Design, Success criterion 6, Amendment section",
+            "tasks.md Task 0, Task 1.2 (skill header + Substrate dependencies list)",
+            "specs/telemetry/spec.md ADDED requirement + 'leaf reference contract is discharged' scenario"
+          ]
+        },
+        {
+          "id": "XS-2-recon",
+          "title": "Task 0.2 gate cleared - Goal 3 was narrowed and now explicitly permits Task 5's repoint",
+          "resolution": "0044_01 narrowed Goal 3 from 'zero edits to either script' to the citation-resolvability guarantee (no section-number citation token, no logic, no behavior, no executable line changes) with a bounded permission to repoint a script header's file-identity pointer, and its design.md 5 names this slice's repoint of scripts/ptp-telemetry-analyze.js as the sanctioned instance; its spec delta carries a matching scenario. Wording in this slice that described Task 5 as conflicting with 0044_01's Goal 3 is corrected to state that Goal 3 explicitly permits this single repoint. Task 5 runs unconditionally; its substance is unchanged.",
+          "artifacts": [
+            "design.md 6 (The script header)",
+            "proposal.md Design, Amendment section",
+            "tasks.md Task 0, Task 5 gate note"
+          ]
+        }
+      ],
+      "notes": "No sibling's files were touched. No task substance, spec requirement force, surface-area file, or verification step changed - only the descriptions of the two now-closed cross-slice conflicts and the anchor ids the dependencies list names. One judgment call is recorded explicitly in the artifacts rather than left implicit: LR-3 obliges an anchor-form citation of an anchored section, and the ~90 inline section-number citations inside the relocated body are kept as-is to preserve the verbatim relocation (proposal.md Alternative 2), with the anchor form discharged once per target in the LR-4 Substrate dependencies list so anchor-grep findability still holds. npx -y openspec validate 0044_07_telemetry-analyze-leaf --strict re-run and passing."
+    }
+  ]
+}

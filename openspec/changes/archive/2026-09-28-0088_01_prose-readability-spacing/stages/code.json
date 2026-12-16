@@ -1,0 +1,71 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-28T11:50:05.407Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "18ce3f2812d761419b793c6f020ff2306b745633e4e7e183053b14405b83b470",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/brainstorm-only.md",
+        "commands/brainstorm.md",
+        "commands/plan.md",
+        "skills/ptp-analyze/SKILL.md",
+        "skills/ptp-artifact-contract/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-prompt-write/SKILL.md",
+        "skills/ptp-writing-plans/SKILL.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/compact-artifact-contract/spec.md",
+        "specs/plugin-docs/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "9153d7dc6503eb3c1726ce82fab788cf5a9f38de",
+      "footprintDigest": "10e9c679065107ca9ff12b0e347507541f8a65656fcbbabb50e5642e5c01d2f4",
+      "trackedDigest": "5f46cf17dfb8bf5670562d72820216aaf5b64a6b59cddfcc6ecc7d1bf03ad98d",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "0fc1db2b1633c2779fca2aa56c5ecc18e7f58bba6b851b3ad5ecceee7849803c"
+    }
+  }
+}

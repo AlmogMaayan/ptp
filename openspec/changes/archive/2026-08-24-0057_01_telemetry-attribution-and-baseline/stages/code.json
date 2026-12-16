@@ -1,0 +1,42 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "superpowers",
+    "codex"
+  ],
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-24T13:13:08.409Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "f81dbf5cfbb76214bef5e812229d20aa268544850925924bffefdde2ab075cb5",
+    "footprint": {
+      "codeTracked": [
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-telemetry/SKILL.md"
+      ],
+      "codeUntracked": [
+        "baselines/ptp-token-reduction-2026-08.json",
+        "scripts/ptp-token-baseline.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/telemetry/spec.md",
+        "specs/token-baseline/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "9ebb93c165ce79619c3a96d79cd08b7af0d34425",
+      "footprintDigest": "ba527978ef6b1d7a253a8e349451eb63f212d7fb7bfbcebc4944e4cbc8699b3d",
+      "trackedDigest": "5cd5ed08f30ef5052fa89af598e6108881681d1d57cdf6bf1562f2479b96575e",
+      "untrackedDigest": "8aa87ec44de4631e40002084153d55e78c7fcb804cd45368b4196e8908730baa",
+      "contractDigest": "21523ef2f969789abb676d8f3cc166f75fe13c80edaa7e02fc56b722130684dc"
+    }
+  }
+}

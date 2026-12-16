@@ -1,0 +1,72 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-03T12:28:08Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 5,
+      "accepted": 1,
+      "rejected": 2,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "82c96bddef30d1d5bb211d818869e018f9341280658789ead2d485bdb152472b",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "agents/ptp-apply.md",
+        "commands/apply.md",
+        "skills/ptp-brainstorming/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-test-driven-development/SKILL.md",
+        "skills/ptp-test-driven-development/behavior-tests.md",
+        "skills/ptp-verification-before-completion/SKILL.md",
+        "skills/ptp-workspace/SKILL.md",
+        "skills/ptp/SKILL.md",
+        "tests/pressure/code-review-skills.json"
+      ],
+      "codeUntracked": [
+        "scripts/ptp-test.js",
+        "tests/cli/ptp-test.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/stage-records/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "4b3b58f45aaa78ce6ca76ef3c6dfaf1490776323",
+      "footprintDigest": "487fef978fc205a13291b8524a9d083f3661cb5aae893000e225b1b8ec3d4178",
+      "trackedDigest": "86e77c1098fe95e3b0c1510476801f50a8609dfb17f9107c448d6b51fb803480",
+      "untrackedDigest": "dc93a25124bdfbb999837d24a034a945bd4d4282c18e05f2f71e38a06b0910cc",
+      "contractDigest": "d6e8852ff881c5cb00dcd9043ed65778079c6791ba89379645a1cc1db91e2e9c"
+    }
+  }
+}

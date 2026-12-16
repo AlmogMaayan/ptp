@@ -1,0 +1,40 @@
+<!-- budget-exception: the request leaves four open questions and a no-bugs constraint, and each one needs its own settled rule -->
+
+## Decision
+
+Phase A of `ptp-full` gets a third auto re-cut trigger, the **opus trigger**, beside the two in `skills/ptp-full/SKILL.md:124-136`.
+
+It considers each slice whose `effort.md` line 1 is an explicit `opus` once, and cuts it only when the cheap check and the cut rule below both pass.
+
+- **Where and when.**  One pass in `skills/ptp-full/SKILL.md`, after step 1's `NEEDS SPLIT` re-cuts settle and before step 2's plan review.  It walks the slices this invocation planned, one at a time in ascending id order, as `:226-234` requires.  It reads no config key.
+- **Scope.**  It runs wherever `ptp-full` runs: `/ptp:full`, `/ptp:full-plan` and backlog runs (`skills/ptp-backlog-run/SKILL.md:44`).  A typed `/ptp:plan` or `/ptp:plan-multiple` behaves as today and prints no suggestion.
+- **Cheap decline first.**  The orchestrator may only decline, never cut.  It skips a missing or unparseable `effort.md`.  It skips `opus.xhigh` without reading, because that row is only for subtle-risk subjects (`commands/effort.md:76`).  It skips a slice at the depth cap, and a slice whose epic has no container `brainstorm.md`, where a child's planner would copy the kept parent brainstorm as its decision (`commands/plan.md:35`).  It skips a slice that declares `RED`, and one that any active `RED` change names as its closing change.  For the rest it reads `proposal.md`, `tasks.md` and `design.md` when present, and counts the spec delta files.  It goes on only when it can name a size signal: more than 30 tasks (`commands/effort.md:49`), more than 3 delta files (`:52`) or broad blast radius (`:73`).
+- **Cut rule.**  The orchestrator passes `/ptp:plan-multiple <id>` an explicit "opus re-cut" input.  It selects re-cut mode: child ids per `ptp-change-selector` §4b, no new epic.  Under it the decompose run assigns every parent checkbox and spec requirement to one child, carries their content and every parent-plan constraint on them (scope limits, `design.md` decisions, dependencies) in that child's scope so its planner covers it, and predicts each child's rating with the unchanged rubric.  It splits only when the work is two or more real units (`commands/plan-multiple.md:339`), no child would declare a `RED` build state (`skills/ptp-artifact-contract/SKILL.md:87-94`), and the children predicted below opus hold at least half of the parent's checkboxes.  At most one child, one that keeps a subject row (`commands/effort.md:53-57`), may be predicted opus.
+- **A prediction never picks a model.**  Each child's apply model is its own `effort.md`, scored by its own planner.
+- **True no-op.**  Under that input a fallback returns without running `/ptp:plan` again, which today's fallback does (`commands/plan-multiple.md:208`).  A guard or the over-cap lock (`skills/ptp-full/SKILL.md:177-214`) that would stop this trigger is a decline.  So is a refused, failed or `needs-human-action` decompose run that changed nothing under `openspec/changes/` or `openspec/brainstorms/`; any other failure STOPs the run.  After a decline, a fallback or the "implementation already started" STOP (`commands/plan-multiple.md:98`), the folder is untouched, nothing joins the re-cut id set (`skills/ptp-full/SKILL.md:180-183`) and the run carries on.
+- **After the cut.**  It is an ordinary re-cut.  Children are spliced in, sibling dependencies are repointed, and a failed member STOPs the run (`skills/ptp-full/SKILL.md:142-157`).  A child that still rates opus or declares `RED` is kept and reported.  No descendant of an opus split is offered again.  The parent's `brainstorm.md` goes to `openspec/brainstorms/<parent-id>-brainstorm.md` (`openspec/specs/change-selector/spec.md:68-71`), not the first child's folder that `commands/plan-multiple.md:174` names.
+- **The split takes no cap room.**  Its children keep the parent's depth.  The growth cap ignores the split's net growth: `originalCount` stays fixed and that growth is never counted in `currentTotal`.  So an opus split cannot trip the over-cap lock (`skills/ptp-full/SKILL.md:190-211`); none is tried once the real slice count reaches the growth cap.  A mandatory re-cut of one of its children counts as usual.
+- **Review strength keeps its rule.**  A child's review follows its own rating, floored at `sonnet` and `high` (`skills/ptp-full-apply/SKILL.md:28`).  `models.apply-review` can pin every review to opus (`skills/ptp-full-apply/SKILL.md:30`).
+- **Report.**  The "Auto re-cut slices" section (`skills/ptp-full/SKILL.md:285`) names each opus split, each child's own rating, each fallback and each failed attempt.  No decline, fallback or failed attempt recommends `/ptp:plan-multiple <id>`.
+
+## Alternatives
+
+- **Cut smaller at the first decomposition.**  Rejected: no rating exists yet at that point (`commands/plan-multiple.md:289`), so it guesses from the request alone.
+- **Put the trigger in `/ptp:plan` or `/ptp:plan-multiple`.**  Rejected: `/ptp:plan` never tears down its own folder (`commands/plan.md:169-172`) and `plan-multiple` only recommends a re-cut (`commands/plan-multiple.md:309`).  The guards and caps live in `ptp-full`, so either place would need a second copy.
+- **Select re-cut mode from `effort.md` instead of an explicit input.**  Rejected: a typed `/ptp:plan-multiple <id>` on a planned change takes fresh decomposition today (`commands/plan-multiple.md:59`).  This would silently switch most of those runs to child ids.
+- **Plan the children first and delete the parent only if they rate sonnet.**  Rejected: parent and children must never coexist (`skills/ptp-change-selector/SKILL.md:234-235`), so it needs a staging area and a rollback of sibling edits.
+- **Have the planner report why it rated opus.**  Rejected: it changes `/ptp:plan`'s fixed report (`commands/plan.md:159-161`) for every caller to save one small read.
+- **No pre-check.**  Rejected: every opus slice would pay an `opus.high` decompose run (`commands/plan-multiple.md:81-84`).
+- **Review split children at opus.**  Rejected: `effort.md` holds only a rating, so this needs a new durable per-slice marker read at two sites (`skills/ptp-full/SKILL.md:251`, `skills/ptp-full-apply/SKILL.md:28`).
+- **Print a suggestion from standalone `/ptp:plan`.**  Rejected: the only command to suggest is `/ptp:plan-multiple <id>`, which allocates a new epic for a planned change (`commands/plan-multiple.md:59`).
+- **Share the caps unchanged.**  Rejected: an optional split would use growth room, and a later mandatory re-cut could then STOP a run that completes today.
+
+## Assumptions
+
+- "Always on" means no switch, not every command — the user's recorded decision in `prompt.md` names no command.
+- `tasks.md` is capped at 15 checkboxes by default (`skills/ptp-artifact-contract/SKILL.md:37`), so "more than 30 tasks" needs a raised `artifact.maxTaskCount`.
+- A failure after the cut can stop a run that would have finished with the opus slice.  Accepted: the old plan is lost (`openspec/` is gitignored) and the slice can be re-planned from the kept `brainstorm.md`.
+- The trigger reads line 1 only — `commands/effort.md:93-96` also writes a Codex line 2.
+- The new text must fit in about 1,900 words or go in a reference file — `skills/ptp-full/SKILL.md` measures 8,061 body words against a 10,000 cap that cannot be waived (`scripts/check-prompt-budgets.js:31,80`).  The checker already reports 8 violations in two backlog commands.
+- The release bumps `0.39.0` to `0.40.0` in `.claude-plugin/plugin.json:4` and `.claude-plugin/marketplace.json:11`, and adds a changelog row above `README.md:393` — project `CLAUDE.md`.  `README.md:210-211` describe auto re-cut and change too.
+- The spec deltas land in `full-plan` (`openspec/specs/full-plan/spec.md:404,539,562`), `plan-multiple` (`openspec/specs/plan-multiple/spec.md:50`) and `change-selector` (`openspec/specs/change-selector/spec.md:53`), whose sub-story rule names only `NEEDS SPLIT`.  `commands/effort.md`, `commands/plan.md`, `ptp-full-apply` and `/ptp:config` do not change.

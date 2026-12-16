@@ -1,0 +1,21 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-25T09:18:28Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.4", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "5.1", "test": "node scripts/ptp-skill-behavior-tests.js && npx -y openspec validate 0083_06_container-status-row-release --strict", "red": "n/a -> verification-only task, no failing state to reproduce", "green": "node scripts/ptp-skill-behavior-tests.js -> OK; openspec validate -> valid" }
+  ]
+}

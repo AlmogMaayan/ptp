@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-12T11:42:33Z",
+  "tasksChecked": 13,
+  "tasksTotal": 13,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the brainstorm runner subagent" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the brainstorm-full runner" },
+    { "task": "1.3", "exempt": "prose contract", "reader": "the plan-multiple runner" },
+    { "task": "1.4", "exempt": "prose contract", "reader": "the ptp-brainstorm-full caller" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the brainstorm-only runner" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the plan runner" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "the analyze runner" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "the ptp-analyze caller" }
+  ]
+}

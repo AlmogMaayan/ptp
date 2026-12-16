@@ -1,0 +1,27 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": ["ptp", "codex"],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-25T16:38:34Z",
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "9d801ab00ee8e19be7a98c306b7670aea2b232e0163ce2bc8e130141e8d7ae14",
+    "footprint": {
+      "codeTracked": ["skills/ptp-analyze/SKILL.md", "skills/ptp-run-at-model/SKILL.md", "skills/ptp-telemetry/references/15-the-auto-start-preamble.md"],
+      "codeUntracked": [],
+      "contract": ["design.md", "proposal.md", "specs/analyze/spec.md", "specs/telemetry/spec.md", "tasks.md"]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "e295b894e625a4022c81bb1066b93dbd7cbf8056",
+      "footprintDigest": "9ed4cc143df33b068bdb3e2921a9c4bb33b251e0db7e272227c29b2445e82c29",
+      "trackedDigest": "f981d1bf946a9b58b1120a4d1ee40e2dd89606a085d8938e35f39b8d7cee8760",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "0fe63826af5999253259c386ae1243e7dfaac45e1f9d9cbadc4ff4cb07db6ce0"
+    }
+  }
+}

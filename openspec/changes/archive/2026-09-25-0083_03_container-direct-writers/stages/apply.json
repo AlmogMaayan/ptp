@@ -1,0 +1,22 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-25T08:53:18Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "epic-allocating producers" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "planners and epic-level file readers" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "prompt-write runs" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "analyze runs" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "brainstorm runs" },
+    { "task": "2.4", "exempt": "prose contract", "reader": "brainstorm-full runs" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "brainstorm reviewers" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "plan reviewers" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "plan runs" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "plan runs" },
+    { "task": "5.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/check-prompt-budgets.js -> failed: 8 pre-existing violations in untouched backlog commands (baseline)", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" }
+  ]
+}

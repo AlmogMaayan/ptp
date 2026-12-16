@@ -1,0 +1,94 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-09-25T08:43:13Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "f2ddc7d7f1f97cac4282b711191445b42ca1ce59ee0d8fdfeb4066a6f6ff8a65",
+    "footprint": {
+      "codeTracked": [
+        "README.md",
+        "commands/codex-review-prd-loop.md",
+        "commands/codex-review-prd.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/prd-full.md",
+        "commands/prd.md",
+        "commands/review-prd-full.md",
+        "commands/review-prd.md",
+        "commands/status.md",
+        "scripts/check-prompt-budgets.js",
+        "scripts/ptp-compact-lint.js",
+        "scripts/ptp-single-pass-role-tests.js",
+        "skills/ptp-artifact-contract/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp-change-selector/SKILL.md",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-prd-full/SKILL.md",
+        "skills/ptp-prd/SKILL.md",
+        "skills/ptp-prompt-write/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/references/bounded-review.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/stable-finding-key.md",
+        "skills/ptp-review-prd-full/SKILL.md",
+        "skills/ptp-review-prd/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-run-at-model/references/codex-model-token.md",
+        "skills/ptp-run-at-model/references/family-default-target.md",
+        "skills/ptp-skill-contract/SKILL.md",
+        "skills/ptp-telemetry-report/SKILL.md",
+        "skills/ptp-telemetry/references/3-the-ledger-record.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/change-selector/spec.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "b693bd5c4b0f392044d2bb4f98f5af88a902bcac",
+      "footprintDigest": "fcf502dbbe484d79b66b8af02f44e9aaaec1d11e35264f97f59610437eee9305",
+      "trackedDigest": "838af2fc9208642ea5de78a2837d3aa09cdb26ef3e8c5502e81f34c342f52907",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "6da7ddf0e6b0bbb49b6f52787e4d691caa3c9009c4686b59accf52ad14e7dff8"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-10-01T16:48:38Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "03ff112961c7617b8633a3087ac2d2970d94da21da98d840cb633f38d165f9b0",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-brainstorm-scout.md",
+        "scripts/ptp-scout-map-check.js",
+        "skills/ptp-run-at-model/behavior-tests.md",
+        "skills/ptp-run-at-model/references/scout-prestep.md",
+        "tests/cli/scout-map-check.json"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/brainstorm-scout/spec.md",
+        "specs/plugin-docs/spec.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "28f700c71590d0e6350caf400d777be8792e152b",
+      "footprintDigest": "9fc70566eb63c3b200e923fb3de518c1cc08d7452d69d5b7c124d04a74197baf",
+      "trackedDigest": "d5a2968b0b6a91d8fcca66519f83277028b999e08ba89b1c024090ee3b21e29a",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "159dfce53f83b02475642cd527e09a74d144a425d7385af50b0a160d34fbe6d0"
+    }
+  }
+}

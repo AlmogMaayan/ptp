@@ -1,0 +1,69 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-09-17T20:19:12Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "335cc95da5fb4b7012a48ec204db070a2372658efe3edb3aae3398b0c52211cd",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/backlog-run.md",
+        "commands/backlog.md",
+        "commands/effort.md",
+        "skills/ptp-backlog-continue/SKILL.md",
+        "skills/ptp-backlog-run/SKILL.md",
+        "skills/ptp-backlog/SKILL.md",
+        "skills/ptp-backlog/references/read-protocol.md",
+        "skills/ptp-backlog/references/slice-0036_01-scope-note.md"
+      ],
+      "codeUntracked": [],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/backlog-run/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "1037b33ef39662c57f90f55cf9396afc7273bb43",
+      "footprintDigest": "61f5d2cf56cd05cfeff984d92323cbc49fe8067da9d87cf3204a5261af53d56e",
+      "trackedDigest": "050a271c4b32794dd1dcc2dd1dc3250b7e3afd93e3dee9bc0bd6eed856d462f8",
+      "untrackedDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractDigest": "188247b06319c90766ee499cba6452c5a00341b3dd5b98e2a55db8a1cd90ab82"
+    }
+  }
+}

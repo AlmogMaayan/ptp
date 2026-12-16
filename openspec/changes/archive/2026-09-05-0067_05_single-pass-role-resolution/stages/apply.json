@@ -1,0 +1,17 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-05T10:03:33Z",
+  "tasksChecked": 6,
+  "tasksTotal": 6,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/ptp-single-pass-role-tests.js", "red": "node scripts/ptp-single-pass-role-tests.js -> failed: 30 assertion(s) failed against current surfaces", "green": "node scripts/ptp-single-pass-role-tests.js -> passed: OK: 6 case(s) hold" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "readers of /ptp:review" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "readers of /ptp:review-plan" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the thin review-brainstorm/review-prd commands" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "callers of ptp-review-loop" },
+    { "task": "4.1", "test": "npx -y openspec validate 0067_05_single-pass-role-resolution --strict && node scripts/ptp-single-pass-role-tests.js && node scripts/ptp-test.js 0067_05_single-pass-role-resolution", "red": "not applicable — final verification task", "green": "all three commands exit 0" }
+  ]
+}

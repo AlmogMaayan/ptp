@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-15T10:09:41.892Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: missing /function codexDispatchDirective/", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "2", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: missing /codexDispatchDirective(codexApplyModel/", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "3", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: missing /codexDispatchDirective(codexReviewModel/", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "4", "exempt": "prose contract", "reader": "the spawned ptp-apply agent" },
+    { "task": "5", "exempt": "prose contract", "reader": "the spawned ptp-review agent" },
+    { "task": "6", "exempt": "prose contract", "reader": "the ptp-full-apply launcher" },
+    { "task": "7", "exempt": "prose contract", "reader": "the ptp-full Phase B launcher" },
+    { "task": "8", "exempt": "prose contract", "reader": "openspec validate --strict" }
+  ]
+}

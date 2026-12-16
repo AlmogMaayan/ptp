@@ -1,0 +1,20 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-25T09:10:15Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "6.1", "test": "node scripts/ptp-skill-behavior-tests.js && node scripts/check-prompt-budgets.js && npx -y openspec validate 0083_05_container-archive-closing-step --strict", "green": "node scripts/ptp-skill-behavior-tests.js -> passed; check-prompt-budgets.js -> no new violation naming an edited file; openspec validate --strict -> passed" }
+  ]
+}

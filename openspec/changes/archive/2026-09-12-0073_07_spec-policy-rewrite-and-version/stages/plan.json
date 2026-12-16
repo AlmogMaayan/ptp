@@ -1,0 +1,33 @@
+{
+  "stage": "review-plan-full",
+  "change": "0073_07_spec-policy-rewrite-and-version",
+  "reviewers": ["ptp", "codex"],
+  "terminalState": "DONE",
+  "verdict": "PASS",
+  "iterations": {
+    "ptp": 1,
+    "codex": 2,
+    "total": 3
+  },
+  "minSeverity": "low",
+  "reviewTally": {
+    "critical": 0,
+    "high": 3,
+    "medium": 0,
+    "low": 0,
+    "confirmedAndFixed": 3,
+    "rejectedAsNonDefect": 4,
+    "byReviewer": {
+      "ptp": { "raised": 0, "fixed": 0, "note": "validate+lint clean; consistency sweep, RENAMED mechanics, gate script, and version-bump before-state all verified; no blocking findings" },
+      "codex": {
+        "iteration1": { "verdict": "WARN", "high": 7, "confirmedAndFixed": 3, "rejectedAsNonDefect": 4 },
+        "iteration2": { "verdict": "PASS", "high": 0 }
+      }
+    }
+  },
+  "fixes": [
+    "design.md gate-walk now excludes README '## Changelog' section, reconciling with spec R4 no-scan-the-changelog property",
+    "spec.md R1 now references skill-contract 'PTP-owned skills are agent-neutral with two admissible delivery modes' (0073_06's second mechanism requirement)",
+    "tasks.md adds task 3.4 un-staging README tdd-plugin row from '0073_01 not yet consumed' to now-live selection; proposal What-Changes + Success criteria updated to match"
+  ]
+}

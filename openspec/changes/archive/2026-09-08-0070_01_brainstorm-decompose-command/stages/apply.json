@@ -1,0 +1,18 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-08T08:30:03Z",
+  "tasksChecked": 7,
+  "tasksTotal": 7,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1", "exempt": "prose contract", "reader": "the /ptp:brainstorm-decompose invokers" },
+    { "task": "2", "exempt": "prose contract", "reader": "scripts/check-prompt-budgets.js budget checker" },
+    { "task": "3", "exempt": "prose contract", "reader": "the ptp router readers" },
+    { "task": "4", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "5", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "6", "exempt": "prose contract", "reader": "plugin loader and /ptp:version" },
+    { "task": "7", "test": "node scripts/ptp-test.js 0070_01_brainstorm-decompose-command", "red": "node scripts/ptp-test.js 0070_01_brainstorm-decompose-command -> failed: router row / EXEMPTIONS entry not yet present before earlier tasks completed", "green": "node scripts/ptp-test.js 0070_01_brainstorm-decompose-command -> passed" }
+  ]
+}

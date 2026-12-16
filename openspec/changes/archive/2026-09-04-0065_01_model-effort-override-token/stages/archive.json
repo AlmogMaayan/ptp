@@ -1,0 +1,14 @@
+{
+  "kind": "archive",
+  "terminalState": "completed",
+  "timestamp": "2026-09-04T00:00:00Z",
+  "tasksChecked": 12,
+  "tasksTotal": 12,
+  "validationPassed": true,
+  "skipSpecs": false,
+  "specsUpdated": [
+    { "capability": "analyze", "action": "update" },
+    { "capability": "run-at-model", "action": "update" }
+  ],
+  "archiveLocation": "openspec/changes/archive/2026-09-04-0065_01_model-effort-override-token"
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": ["superpowers", "codex"],
+  "iterations": 7,
+  "minSeverity": "medium",
+  "change": "0047_07_backlog-gh-write-path",
+  "timestamp": "2026-08-02T00:00:00Z"
+}

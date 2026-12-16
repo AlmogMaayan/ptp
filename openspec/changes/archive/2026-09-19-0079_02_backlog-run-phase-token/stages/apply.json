@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-19T06:52:40Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "ptp-backlog-run token readers" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "ptp-backlog-run residual-argument reader" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "ptp-backlog-run convergence/write-back reader" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "ptp-backlog-run terminal-report reader" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "/ptp:backlog-run invocation reader" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "README reader" },
+    { "task": "6.1", "exempt": "prose contract", "reader": "plugin/marketplace manifest reader" },
+    { "task": "7.1", "exempt": "prose contract", "reader": "the apply executor" }
+  ]
+}

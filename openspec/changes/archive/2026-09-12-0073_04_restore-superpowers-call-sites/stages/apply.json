@@ -1,0 +1,21 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-12T00:00:00Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "the /ptp:plan runner" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "the brainstorm/plan-multiple runners" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "the ptp-apply agent" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the ptp-review agent" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "the review runners" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "the codex-review loop runners" },
+    { "task": "3.3", "exempt": "prose contract", "reader": "the ptp-review-loop caller" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "the ptp-brainstorm-full caller" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "the analyze runner + caller" },
+    { "task": "5.1", "test": "node scripts/ptp-skill-behavior-tests.js && npx -y openspec validate 0073_04_restore-superpowers-call-sites --strict", "red": "n/a -> whole-change gate, prose-only slice", "green": "node scripts/ptp-test.js 0073_04_restore-superpowers-call-sites -> passed; validate -> valid" }
+  ]
+}

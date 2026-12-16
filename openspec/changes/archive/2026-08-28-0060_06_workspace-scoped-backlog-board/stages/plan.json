@@ -1,0 +1,33 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-08-28T09:22:01Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 5,
+      "found": 26,
+      "accepted": 12,
+      "rejected": 0,
+      "belowThreshold": 14,
+      "droppedManual": 0,
+      "fixed": 14,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 4,
+      "found": 19,
+      "accepted": 2,
+      "rejected": 1,
+      "belowThreshold": 16,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  }
+}

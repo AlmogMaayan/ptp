@@ -1,0 +1,19 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-09-17T08:18:11Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "exempt": "prose contract", "reader": "users and the ptp-backlog skill" },
+    { "task": "1.2", "exempt": "prose contract", "reader": "ptp command-ownership resolver" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "readers of the backlog status-transition table" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "4.1", "test": "node -e \"if(require('./.claude-plugin/plugin.json').version!=='0.15.0')process.exit(1)\"", "red": "node -e ... -> failed: version was already 0.15.0 (set by sibling slice 0077_01); verified as green with no change needed", "green": "node -e ... -> passed" },
+    { "task": "4.2", "test": "node -e \"const a=require('./.claude-plugin/plugin.json').version,b=require('./.claude-plugin/marketplace.json').plugins[0].version;if(a!==b||a!=='0.15.0')process.exit(1)\"", "red": "node -e ... -> failed: not applicable, both already at 0.15.0 from sibling slice; verified matching", "green": "node -e ... -> passed" },
+    { "task": "4.3", "exempt": "prose contract", "reader": "README changelog readers" },
+    { "task": "5.1", "test": "npx -y openspec validate 0077_02_backlog-draft-to-ready --strict && node scripts/ptp-compact-lint.js --assume-contract=ptp-compact --change 0077_02_backlog-draft-to-ready", "red": "openspec validate -> failed: not run before implementation (validation-only task, no prior red state)", "green": "openspec validate -> Change '0077_02_backlog-draft-to-ready' is valid; compact-lint -> summary: high=0 medium=0 low=0" }
+  ]
+}

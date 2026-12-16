@@ -1,0 +1,66 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-11-26T11:09:44Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-draft readers"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "prompt write-command readers"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-new readers"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "command readers"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "router readers"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "config and family readers"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "model-dispatch readers"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "ptp-learn readers"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "README readers"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "plugin installer and changelog readers"
+    },
+    {
+      "task": "5.1",
+      "exempt": "prose contract",
+      "reader": "the apply executor"
+    }
+  ]
+}

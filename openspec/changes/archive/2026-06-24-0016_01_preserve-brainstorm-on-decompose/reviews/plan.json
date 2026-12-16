@@ -1,0 +1,7 @@
+{
+  "kind": "artifact",
+  "reviewers": ["superpowers", "codex"],
+  "terminalState": "converged",
+  "iterations": 2,
+  "change": "0016_01_preserve-brainstorm-on-decompose"
+}

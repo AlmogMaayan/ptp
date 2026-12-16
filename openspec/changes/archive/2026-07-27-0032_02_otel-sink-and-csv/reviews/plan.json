@@ -1,0 +1,9 @@
+{
+  "kind": "plan",
+  "terminalState": "cap-reached",
+  "reviewers": [
+    "codex"
+  ],
+  "iterations": 10,
+  "timestamp": "2026-07-26T13:56:16Z"
+}
