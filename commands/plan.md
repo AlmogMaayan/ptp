@@ -125,7 +125,8 @@ one of that section's two delivery modes.
    - `specs/<capability>/spec.md` — spec deltas, **only if** behavior changes. Follow the format OpenSpec
      uses elsewhere in the repo (top-level `## ADDED/MODIFIED/REMOVED/RENAMED Requirements`, then
      `### Requirement: ...` with SHALL/MUST, then `#### Scenario:` blocks). If
-     `openspec/specs/<capability>/` doesn't exist yet, treat this as a new capability.
+     `openspec/specs/<capability>/` doesn't exist yet, treat this as a new capability. Keep each requirement description within the length rule in
+     `skills/ptp-artifact-contract/SKILL.md` §2.
    - `effort.md` — written after `tasks.md` exists. See step 5.
 
 4. **Validate.** Run `npx -y openspec validate <change-id> --strict`. Fix any validation errors
