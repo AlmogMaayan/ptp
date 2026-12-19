@@ -68,7 +68,7 @@ one of that section's two delivery modes.
 2. **Run the PTP planning skills in this order** — both MUST be invoked via the Skill tool:
    - **(a) `ptp-brainstorming`** — required first if the design doc was missing or shallow. Produces the rationale, alternatives, and design depth that feeds `proposal.md`. Skip only when `brainstorm.md` already carries a decision capsule with substance — a stated decision, its material alternatives (or the recorded reason only one direction is viable), and its assumptions.
 
-     **CRITICAL — autonomous mode when invoked from `/ptp:plan`:** The brainstorming skill is normally interactive (asks clarifying questions one at a time, waits for user approval after each design section). When invoked from inside `/ptp:plan`, you MUST run it autonomously:
+     **Autonomous mode when invoked from `/ptp:plan`.** The brainstorming skill is normally interactive (asks clarifying questions one at a time, waits for user approval after each design section). When invoked from inside `/ptp:plan`, run it autonomously:
        - Do **not** ask the user clarifying questions. If an ambiguity exists, pick the most reasonable interpretation given the codebase you just explored, and **document the assumption explicitly** in an "Assumptions" subsection of `brainstorm.md`.
        - Do **not** pause to get user approval between design sections — write the whole capsule in one pass.
        - Do **not** use AskUserQuestion. The user already opted into autonomous end-to-end execution by calling `/ptp:plan`.
@@ -125,7 +125,8 @@ one of that section's two delivery modes.
    - `specs/<capability>/spec.md` — spec deltas, **only if** behavior changes. Follow the format OpenSpec
      uses elsewhere in the repo (top-level `## ADDED/MODIFIED/REMOVED/RENAMED Requirements`, then
      `### Requirement: ...` with SHALL/MUST, then `#### Scenario:` blocks). If
-     `openspec/specs/<capability>/` doesn't exist yet, treat this as a new capability.
+     `openspec/specs/<capability>/` doesn't exist yet, treat this as a new capability. Keep each requirement description within the length rule in
+     `skills/ptp-artifact-contract/SKILL.md` §2.
    - `effort.md` — written after `tasks.md` exists. See step 5.
 
 4. **Validate.** Run `npx -y openspec validate <change-id> --strict`. Fix any validation errors

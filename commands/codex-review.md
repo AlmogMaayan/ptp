@@ -154,7 +154,7 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 ## Hard rules
 
 - Do **not** count required manual tests that have not yet been performed as findings. Manual tests are a future verification step; their absence is not a code defect.
-- **This command only reviews and displays findings. It NEVER fixes anything.** Do not edit code, do not stage, do not commit — not even if Critical/High findings are obvious, and not even if the user's phrasing sounds like "deal with it." Report the findings and stop. Fixing is a separate, explicit user action (`/ptp:review-fix`).
+- **This command only reviews and displays findings. It does not fix anything.** Do not edit code, do not stage, do not commit — not even if Critical/High findings are obvious, and not even if the user's phrasing sounds like "deal with it." Report the findings and stop. Fixing is a separate, explicit user action (`/ptp:review-fix`).
 - The **caller** captures the diff, runs `openspec validate` / tests, **and resolves `review.minSeverity` and `tdd`**, inlining each resolved value as a literal (and, when `tdd = mandatory`, inlining the apply stage-record for the prose-exemption rubric); **Codex runs no `npx`/network/install commands** and is never asked to read `config.json` or resolve the threshold or `tdd` itself. Pass the prompt over stdin.
 - Assemble the `codex exec` invocation per the `ptp-codex-mode` flag-append rule (always send `-m`/`-c` from the Codex lookup chain before the trailing `-`).
 - Do **not** archive in this command.

@@ -7,21 +7,16 @@ export const meta = {
   ],
 }
 
-// effort token → a deliberation directive injected into the apply agent prompt
-// (the Workflow agent() API has no effort parameter; this is how effort is honored)
+// The one effort line each agent prompt carries. The same resolved token is also passed as the
+// `effort` option of the agent() call, so the prompt line and the native parameter always agree;
+// the line keeps the effort named for agents/ptp-apply.md and agents/ptp-review.md, which read it.
 function effortDirective(effort) {
-  switch (effort) {
-    case 'xhigh': return 'reason explicitly about invariants, edge cases, and failure modes before every edit; prefer correctness over speed.'
-    case 'high':  return 'think carefully about interactions and edge cases before each edit.'
-    case 'medium':return 'apply normal care; verify each task before moving on.'
-    case 'low':   return 'move directly on the obvious implementation.'
-    default:      return 'think carefully about interactions and edge cases before each edit.'
-  }
+  return `Work at **${effort}** effort.`
 }
 
 // One informational line for a story/agent whose fast-mode posture was requested for this run.
 // Fast mode is a session-level Claude Code setting this run does not control — it changes
-// neither the model passed to agent() nor the effort directive above. Mention it in `notes`
+// neither the model nor the effort passed to agent() nor the effort line above. Mention it in `notes`
 // only if relevant.
 function fastNote() {
   return 'Fast mode was requested for this run (a session-level Claude Code setting this run does not control); it changes neither your model nor the effort directive above — mention it in `notes` only if relevant.'
@@ -131,7 +126,7 @@ function reviewPromptLines(id, model, effort, escalated, codexReviewModel, codex
     `Change folder: ${changeFolderPrefix}openspec/changes/${id}/`,
     ...(workspaceRoot ? [`Workspace root: ${workspaceRoot} — every openspec path in this prompt is relative to it, and an openspec CLI call runs as cd <that root> && npx -y openspec … in one shell invocation. Take it verbatim and resolve no root of your own.`] : []),
     `You are running at model \`${model}\`.`,
-    `Work at **${effort}** effort: ${effortDirective(effort)} Fix only confirmed findings inline. Do NOT commit. Do NOT archive.`,
+    `${effortDirective(effort)} Fix only confirmed findings inline. Do NOT commit. Do NOT archive.`,
     tddPluginDirective(tddPlugin),
     ...((codexReviewModel || codexReviewEffort) ? [codexDispatchDirective(codexReviewModel, codexReviewEffort)] : []),
     ...(escalated
@@ -241,7 +236,6 @@ let halted = null
 
 for (let i = 0; i < stories.length; i++) {
   const s = stories[i]
-  const eff = s.effort || 'high'
   const mdl = s.model || 'opus'
   // The review target is a per-story arg, not a literal. STRICT MEMBERSHIP, never `||`
   // truthiness: an absent, null, non-string, or unrecognized value falls back to `opus` / `high`
@@ -251,11 +245,16 @@ for (let i = 0; i < stories.length; i++) {
   // capability (haiku < sonnet < opus).
   const REVIEW_MODELS = ['haiku', 'sonnet', 'opus']
   const REVIEW_EFFORTS = ['low', 'medium', 'high', 'xhigh']
+  // The apply effort is read the same way: strict membership, never `||` truthiness, so an
+  // unchecked token can never reach the agent() `effort` option and fail the spawn.
+  const eff = REVIEW_EFFORTS.indexOf(s.effort) >= 0 ? s.effort : 'high'
   const revMdl = REVIEW_MODELS.indexOf(s.reviewModel) >= 0 ? s.reviewModel : 'opus'
   const revEff = REVIEW_EFFORTS.indexOf(s.reviewEffort) >= 0 ? s.reviewEffort : 'high'
   // Only a value that was actually SUPPLIED and then rejected is worth reporting; an omitted
   // field is the documented default path, not a fallback.
   const revFellBack = []
+  const applyFellBack = []
+  if (s.effort !== undefined && s.effort !== null && s.effort !== eff) applyFellBack.push(`effort=${JSON.stringify(s.effort)}`)
   if (s.reviewModel !== undefined && s.reviewModel !== null && s.reviewModel !== revMdl) revFellBack.push(`reviewModel=${JSON.stringify(s.reviewModel)}`)
   if (s.reviewEffort !== undefined && s.reviewEffort !== null && s.reviewEffort !== revEff) revFellBack.push(`reviewEffort=${JSON.stringify(s.reviewEffort)}`)
   // Optional per-story Codex dispatch targets, read with the SAME forgiving discipline as
@@ -267,7 +266,7 @@ for (let i = 0; i < stories.length; i++) {
   const codexApplyEffort = typeof s.codexApplyEffort === 'string' ? s.codexApplyEffort.trim() : ''
   const codexReviewModel = typeof s.codexReviewModel === 'string' ? s.codexReviewModel.trim() : ''
   const codexReviewEffort = typeof s.codexReviewEffort === 'string' ? s.codexReviewEffort.trim() : ''
-  log(`Story ${i + 1}/${stories.length}: ${s.id} — apply at ${mdl}.${eff}, review at ${revMdl}.${revEff}${revFellBack.length ? ` (unrecognized supplied ${revFellBack.join(', ')} — fell back to the default)` : ''}${fast ? ' (fast requested)' : ''}`)
+  log(`Story ${i + 1}/${stories.length}: ${s.id} — apply at ${mdl}.${eff}, review at ${revMdl}.${revEff}${applyFellBack.length ? ` (unrecognized supplied ${applyFellBack.join(', ')} — fell back to high)` : ''}${revFellBack.length ? ` (unrecognized supplied ${revFellBack.join(', ')} — fell back to the default)` : ''}${fast ? ' (fast requested)' : ''}`)
 
   const applyLabel = `apply:${s.id}`
 
@@ -275,7 +274,7 @@ for (let i = 0; i < stories.length; i++) {
     `Implement the OpenSpec change \`${s.id}\` end-to-end, following the apply protocol in your system prompt.`,
     `Change folder: ${changeFolderPrefix}openspec/changes/${s.id}/`,
     ...(workspaceRoot ? [`Workspace root: ${workspaceRoot} — every openspec path in this prompt is relative to it, and an openspec CLI call runs as cd <that root> && npx -y openspec … in one shell invocation. Take it verbatim and resolve no root of your own.`] : []),
-    `Work at **${eff}** effort: ${effortDirective(eff)}`,
+    effortDirective(eff),
     tddPluginDirective(tddPlugin),
     ...((codexApplyModel || codexApplyEffort) ? [codexDispatchDirective(codexApplyModel, codexApplyEffort)] : []),
     `After verifying each task, immediately edit tasks.md to mark it [x] — do this per task as you go, not in a batch at the end. Before returning, re-read tasks.md and confirm every task is [x].`,
@@ -286,6 +285,7 @@ for (let i = 0; i < stories.length; i++) {
   const apply = await agent(applyPrompt, {
     agentType: 'ptp:ptp-apply',
     model: mdl,
+    effort: eff,
     phase: 'Apply',
     label: applyLabel,
     schema: APPLY_SCHEMA,
@@ -308,6 +308,7 @@ for (let i = 0; i < stories.length; i++) {
   const review = await agent(reviewPrompt, {
     agentType: 'ptp:ptp-review',
     model: revMdl,
+    effort: revEff,
     phase: 'Review',
     label: reviewLabel,
     schema: REVIEW_SCHEMA,
@@ -316,7 +317,7 @@ for (let i = 0; i < stories.length; i++) {
   // --- Fix-target escalation: AT MOST ONE re-spawn per story, and never a loop -----------------
   //
   // The review agent evaluates its fix target inside itself and adopts the EFFORT half on its own
-  // (effort is only ever a prompt directive here). The MODEL half can only be honored at an
+  // (the escalated re-spawn also carries it natively as `effort`). The MODEL half can only be honored at an
   // agent() spawn, which is this script's boundary — so an agent whose target outranks the model
   // it runs on makes no edit and hands the decision back as FIX_TARGET_ESCALATION. The ladder has
   // three rungs and the producer floors reviewModel at `sonnet`, so at most one strict ascent is
@@ -340,6 +341,7 @@ for (let i = 0; i < stories.length; i++) {
       const escReview = await agent(escPrompt, {
         agentType: 'ptp:ptp-review',
         model: target.model,
+        effort: target.effort,
         phase: 'Review',
         label: escLabel,
         schema: REVIEW_SCHEMA,

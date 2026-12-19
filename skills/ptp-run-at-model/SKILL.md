@@ -14,12 +14,12 @@ work at a chosen model is a **sub-context** with a `model` override.
 
 This skill is the **single source of truth** for that run-and-relay: a command names a target
 (`<model>.<effort>`), and this skill runs the command's real work as the resolved main agent — by
-default (`main=claude`) in one foreground Claude subagent at that model with effort injected as a
-prompt directive, or (`main=codex`) via a write-capable `codex exec` shell-out — then relays the main
-run's terminal result to the session. Commands **reference** this skill instead of each restating the spawn, the effort directive,
+default (`main=claude`) in one foreground Claude subagent at that model with the effort passed as the Agent tool's `effort`
+parameter, or (`main=codex`) via a write-capable `codex exec` shell-out — then relays the main
+run's terminal result to the session. Commands **reference** this skill instead of each restating the spawn, the effort,
 the branch-guard ordering, and the relay — the same single-source-of-truth pattern as
 `ptp-branch-guard` (branch safety) and `ptp-codex-mode` (the Codex gate). ptp already does this
-spawn-at-a-model-with-an-effort-directive trick for apply/review in `workflows/ptp-full-apply.js`; this
+spawn-at-a-model-with-an-effort pattern for apply/review in `workflows/ptp-full-apply.js`; this
 skill generalizes it for single linear commands.
 
 ## Which commands use this skill
@@ -185,11 +185,11 @@ The skill then runs, **in this order**:
    differs.
 
    - **`main == claude` (default — unchanged from before this change).** **Spawn ONE foreground
-     subagent** via the Agent tool with `subagent_type: general-purpose` and `model` = the resolved
-     model. `ptp-run-at-model` is a skill, not an agent: its own name, and any other skill's name, is
+     subagent** via the Agent tool with `subagent_type: general-purpose`, `model` = the resolved
+     model and `effort` = the resolved effort token (see *Effort as an Agent-tool parameter*). `ptp-run-at-model` is a skill, not an agent: its own name, and any other skill's name, is
      never a valid agent type, and the caller never leaves the agent type open for the harness to fill
      with the skill's own name. The prompt MUST contain:
-     - (a) the **effort directive** for the resolved effort (see *Effort as a prompt directive*);
+     - (a) the **effort line** `Work at **<effort>** effort.`, naming the same token passed as `effort`;
      - (b) an instruction to perform the command's actual work — invoke the same underlying skill, or
        run the same documented steps the command would have run in-session;
      - (c) **for a branch-guarded command** (one for which step 2 ran the outer branch guard): a note
@@ -259,7 +259,7 @@ The skill then runs, **in this order**:
      Agent-tool subagent, run the command's real work by **shelling out (via Bash) to a write-capable
      `codex exec`**. See *The `main=codex` direction* below for the full invocation, the tier-based
      model/effort sourcing, the missing-CLI handling, and the four constraints. The resolved-model /
-     effort-directive machinery of the `claude` branch does **not** apply here — model and effort are
+     effort machinery of the `claude` branch does **not** apply here — model and effort are
      resolved per *The `main=codex` direction* below. The shell-out is **foreground**: the session
      **blocks** until `codex exec` returns, then relays its result exactly as the `claude` branch does.
 
@@ -290,8 +290,8 @@ model:<model>.<effort>
 ```
 
 - `<model>` ∈ `{sonnet, opus, haiku, fable}` — the Agent tool's `model` parameter enum.
-- `<effort>` ∈ `{low, medium, high, xhigh}` — this skill's own effort-directive table keys (see
-  *Effort as a prompt directive* below).
+- `<effort>` ∈ `{low, medium, high, xhigh}` — the Agent tool's `effort` values (see
+  *Effort as an Agent-tool parameter* below).
 
 ### Two-stage detect-then-validate
 
@@ -516,9 +516,9 @@ when the resolved model is `opus` and `main=claude`.
 ### Propagation into the spawn prompt
 
 When fast is ON, the resolved model is `opus`, and `main=claude`, the subagent prompt carries **one
-informational line** next to the effort directive, recording that fast mode was requested and that it
+informational line** next to the effort line, recording that fast mode was requested and that it
 is a session-level setting the run does not control — so the agent's own report can state the
-requested mode. This note changes neither the `model` parameter nor the effort directive.
+requested mode. This note changes neither the `model` parameter nor the `effort` parameter.
 
 ### Caller obligation (generic)
 
@@ -535,25 +535,30 @@ runs its agents through `workflows/ptp-full-apply.js` and does **not** use this 
 commands use this skill*) — that family's `fast:` support is covered by slice `0031_02`, so the gap is
 documented rather than implied.
 
-## Effort as a prompt directive
+## Effort as an Agent-tool parameter
 
 This section describes the **`main=claude`** direction; the `main=codex` direction resolves effort
 per *The `main=codex` direction* below (tier-based, with the flat `codex.reasoningEffort` as forgiving
-fallback). Effort is **not** an Agent-tool
-parameter; the Agent tool has no effort knob. The skill injects the effort as a directive in the
-subagent prompt, mapping the effort token exactly as `workflows/ptp-full-apply.js`
-`effortDirective(effort)` does:
+fallback).
 
-| effort | directive injected into the subagent prompt |
-|--------|----------------------------------------------|
+The skill passes the resolved effort token as the Agent tool's `effort` parameter on the main-run
+spawn (step 5) and on the brainstorm scout spawn. The token is one of `low`, `medium`, `high` or
+`xhigh`; an unknown token is passed as `high`, and when no effort is resolved the parameter is
+omitted. The spawn prompt carries one effort line, `Work at **<effort>** effort.`, naming the same
+token, and no deliberation sentence.
+
+### Effort as a prompt directive (in-run only)
+
+Work that runs inside an existing session and spawns nothing, such as the inline review fix, has no
+spawn to carry the parameter, so it restates the effort as a sentence from this table:
+
+| effort | directive for an in-run consumer |
+|--------|----------------------------------|
 | `xhigh` | reason explicitly about invariants, edge cases, and failure modes before every edit; prefer correctness over speed. |
 | `high` | think carefully about interactions and edge cases before each edit. |
 | `medium` | apply normal care; verify each task before moving on. |
 | `low` | move directly on the obvious implementation. |
-| (unknown) | fall back to the `high` directive ("think carefully about interactions and edge cases before each edit."). |
-
-This is a **soft hint** — the directive nudges the subagent's deliberation; it is not a hard setting.
-This is the same limitation `ptp-full-apply` already accepts.
+| (unknown) | fall back to the `high` sentence ("think carefully about interactions and edge cases before each edit."). |
 
 ## The `main=codex` direction (write-capable Codex shell-out)
 
@@ -705,9 +710,9 @@ terminal states (completed / refused / needs-human-action) apply in this directi
    Agent-tool subagent — so it does **not** consume the one-level Agent nesting budget (it sidesteps
    that limit). But the shelled-out Codex **cannot itself launch a Claude Workflow**; long-running
    writes happen outside the Agent tree. This is the key difference from the `claude` branch.
-4. **Effort is a soft hint — both directions.** Effort never hard-guarantees the model's
-   deliberation. For `claude` it is the **prompt directive** (see *Effort as a prompt directive*);
-   for `codex` it is the resolved reasoning effort applied as an explicit Codex **runtime setting**
+4. **Effort reaches each direction differently.** Effort never hard-guarantees the model's
+   deliberation. For `claude` it is the Agent tool's `effort` parameter (see *Effort as an
+   Agent-tool parameter*); for `codex` it is the resolved reasoning effort applied as an explicit Codex **runtime setting**
    (`-c model_reasoning_effort=<effort>`) plus an **optional soft prompt hint**. Both influence, but
    neither guarantees, how hard the model deliberates.
 
@@ -769,7 +774,7 @@ git, and archive-force delegates to the inline `ptp-archive-force` skill.
   needs-human-action state (including a missing `codex` CLI when `main=codex`) must never be reported
   as success.
 - **Never hardcode a per-command model/effort target** — the caller always supplies the target.
-- **Effort is a prompt directive (`main=claude`), never an Agent parameter**; when `main=codex` it is the resolved reasoning effort plus an optional soft prompt hint.
+- **Effort is the Agent tool's `effort` parameter (`main=claude`)**; when `main=codex` it is the resolved reasoning effort plus an optional soft prompt hint.
 - **The Codex main invocation is write-capable but distinct from the reviewer** — it never loosens
   `ptp-codex-mode`'s read-only reviewer rule and never uses
   `--dangerously-bypass-approvals-and-sandbox`. A family command takes model/effort from

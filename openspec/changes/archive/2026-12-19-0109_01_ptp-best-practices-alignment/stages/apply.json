@@ -1,0 +1,17 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-19T12:00:00Z",
+  "tasksChecked": 12,
+  "tasksTotal": 12,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/check-version-consistency.js --self-test", "red": "node scripts/check-version-consistency.js --self-test -> failed: script absent before creation", "green": "node scripts/check-version-consistency.js --self-test -> passed" },
+    { "task": "2.1", "test": "node AsyncFunction harness with fake agent", "red": "harness -> failed: agent() calls carried no effort before the edit", "green": "harness -> passed" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "2.4", "exempt": "prose contract", "reader": "the apply executor" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "the command executor" }
+  ]
+}

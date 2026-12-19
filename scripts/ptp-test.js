@@ -18,6 +18,8 @@
  *   7. node scripts/check-agent-types.js                   (every named agent type resolves)
  *   7b. node scripts/check-learnings-size-line.js          (every command carries the size-line sentence)
  *   7c. node scripts/check-learnings-size-line.js --self-test (size-line marker check self-test)
+ *   7d. node scripts/check-version-consistency.js          (plugin, marketplace and README versions agree)
+ *   7e. node scripts/check-version-consistency.js --self-test (version check self-test)
  *   8. node scripts/ptp-compact-lint.js --change <id> ...  (compact artifact contract for one change)
  *
  * The compact-lint step needs a change target. A change id may be given as the first positional
@@ -134,6 +136,18 @@ function buildSteps(changeId) {
       args: [scriptPath('scripts/check-learnings-size-line.js'), '--self-test'],
       grade: (run) => run.status === 0,
     },
+    {
+      name: 'version-consistency',
+      command: 'node scripts/check-version-consistency.js',
+      args: [scriptPath('scripts/check-version-consistency.js')],
+      grade: (run) => run.status === 0,
+    },
+    {
+      name: 'version-consistency-self-test',
+      command: 'node scripts/check-version-consistency.js --self-test',
+      args: [scriptPath('scripts/check-version-consistency.js'), '--self-test'],
+      grade: (run) => run.status === 0,
+    },
   ];
 
   if (changeId) {
@@ -182,7 +196,7 @@ function printUsage() {
       '  node scripts/ptp-test.js --help',
       '  node scripts/ptp-test.js --list',
       '',
-      'Runs, in order: skill-behavior-tests, prompt-budgets, openspec-skill-sync, roles-resolver-self-test, allocate-epic-self-test, learn-self-test, openspec-version-check-self-test, apply-role-tests, agent-types, learnings-size-line, learnings-size-line-self-test, compact-lint.',
+      'Runs, in order: skill-behavior-tests, prompt-budgets, openspec-skill-sync, roles-resolver-self-test, allocate-epic-self-test, learn-self-test, openspec-version-check-self-test, apply-role-tests, agent-types, learnings-size-line, learnings-size-line-self-test, version-consistency, version-consistency-self-test, compact-lint.',
       'The compact-lint step is skipped when no change id is supplied. Exits non-zero on any failure.',
       '',
     ].join('\n') + '\n'
@@ -202,6 +216,8 @@ function printList() {
     'agent-types',
     'learnings-size-line',
     'learnings-size-line-self-test',
+    'version-consistency',
+    'version-consistency-self-test',
     'compact-lint',
   ];
   for (const n of names) process.stdout.write(n + '\n');

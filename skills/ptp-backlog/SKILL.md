@@ -50,6 +50,7 @@ trigger rather than with this file:
 - `skills/ptp-backlog/references/validation.md` — loaded when validating an entry before a write.
 - `skills/ptp-backlog/references/status-transitions.md` — loaded when changing an entry status.
 - `skills/ptp-backlog/references/recovery-and-reconciliation.md` — loaded when recovering an entry left in a stale in-progress state.
+- `skills/ptp-backlog/references/multi-entry-commands.md` — loaded when running `/ptp:backlog-add-multiple` or `/ptp:backlog-draft-to-ready`.
 - `skills/ptp-backlog/references/slice-0036_01-scope-note.md` — loaded when auditing slice 0036_01's original shipped scope.
 
 ## The store

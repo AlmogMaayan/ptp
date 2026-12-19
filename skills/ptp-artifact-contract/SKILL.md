@@ -97,6 +97,11 @@ its payload are owned by `skills/ptp-writing-plans/SKILL.md`.
   time. Every `MODIFIED` block carries the full requirement with every original scenario preserved,
   and that verbatim replacement text is excluded from the spec-delta budget — reproducing an existing
   requirement in full is mandatory and is never traded against a word limit.
+- **A requirement description holds at most 500 characters.** An `ADDED` requirement's description is the
+  lines below its `### Requirement:` heading up to the first `####`, not counting blank lines and fenced
+  code; OpenSpec 1.14.1 or newer fails `validate --strict` above that limit. Extra detail goes into
+  scenarios or a separate requirement. A `MODIFIED` description over the limit is never longer than the
+  one it replaces.
 - **A removal enumerates against the current spec file.** `openspec validate --strict` does not detect
   an incomplete removal. A change removing a capability lists its requirements by direct comparison
   against the current `openspec/specs/<capability>/spec.md`, because archiving an earlier change

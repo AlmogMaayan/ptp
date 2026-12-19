@@ -1,0 +1,92 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "low",
+  "timestamp": "2026-12-19T19:20:49Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 2,
+      "accepted": 1,
+      "rejected": 1,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "00f57509ece3557216ecf5cedf93fcfb42ffd88251905a3d85806a4c1aebbc9d",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/codex-review-plan.md",
+        "commands/codex-review-uncommitted.md",
+        "commands/codex-review.md",
+        "commands/plan-multiple.md",
+        "commands/plan.md",
+        "commands/review.md",
+        "scripts/ptp-test.js",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-parallel-fanout/SKILL.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-run-at-model/references/scout-prestep.md",
+        "workflows/ptp-full-apply.js"
+      ],
+      "codeUntracked": [
+        ".github/workflows/ptp-test.yml",
+        "openspec/changes/0109_00_ptp-best-practices-alignment/brainstorm.md",
+        "openspec/changes/0109_00_ptp-best-practices-alignment/prompt.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/brainstorm.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/design.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/effort.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/proposal.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/specs/fast-mode/spec.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/specs/full-apply-review-target/spec.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/specs/release-checks/spec.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/specs/run-at-model/spec.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/tasks.md",
+        "openspec/changes/0109_01_ptp-best-practices-alignment/tldr.md",
+        "scripts/check-version-consistency.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/fast-mode/spec.md",
+        "specs/full-apply-review-target/spec.md",
+        "specs/release-checks/spec.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "600b0dd3fc3d24ce253f77b0cae59f55ea637348",
+      "footprintDigest": "b6eb99afba7f7d6e37a0e943121b05ecb7d65a5d2dbdc4aeb6d0be863f43313a",
+      "trackedDigest": "db4b6cf420bf4107e81c2b85922fd00e1531a26ab49f839ec8dab46a877539fe",
+      "untrackedDigest": "0cd30c219cac141296d51fdba32e76c6f1f61e8ce69a31b33ba2025e721d739d",
+      "contractDigest": "fd79e6620f23ce54859977983c25491d038034801f396f8bac473b3dfdfc68d0"
+    }
+  }
+}

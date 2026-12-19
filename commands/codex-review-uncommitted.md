@@ -114,7 +114,7 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 ## Hard rules
 
 - Do **not** count required manual tests that have not yet been performed as findings. Manual tests are a future verification step; their absence is not a code defect.
-- **This command only reviews and displays findings. It NEVER fixes anything.** Do not edit the working tree, do not stage, do not commit — not even if findings are obvious. Report the findings and stop. Fixing is a separate, explicit user action (`/ptp:review-fix`).
+- **This command only reviews and displays findings. It does not fix anything.** Do not edit the working tree, do not stage, do not commit — not even if findings are obvious. Report the findings and stop. Fixing is a separate, explicit user action (`/ptp:review-fix`).
 - The **caller** captures the diff, runs any checks, **and resolves `review.minSeverity`**, inlining the resolved value as a literal; **Codex runs no `npx`/network/install commands** and is never asked to read `config.json` or resolve the threshold itself. Pass the prompt over stdin.
 - Scope is **uncommitted changes only** — do not review committed history or the full merge-base diff (that's `/ptp:codex-review`).
 - Do **not** run Codex with a writable or bypassed sandbox — review must not modify the working tree.

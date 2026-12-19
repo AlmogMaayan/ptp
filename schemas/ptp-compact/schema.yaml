@@ -83,6 +83,8 @@ artifacts:
       - Every requirement MUST have at least one scenario, and every requirement needs at least one
         `tasks.md` checkbox that implements or verifies it — the coverage rule
         `skills/ptp-artifact-contract/SKILL.md` states.
+      - A requirement description has a length limit, defined in §2 of
+        `skills/ptp-artifact-contract/SKILL.md`.
 
       The delta files carry a **summed** word budget across the change
       (`artifact.maxSpecDeltaWords`), defined by `skills/ptp-artifact-contract/SKILL.md`.

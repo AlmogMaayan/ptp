@@ -194,7 +194,7 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 
 ## Hard rules
 
-- **This command only reviews and displays findings. It NEVER fixes anything.** Do not edit the artifacts, the code, or anything else — not even if findings are obvious. Report the findings and stop. To fix, the user runs `/ptp:review-fix` or re-runs `/ptp:plan`.
+- **This command only reviews and displays findings. It does not fix anything.** Do not edit the artifacts, the code, or anything else — not even if findings are obvious. Report the findings and stop. To fix, the user runs `/ptp:review-fix` or re-runs `/ptp:plan`.
 - This command reviews **artifacts only** — never code logic, never the implementation diff. That's `/ptp:codex-review`'s job. (Inlining source excerpts here is solely to verify the artifacts' line references, not to review the code.)
 - The **caller** runs `openspec validate`, all file reads, **and the `review.minSeverity` resolution**, inlining the resolved value as a literal; **Codex runs no commands** and is never asked to read `config.json` or resolve the threshold itself. Pass the prompt over stdin.
 - Assemble the `codex exec` invocation per the `ptp-codex-mode` flag-append rule (always send `-m`/`-c` from the Codex lookup chain before the trailing `-`).

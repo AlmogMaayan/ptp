@@ -116,47 +116,6 @@ shared-tree-writing stage concurrent.
   archive merges its delta into the shared `openspec/specs/` tree and therefore cannot establish the
   write-disjointness condition
 
-### Requirement: Effort is injected as a prompt directive, not a parameter
-
-When the main agent is `claude`, because the Agent tool has no effort parameter, the skill SHALL
-inject the effort as a prompt directive in the subagent prompt, mapping the effort token to a
-deliberation instruction that mirrors `workflows/ptp-full-apply.js` `effortDirective` (`xhigh`,
-`high`, `medium`, `low`, and an unknown value falling back to the `high` directive). When the main
-agent is `codex`, the skill SHALL instead source the reasoning effort from `codex.reasoningEffort`
-(resolved by `ptp-codex-mode`) and MAY add a soft effort prompt hint to the piped prompt, rather
-than injecting the `effortDirective` into a Claude Agent-tool subagent prompt. The skill SHALL
-document that effort is a soft hint in both directions — the `claude` prompt directive and the
-`codex` `codex.reasoningEffort` runtime setting plus optional prompt hint both influence, but never
-hard-guarantee, the model's deliberation.
-
-#### Scenario: Effort token maps to a directive
-
-- **WHEN** the main agent is `claude` and the resolved effort is `high`
-- **THEN** the subagent prompt includes the `high` deliberation directive (think carefully about
-  interactions and edge cases before each edit)
-
-#### Scenario: Each known effort token maps to its exact directive
-
-- **WHEN** the main agent is `claude` and the resolved effort is `xhigh`, `high`, `medium`, or `low`
-- **THEN** the subagent prompt includes, respectively: for `xhigh` "reason explicitly about
-  invariants, edge cases, and failure modes before every edit; prefer correctness over speed."; for
-  `high` "think carefully about interactions and edge cases before each edit."; for `medium` "apply
-  normal care; verify each task before moving on."; for `low` "move directly on the obvious
-  implementation." — matching `workflows/ptp-full-apply.js` `effortDirective` verbatim
-
-#### Scenario: Unknown effort falls back
-
-- **WHEN** the main agent is `claude` and the resolved effort token is not one of
-  `xhigh`/`high`/`medium`/`low`
-- **THEN** the subagent prompt includes the `high` directive as the fallback
-
-#### Scenario: Codex effort comes from codex.reasoningEffort
-
-- **WHEN** the main agent is `codex`
-- **THEN** the skill sources the reasoning effort from `codex.reasoningEffort` (resolved by
-  `ptp-codex-mode`), optionally adding a soft effort prompt hint, rather than injecting the
-  `ptp-full-apply.js` `effortDirective` into a Claude Agent-tool subagent prompt
-
 ### Requirement: Outer session runs preconditions and the branch guard before spawning
 
 The calling command SHALL run its cheap, abort-guaranteeing preconditions and (for write-capable
@@ -504,8 +463,8 @@ the argument text **before** step 1's change-id derivation, so it never contamin
 
 The `ptp-run-at-model` skill SHALL resolve the main agent (via `ptp-agent-roles`) and run the
 command's main work accordingly: when the main agent is `claude`, it SHALL spawn ONE foreground
-Claude Agent-tool subagent at the resolved model with effort injected as a prompt directive,
-exactly as before this change; when the main agent is `codex`, it SHALL run the main work by
+Claude Agent-tool subagent at the resolved model, passing the resolved effort as the Agent tool's
+`effort` parameter; when the main agent is `codex`, it SHALL run the main work by
 shelling out to a **write-capable** `codex exec` invocation (a `workspace-write` sandbox), with the
 work description piped as the prompt. The caller-facing contract (a target plus a work description,
 and a relayed terminal result of completed / refused / needs-human-action) SHALL be unchanged in
@@ -515,7 +474,7 @@ both directions.
 
 - **WHEN** `roles.main` resolves to `claude`
 - **THEN** `ptp-run-at-model` spawns one foreground Claude Agent-tool subagent at the resolved
-  model with the effort prompt directive, byte-identical to before this change
+  model, passing the resolved effort as the Agent tool's `effort` parameter
 
 #### Scenario: Codex main agent runs a write-capable codex exec shell-out
 
@@ -535,9 +494,9 @@ The `ptp-run-at-model` skill SHALL document four constraints for the Codex main 
 Claude Code session remains the outer harness (a `codex` main run is a shell-out that returns
 control to the session, not a Codex-launched session); the main implementer uses a write-capable
 sandbox whose safety implications differ from the read-only reviewer; a `codex exec` main run is a
-shell-out and not a Claude Agent-tool nesting level; and effort is a soft hint in both directions in
-the sense that it never hard-guarantees the model's deliberation — for `claude` it is the prompt
-directive, and for `codex` it is the resolved reasoning effort applied as an explicit Codex runtime
+shell-out and not a Claude Agent-tool nesting level; and how effort reaches each direction — for
+`claude` it is the Agent tool's `effort` parameter, and for `codex` it is the resolved reasoning
+effort applied as an explicit Codex runtime
 setting (`-c model_reasoning_effort=<effort>`) plus an optional soft prompt hint. (The requirement that
 the branch guard and abort-preconditions run in the outer session before any main work in both
 directions is owned by the "Outer session runs preconditions and the branch guard before spawning"
@@ -548,9 +507,9 @@ requirement above.)
 - **WHEN** `ptp-run-at-model` documents the `main=codex` direction
 - **THEN** it states all four constraints: the Claude Code session stays the outer harness; the main
   implementer's write-capable sandbox and its safety implications; the `codex exec` run is a
-  shell-out and not a Claude Agent-tool nesting level; and effort is a soft hint (a prompt directive
-  for `claude`; the resolved reasoning effort as an explicit runtime setting plus an optional soft
-  prompt hint for `codex`)
+  shell-out and not a Claude Agent-tool nesting level; and how effort is applied (the Agent tool's
+  `effort` parameter for `claude`; the resolved reasoning effort as an explicit runtime setting plus
+  an optional soft prompt hint for `codex`)
 
 ### Requirement: apply and effort acknowledge the main agent may be Codex
 
@@ -2000,3 +1959,37 @@ The part SHALL be carried in both branches, inline in `$WORK_PROMPT` under `main
 
 - **WHEN** the caller supplies no part (j)
 - **THEN** the spawned prompt is byte-identical to today's
+
+### Requirement: Effort is passed as the Agent tool's effort parameter
+
+When the main agent is `claude`, the skill SHALL pass the resolved effort token as the Agent tool's `effort` parameter on the main-run spawn and on the brainstorm scout spawn.
+
+The token SHALL be one of `low`, `medium`, `high` or `xhigh`.  An unknown token SHALL be passed as `high`.  When no effort is resolved, the parameter SHALL be omitted.
+
+The spawn prompt SHALL carry one effort line, `Work at **<effort>** effort.`, naming the same token.  It SHALL NOT carry a deliberation sentence.
+
+The skill SHALL keep its effort-to-sentence table only for in-run consumers that spawn nothing, such as the inline review fix, under the heading `Effort as a prompt directive (in-run only)`.
+
+The skill SHALL NOT state that the Agent tool has no effort parameter, and SHALL NOT call the Claude spawn's effort a soft hint.
+
+When the main agent is `codex`, effort SHALL be sourced exactly as *The `main=codex` direction* already defines.
+
+#### Scenario: The spawn carries effort natively
+
+- **WHEN** the main agent is `claude` and the resolved effort is `high`
+- **THEN** the Agent-tool call carries `effort` set to `high` beside the `general-purpose` agent type and the resolved `model`, and the prompt carries `Work at **high** effort.` with no deliberation sentence
+
+#### Scenario: An unknown effort token falls back to high
+
+- **WHEN** the main agent is `claude` and the resolved effort token is not one of `low`, `medium`, `high` or `xhigh`
+- **THEN** the Agent-tool call carries `effort` set to `high`, and the effort line names `high`
+
+#### Scenario: The scout spawn carries effort natively
+
+- **WHEN** an outer session runs the brainstorm scout pre-step at `sonnet.medium`
+- **THEN** the `ptp:ptp-brainstorm-scout` spawn carries `effort` set to `medium`
+
+#### Scenario: The in-run table still serves the inline fix
+
+- **WHEN** an inline review fix restates `fixTarget`'s effort directive at `roles.main = claude`
+- **THEN** it takes the sentence from the table under `Effort as a prompt directive (in-run only)`, because no spawn exists to carry the parameter
