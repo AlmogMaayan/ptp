@@ -1,0 +1,105 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-19T17:17:54Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 4,
+      "accepted": 1,
+      "rejected": 1,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "5fd99bf1a2326918d223d7828b1a8c32731925740b303a857ae9668849f01310",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "scripts/ptp-test.js",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md"
+      ],
+      "codeUntracked": [
+        "hooks/hooks.json",
+        "openspec/changes/0107_00_orchestration-token-time-efficiency/brainstorm.md",
+        "openspec/changes/0107_00_orchestration-token-time-efficiency/prompt.md",
+        "openspec/changes/0107_01_review-loop-fix-check/brainstorm.md",
+        "openspec/changes/0107_01_review-loop-fix-check/design.md",
+        "openspec/changes/0107_01_review-loop-fix-check/effort.md",
+        "openspec/changes/0107_01_review-loop-fix-check/proposal.md",
+        "openspec/changes/0107_01_review-loop-fix-check/specs/review-cycle-tally/spec.md",
+        "openspec/changes/0107_01_review-loop-fix-check/specs/review-loop/spec.md",
+        "openspec/changes/0107_01_review-loop-fix-check/tasks.md",
+        "openspec/changes/0107_01_review-loop-fix-check/tldr.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/brainstorm.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/design.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/effort.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/proposal.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/specs/config/spec.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/specs/review-loop/spec.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/specs/run-at-model/spec.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/tasks.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/tldr.md",
+        "openspec/changes/0107_03_openspec-version-check/brainstorm.md",
+        "openspec/changes/0107_03_openspec-version-check/design.md",
+        "openspec/changes/0107_03_openspec-version-check/effort.md",
+        "openspec/changes/0107_03_openspec-version-check/proposal.md",
+        "openspec/changes/0107_03_openspec-version-check/specs/openspec-version-check/spec.md",
+        "openspec/changes/0107_03_openspec-version-check/tasks.md",
+        "openspec/changes/0107_03_openspec-version-check/tldr.md",
+        "reports/Replacing superpowers and openspec in ptp.md",
+        "research_notes/Replacing superpowers and openspec in ptp/ai_coding_frameworks_summary_and_recommendations.md",
+        "research_notes/Replacing superpowers and openspec in ptp/efficiency_evidence.md",
+        "research_notes/Replacing superpowers and openspec in ptp/openspec_alternatives.md",
+        "research_notes/Replacing superpowers and openspec in ptp/ptp_current_dependencies.md",
+        "research_notes/Replacing superpowers and openspec in ptp/superpowers_alternatives.md",
+        "scripts/ptp-openspec-version-check.js",
+        "skills/ptp-review-loop/references/final-pass-fix-check.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/openspec-version-check/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "117f681fa9e603cb282338e17981394dacb8cd92",
+      "footprintDigest": "a7452eea6c105d61f24e93a5f1d89905fea66550448373b4657ba49d97518673",
+      "trackedDigest": "69c15de88c2cba5fff111f0116d3ee5fcc281bb9568bfe890bb427ee583b6f3a",
+      "untrackedDigest": "93f894027e8bf46a09fbeac0a7a852922e1f8c05b4302c7c4ba2fbf0bb75d3fa",
+      "contractDigest": "8cabb06a76bf804b3346082d1f16833aea92ad790ddb2fba98e173af10b52ede"
+    }
+  }
+}

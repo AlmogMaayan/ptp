@@ -19,4 +19,6 @@ desktop.ini
 
 # ptp / local tooling
 /docs/
+/research_notes/
+/reports/
 .claude/settings.local.json

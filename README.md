@@ -10,11 +10,13 @@ Drive it a step at a time (`brainstorm → plan → apply → review → archive
 
 | # | Install | Command |
 |---|---------|---------|
-| 1 | **OpenSpec CLI** (required) | `npm install -g openspec` — falls back to `npx -y openspec ...` |
+| 1 | **OpenSpec CLI** (required) | `npm install -g @fission-ai/openspec` |
 | 2 | **Codex CLI** (optional, second reviewer) | put `codex` on PATH; verify with `codex --version` |
 | 3 | Superpowers (optional — required only when `tdd-plugin=superpowers`) | `/plugin install superpowers@claude-plugins-official` |
 
 Without Codex, behavior follows `codex.mode`.
+
+At session start, inside a ptp workspace, ptp checks the installed OpenSpec version and only recommends an update (`npm install -g @fission-ai/openspec@latest`) when it is behind; it never installs anything, and it stays silent when OpenSpec is missing or the network is down.
 
 **Migration note — Superpowers is optional, selected by `tdd-plugin`.** Which skill set PtP uses for planning, TDD, debugging, verification and review is chosen by the `tdd-plugin` config key. Brainstorming always runs `ptp-brainstorming`, under both values. Under **`tdd-plugin=ptp`** (the default, including unset) PtP's own commands, agents, skills, and workflows invoke only PtP-owned skills, so conflict-free operation requires the Superpowers plugin **absent or disabled**. Under **`tdd-plugin=superpowers`** PtP invokes the restored `superpowers:*` skills for everything but brainstorming and requires Superpowers **present and enabled** — selecting that value without the plugin present and enabled is a hard stop, never a silent PtP-native fallback. Either way, an installed Superpowers plugin registers its own `SessionStart` hook, which can inject `superpowers:using-superpowers` and direct an agent toward applicable Superpowers skills — a mechanism outside PtP's reach, so removing PtP's own invocations is not a guarantee that no agent ever invokes a Superpowers skill.
 
@@ -51,7 +53,7 @@ Any missing file, missing key, bad JSON, or invalid value is skipped for that ke
                  "mechanical": { "model": "<cheaper-model-id>", "reasoningEffort": "low" },
                  "judgment":   { "model": "<stronger-model-id>", "reasoningEffort": "high" } },
   "roles":     { "main": "claude" },
-  "review":    { "maxIterations": 5, "minSeverity": "low" },
+  "review":    { "maxIterations": 1, "minSeverity": "low" },
   "parallel":  { "mode": "off", "maxConcurrency": 3 },
   "artifact":  { "maxProposalWords": 400, "maxDesignWords": 800, "maxTasksWords": 600,
                  "maxTaskCount": 15, "maxTaskWords": 60, "maxSpecDeltaWords": 1200 },
@@ -74,7 +76,7 @@ Any missing file, missing key, bad JSON, or invalid value is skipped for that ke
 | `codex.judgment.model` | string | unset | Resolved by `ptp-codex-mode`; not yet consumed by any call site until `0076_02_run-at-model-codex-tier-consume`. |
 | `codex.judgment.reasoningEffort` | `minimal` \| `low` \| `medium` \| `high` | unset | Resolved by `ptp-codex-mode`; not yet consumed by any call site until `0076_02_run-at-model-codex-tier-consume`. |
 | `roles.main` | `claude` \| `codex` | `claude` | Which agent plans/implements; the reviewer is the other one. When no layer sets it, the `PTP_MAIN_AGENT` env var is read. |
-| `review.maxIterations` | integer ≥ 1 | `5` | Iteration cap per review loop (each `-full` phase gets its own). |
+| `review.maxIterations` | integer ≥ 1 | `1` | Iteration cap per review loop (each `-full` phase gets its own). |
 | `review.minSeverity` | `low` \| `medium` \| `high` \| `critical` | `low` | Lowest severity that gets fixed and counted toward convergence. Lower findings are reported only. |
 | `review.autoRecutOnBudgetExceeded` | boolean | `false` | `/ptp:full`'s (and `/ptp:full-plan`'s) plan-convergence gate: on a slice's `ARTIFACT BUDGET EXCEEDED` / `PHASE 2 ARTIFACT BUDGET EXCEEDED`, auto-run `/ptp:plan-multiple <id>` re-cut mode instead of stopping. Capped; falls back to stopping on cap. |
 | `tdd` | `advisory` \| `mandatory` | `advisory` | Resolved but not yet consumed by any command until the epic's enforcement slices land. |
@@ -328,7 +330,7 @@ The `openspec-*` skills are edited only in `skills/openspec-*/`. `.claude/skills
 to verify there is no drift.
 
 Run `node scripts/ptp-test.js <change-id>` to run the repository's dogfooding suite — the skill
-behavior tests, the prompt-surface budgets, the OpenSpec skill-sync check, the epic-allocation self-test, the learnings resolver self-test,
+behavior tests, the prompt-surface budgets, the OpenSpec skill-sync check, the epic-allocation self-test, the learnings resolver self-test, the OpenSpec startup version-check self-test,
 the agent-type check, and the compact-artifact lint for that change — in one pass, non-zero on any failure.
 
 Every write-capable command runs a branch guard first: on `master` it stashes, pulls, and cuts a fresh `ptp/<…>` branch before writing anything.
@@ -392,6 +394,9 @@ Experimental     /opsx:explore | /opsx:propose | /opsx:apply | /opsx:archive
 
 | Version | Changes |
 |---------|---------|
+| **0.48.0** | A startup OpenSpec version check: ptp's first hook, a `SessionStart` (`startup`) command hook, compares the installed `openspec --version` with npm's latest `@fission-ai/openspec` inside a ptp workspace and shows one recommended-update line only when behind; silent on any failure, never installs. The README prerequisite now names the real package, `npm install -g @fission-ai/openspec`. (0107_03) |
+| **0.47.0** | The `review.maxIterations` default is now 1, so a review loop runs one full pass by default. A config value still wins; set yours with `/ptp:config`. (0107_02) |
+| **0.46.0** | A review loop that reaches its last allowed pass now ends with a final-pass fix check: the reviewer that raised the findings reads only the fixes' own before and after text, and the loop ends `DONE` if nothing is left open, or `ITERATION CAP REACHED` if something is. Reaching the cap is no longer called evidence the change is too large, and the default `review.maxIterations` stays 5 (0107_01) |
 | **0.45.0** | The opus re-cut pass now writes its outcome to disk: a `stages/opus-recut.json` record for every slice it walked, in one batch when the pass ends or STOPs, after the failure check's last listing. The state is `split`, `declined`, `fallback`, `failed` or `not-needed`; a split is recorded in every surviving descendant, naming the original opus parent. Records go only into slice folders that already exist, a re-run overwrites, and no step reads them to decide anything. A no-op now leaves the plan untouched, not the folder (0106_04) |
 | **0.44.0** | When `/ptp:plan-multiple` splits a parent, the parent's `stages/` folder is now dropped with it on both split paths, a re-cut and a fresh decomposition, and is never moved into a child, a slice or the epic container. Before, a fresh decomposition moved it into the first slice, which then showed review records for reviews it never had. Paths that move nothing leave `stages/` as it is (0106_03) |
 | **0.43.0** | The stage-record family gains a sixth, lifecycle kind `opus-recut` (`stages/opus-recut.json`), with the closed states `split`, `declined`, `fallback`, `failed` and `not-needed` and the optional fields `reason`, `effortLine` and `opusParent`. No gate reads it, and a missing record blocks nothing. `/ptp:status` adds one read-only note to the plan row, `opus re-cut: <state>`, or `opus re-cut: not checked` when the record is absent or unusable; the table keeps nine rows and an epic container shows no note. Nothing writes the record yet, so every plan row reads `not checked` for now. (0106_02) |

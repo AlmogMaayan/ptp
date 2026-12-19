@@ -10,9 +10,8 @@ phase that ran it — `ptp` or `codex`.
 
 The cycle count for a reviewer equals the number of iterations that reviewer's loop **completed** —
 the same number the run already reports as `iterations`, so this introduces no second way to count. At
-`ITERATION CAP REACHED` this is the resolved cap, not the `iteration` variable's post-abort value: step
-(a) increments `iteration` past `MAX_ITERATIONS` and aborts before running a pass, and that aborted
-increment is not a cycle.
+`ITERATION CAP REACHED` this is the resolved cap. The final-pass fix check (`final-pass-fix-check.md`) is not a cycle, and neither is step
+(a)'s backstop increment past `MAX_ITERATIONS`.
 
 ## Dispositions
 
@@ -25,7 +24,7 @@ counters, for seven counters total:
 | `accepted` | `CONFIRMED` findings (e) |
 | `rejected` | `REJECTED` (e) plus `REJECTED (carry-over)` (d) |
 | `fixed` | fixed candidates recorded at (g2), finalized at the terminal state |
-| `capped` | in-scope accepted findings still open, computed at the terminal state |
+| `capped` | in-scope confirmed findings still open, computed at the terminal state |
 | `belowThreshold` | the step (c2) below-threshold bucket |
 | `droppedManual` | findings dropped by the step (c1) manual-check / tests-required filter |
 
@@ -42,7 +41,7 @@ accumulated per iteration — with `capped` always `0` at `DONE`. The other six 
 
 **The `fixed` lifecycle.** Step (g2) records a fixed finding's existing **stable key** as a *fixed
 candidate*. A later iteration's step (b) review pass raising a finding whose stable key matches a
-retained candidate removes that candidate — the fix did not hold. `fixed` is **finalized once at the
+retained candidate removes that candidate — the fix did not hold. A final-pass fix check that leaves the finding open removes it too. `fixed` is **finalized once at the
 terminal state** as the count of candidates still retained; it is never accumulated per iteration and
 never provisionally reported mid-run. This is **not** step (d)'s `REJECTED (carry-over)` test, which
 matches only findings already in `rejected_findings`: a fixed finding that recurs arrives as a fresh

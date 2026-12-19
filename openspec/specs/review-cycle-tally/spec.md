@@ -15,9 +15,7 @@ or `codex`.
 
 The cycle count for a reviewer SHALL equal the number of iterations that reviewer's loop **completed**
 — the same number the run reports as `iterations` — so the vocabulary introduces no second way to
-count. At `ITERATION CAP REACHED` this is the resolved cap, not the `iteration` variable's final
-value: step (a) increments that variable *past* `MAX_ITERATIONS` and aborts before running a pass, and
-that aborted increment is not a cycle.
+count. At `ITERATION CAP REACHED` this is the resolved cap.  The final-pass fix check that ends the last allowed pass SHALL NOT count as a cycle, and neither SHALL step (a)'s backstop increment past `MAX_ITERATIONS`.
 
 This definition SHALL be stated in `skills/ptp-review-loop/SKILL.md`, the owner of the loop's
 iteration semantics, and SHALL NOT be restated normatively elsewhere.
@@ -30,10 +28,8 @@ iteration semantics, and SHALL NOT be restated normatively elsewhere.
 
 #### Scenario: The cycle count is the completed-iteration count
 
-- **WHEN** a loop run terminates at `ITERATION CAP REACHED`, step (a) having incremented `iteration`
-  past the resolved cap and aborted without running a review pass
-- **THEN** the cycle count recorded for that reviewer is the resolved cap — the number of iterations
-  that completed — and the aborted increment adds no cycle
+- **WHEN** a loop run terminates at `ITERATION CAP REACHED` after the final-pass fix check of its last allowed pass
+- **THEN** the cycle count recorded for that reviewer is the resolved cap, and the fix check adds no cycle
 
 ### Requirement: Five dispositions map onto counters the loop already produces
 
@@ -44,13 +40,12 @@ already performs, so that no disposition requires a new measurement:
 2. **accepted** — findings step (e) marked `CONFIRMED` and in scope after the step (c) filters.
 3. **rejected** — findings step (e) marked `REJECTED`, together with findings step (d) marked
    `REJECTED (carry-over)`.
-4. **fixed** — accepted findings whose step (g2) edit was applied and which were not raised again by
-   any later iteration's step (b) pass.
+4. **fixed** — accepted findings whose step (g2) edit was applied, which were not raised again by any later iteration's step (b) pass, and which the final-pass fix check did not leave open.
 
    Recognition SHALL use the loop's existing **stable finding key**, and the counter SHALL have this
    lifecycle: applying a finding's edit at step (g2) records its stable key as a **fixed candidate**;
    a later iteration's step (b) pass raising a finding whose stable key matches a retained candidate
-   SHALL remove that candidate, the fix having not held. `fixed` SHALL therefore be **finalized once
+   SHALL remove that candidate, the fix having not held.  A final-pass fix check that leaves the finding open SHALL remove it as well. `fixed` SHALL therefore be **finalized once
    at the terminal state** as the number of candidates still retained — it is not accumulated per
    iteration and is never provisionally reported mid-run. The retained-candidate set SHALL be
    in-conversation state held beside `rejected_findings`, never persisted.
@@ -58,7 +53,7 @@ already performs, so that no disposition requires a new measurement:
    This SHALL NOT be read as step (d)'s `REJECTED (carry-over)` test, which matches only findings
    already in `rejected_findings`: a fixed finding that recurs arrives as a fresh candidate at
    step (e), never as a carry-over.
-5. **capped** — in-scope accepted findings still open when the run ends at `ITERATION CAP REACHED`.
+5. **capped** — in-scope confirmed findings still open when the run ends at `ITERATION CAP REACHED`.
 
 Two reconciling counters SHALL be recorded beside the five: **belowThreshold**, the size of the step
 (c2) below-threshold bucket, and **droppedManual**, the count of findings dropped by the step (c1)
@@ -75,9 +70,7 @@ findings across the run: a finding raised again by a later iteration's pass — 
 marks `REJECTED (carry-over)` — increments `found` and its disposition counter again in that
 iteration.
 
-**capped** SHALL be a terminal quantity, computed once at `ITERATION CAP REACHED` from the last
-completed review pass, and SHALL be `0` at the `DONE` terminal state, which is reached only when the
-iteration confirmed zero in-scope findings.
+**capped** SHALL be a terminal quantity, computed once at `ITERATION CAP REACHED` from the findings left open by the final-pass fix check, or by the last completed review pass on step (a)'s backstop.  It SHALL be `0` at the `DONE` terminal state, which is reached only when an iteration confirmed zero in-scope findings or the final-pass fix check left nothing open.  The fix check SHALL add nothing to the per-iteration counters.
 
 #### Scenario: A below-threshold finding is not a rejection
 
@@ -99,6 +92,11 @@ iteration confirmed zero in-scope findings.
 - **THEN** the retained fixed candidate is removed, the terminal `fixed` count does not include it,
   and the re-raised instance is counted in the later iteration's `found` and disposition counters
 
+#### Scenario: A fix the final-pass check leaves open is not counted as fixed
+
+- **WHEN** the final-pass fix check returns `unresolved` for a fixed finding and step (e) confirms it
+- **THEN** its fixed candidate is removed, the terminal `fixed` count does not include it, `capped` counts it, and no per-iteration counter changes
+
 #### Scenario: capped is zero on convergence
 
 - **WHEN** a loop run reaches the `DONE` terminal state
@@ -106,8 +104,7 @@ iteration confirmed zero in-scope findings.
 
 #### Scenario: An unfixed confirmed finding at the cap is counted as capped
 
-- **WHEN** a loop run reaches `ITERATION CAP REACHED` with two in-scope confirmed findings still open
-  in the last completed review pass
+- **WHEN** a loop run reaches `ITERATION CAP REACHED` with two in-scope confirmed findings left open by the final-pass fix check
 - **THEN** its `capped` counter is `2`
 
 ### Requirement: The loop accumulates a per-run reviewTally keyed by reviewer
