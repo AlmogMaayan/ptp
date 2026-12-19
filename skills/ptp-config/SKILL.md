@@ -85,6 +85,13 @@ parameters = [
     default:  false
   },
   {
+    key:      "plan.recutOpusSlices",
+    label:    "Re-cut opus-rated slices when planning",
+    jsonPath: ["plan", "recutOpusSlices"],
+    kind:     "boolean",
+    default:  false
+  },
+  {
     key:      "roles.main",
     label:    "Main agent",
     jsonPath: ["roles", "main"],
@@ -323,7 +330,7 @@ parameters = [
 ]
 ```
 
-**Parameter menu:** The registry currently holds thirty-four entries. Step 2 builds an `AskUserQuestion`
+**Parameter menu:** The registry currently holds thirty-five entries. Step 2 builds an `AskUserQuestion`
 menu from each entry's `label` value and presents it to the user. The flow is data-driven: adding
 a new entry to the registry automatically adds it to the menu with no further edits to this flow.
 
@@ -383,34 +390,35 @@ Build an `AskUserQuestion` menu from the registry entries' `label` values:
 4. **Max review-loop iterations** (`review.maxIterations`)
 5. **Lowest severity to handle** (`review.minSeverity`)
 6. **Auto re-cut on plan-review budget halt** (`review.autoRecutOnBudgetExceeded`)
-7. **Main agent** (`roles.main`)
-8. **Run planning stages in parallel** (`parallel.mode`)
-9. **Max parallel fan-out members** (`parallel.maxConcurrency`)
-10. **Max proposal.md words** (`artifact.maxProposalWords`)
-11. **Max design.md words** (`artifact.maxDesignWords`)
-12. **Max tasks.md words** (`artifact.maxTasksWords`)
-13. **Max tasks.md checkboxes** (`artifact.maxTaskCount`)
-14. **Max words per checkbox** (`artifact.maxTaskWords`)
-15. **Max spec-delta words (summed)** (`artifact.maxSpecDeltaWords`)
-16. **Backlog project owner** (`backlog.projectOwner`)
-17. **Backlog project number** (`backlog.projectNumber`)
-18. **Backlog status option names** (`backlog.statusOptions`)
-19. **TDD enforcement** (`tdd`)
-20. **TDD skill plugin** (`tdd-plugin`)
-21. **Claude model for analyze commands** (`models.analyze`)
-22. **Claude model for prompt commands** (`models.prompt`)
-23. **Claude model for brainstorm commands** (`models.brainstorm`)
-24. **Claude model for plan-review commands** (`models.plan-review`)
-25. **Claude model for apply-review commands** (`models.apply-review`)
-26. **Claude model for the brainstorm scout** (`models.brainstorm-scout`)
-27. **Codex model for analyze commands** (`codex.analyze`)
-28. **Codex model for prompt commands** (`codex.prompt`)
-29. **Codex model for brainstorm commands** (`codex.brainstorm`)
-30. **Codex model for plan-review commands** (`codex.plan-review`)
-31. **Codex model for apply-review commands** (`codex.apply-review`)
-32. **Run the brainstorm scout** (`brainstorm.scout`)
-33. **Epic id generator** (`epic-id-generator`)
-34. **Learning mode** (`learning-mode`)
+7. **Re-cut opus-rated slices when planning** (`plan.recutOpusSlices`)
+8. **Main agent** (`roles.main`)
+9. **Run planning stages in parallel** (`parallel.mode`)
+10. **Max parallel fan-out members** (`parallel.maxConcurrency`)
+11. **Max proposal.md words** (`artifact.maxProposalWords`)
+12. **Max design.md words** (`artifact.maxDesignWords`)
+13. **Max tasks.md words** (`artifact.maxTasksWords`)
+14. **Max tasks.md checkboxes** (`artifact.maxTaskCount`)
+15. **Max words per checkbox** (`artifact.maxTaskWords`)
+16. **Max spec-delta words (summed)** (`artifact.maxSpecDeltaWords`)
+17. **Backlog project owner** (`backlog.projectOwner`)
+18. **Backlog project number** (`backlog.projectNumber`)
+19. **Backlog status option names** (`backlog.statusOptions`)
+20. **TDD enforcement** (`tdd`)
+21. **TDD skill plugin** (`tdd-plugin`)
+22. **Claude model for analyze commands** (`models.analyze`)
+23. **Claude model for prompt commands** (`models.prompt`)
+24. **Claude model for brainstorm commands** (`models.brainstorm`)
+25. **Claude model for plan-review commands** (`models.plan-review`)
+26. **Claude model for apply-review commands** (`models.apply-review`)
+27. **Claude model for the brainstorm scout** (`models.brainstorm-scout`)
+28. **Codex model for analyze commands** (`codex.analyze`)
+29. **Codex model for prompt commands** (`codex.prompt`)
+30. **Codex model for brainstorm commands** (`codex.brainstorm`)
+31. **Codex model for plan-review commands** (`codex.plan-review`)
+32. **Codex model for apply-review commands** (`codex.apply-review`)
+33. **Run the brainstorm scout** (`brainstorm.scout`)
+34. **Epic id generator** (`epic-id-generator`)
+35. **Learning mode** (`learning-mode`)
 
 Use the selected entry's `jsonPath`, `kind`, `values` (for enum entries), and `default` for the
 remaining steps. This is data-driven off the registry — adding a parameter requires only a new
@@ -475,6 +483,8 @@ turns one invocation into several writes. The idempotency/no-op report, the `wri
      - For `review.maxIterations`, `review.minSeverity`, or `review.autoRecutOnBudgetExceeded` (they
        share the same `review` parent): if `review` exists but is not an object (e.g. `{"review":"x"}`
        or `{"review":null}`), STOP.
+     - For `plan.recutOpusSlices`: if `plan` exists but is not an object (e.g. `{"plan":"x"}` or
+       `{"plan":null}`), STOP.
      - For `models.<family>` or `models.brainstorm-scout` (every `models.*` entry): if `models` exists but is not an object (e.g.
        `{"models":"opus.high"}` or `{"models":null}`), STOP.
      - For `roles.main`: if `roles` exists but is not an object (e.g. `{"roles":"claude"}` or
@@ -496,7 +506,7 @@ turns one invocation into several writes. The idempotency/no-op report, the `wri
      - `tdd` is a **top-level** key (its `jsonPath` is a single segment, `["tdd"]`) — it has no
        parent object, so it adds **no** parent-shape STOP row of its own. The existing root-object
        check above already covers it: only a non-object root stops the command for `tdd`.
-   - Absent parents (`codex`, `models`, `review`, `roles`, `parallel`, `artifact`, `brainstorm`, or `backlog`
+   - Absent parents (`codex`, `models`, `review`, `plan`, `roles`, `parallel`, `artifact`, `brainstorm`, or `backlog`
      not present in the root — and, for `backlog.statusOptions`, an absent `statusOptions` under a present `backlog`)
      are fine — they will be created as empty objects on write. This is not clobbering.
 
@@ -597,6 +607,17 @@ State plainly at the point of selection: this governs only `/ptp:full`'s (and `/
 plan-convergence gate reaction to a slice's `ARTIFACT BUDGET EXCEEDED` / `PHASE 2 ARTIFACT BUDGET
 EXCEEDED` — it changes nothing else, and it is capped (see `skills/ptp-full/SKILL.md`) so an auto
 re-cut that keeps failing still falls back to stopping and reporting.
+
+#### kind = `boolean` (e.g. `plan.recutOpusSlices`)
+
+Use `AskUserQuestion` to offer exactly two options:
+
+1. **`on (true)`** — Let `/ptp:full` (and `/ptp:full-plan`) offer each opus-rated slice for a re-cut into sonnet slices
+2. **`off (false)`** — Apply each opus-rated slice at its own rating (default)
+
+These are the only options. **Never write a value that is not a JSON boolean**, never the string `"true"`/`"false"`.
+
+State plainly at the point of selection: this gates only the opus re-cut pass (`skills/ptp-full/references/opus-recut.md`) — it does not touch the `NEEDS SPLIT` planner re-cut or the plan-review budget re-cut.
 
 #### kind = `enum` (e.g. `roles.main`)
 
@@ -897,7 +918,7 @@ With the resolved path, the base JSON object (from step 3), and the chosen value
    - If the parent key is absent from the root, create it as an empty object `{}`.
      For `codex.mode`, `codex.model`, `codex.reasoningEffort`, or any `codex.<family>`: create `codex` as `{}`; for
      any `models.<family>`: create `models` as `{}`; for
-     `review.maxIterations` or `review.minSeverity`: create `review` as `{}`; for `roles.main`:
+     `review.maxIterations` or `review.minSeverity`: create `review` as `{}`; for `plan.recutOpusSlices`: create `plan` as `{}`; for `roles.main`:
      create `roles` as `{}`; for
      `parallel.mode` or `parallel.maxConcurrency`: create `parallel` as
      `{}`; for any `artifact.*` key: create `artifact` as `{}`; for `brainstorm.scout`: create `brainstorm` as `{}`; for
@@ -954,6 +975,9 @@ Examples:
 | `review` absent | Created as `{}` on write; not clobbering — applies to `review.maxIterations`, `review.minSeverity`, and `review.autoRecutOnBudgetExceeded` alike. |
 | `review.minSeverity` selection outside `low|medium|high|critical` | Not offered — the enum menu only presents the four valid values. |
 | `review.autoRecutOnBudgetExceeded` selection outside the two boolean options | Not offered — the boolean menu only presents `on (true)` / `off (false)`. |
+| `plan` present but not an object (`"plan":"x"`, `"plan":null`) | STOP, report, do **not** overwrite. |
+| `plan` absent | Created as `{}` on write; not clobbering. |
+| `plan.recutOpusSlices` selection outside the two boolean options | Not offered — the boolean menu only presents `on (true)` / `off (false)`. |
 | `roles` present but not an object (`"roles":"claude"`, `"roles":null`) | STOP, report, do **not** overwrite. |
 | `roles` absent | Created as `{}` on write; not clobbering. |
 | `roles.main` selection outside `claude|codex` | Not offered — the enum menu only presents the two valid values. |
@@ -1016,6 +1040,9 @@ Examples:
 - **Never write a non-boolean value for `review.autoRecutOnBudgetExceeded`.** Only the literal JSON
   boolean `true` or `false` may be written, never a string. The value comes from the step 4 boolean
   menu — never from free-form user input.
+- **Never write a non-boolean value for `plan.recutOpusSlices`.** Only the literal JSON boolean
+  `true` or `false` may be written, never a string. The value comes from the step 4 boolean menu —
+  never from free-form user input.
 - **Never write an out-of-enum value for `roles.main`.** Only `claude` or `codex` may be written.
   The value comes from the step 4 enum menu — never from free-form user input.
 - **Never write an empty or whitespace-only string for `codex.model`.** Only a non-empty, trimmed

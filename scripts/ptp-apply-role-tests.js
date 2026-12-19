@@ -128,6 +128,49 @@ const ASSERTIONS = [
     pattern: "codex\\.apply-review",
     why: "ptp-full Phase B resolves the per-story Codex review target via the codex.apply-review lookup chain",
   },
+  // --- plan.recutOpusSlices gates the opus re-cut pass (0108_01) ---------------------------------
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "plan\\.recutOpusSlices",
+    why: "the opus re-cut pass is keyed by plan.recutOpusSlices",
+  },
+  {
+    file: "skills/ptp-full/references/opus-recut.md",
+    kind: "requires",
+    pattern: "plan\\.recutOpusSlices",
+    why: "the opus re-cut pass is keyed by plan.recutOpusSlices",
+  },
+  {
+    file: "skills/ptp-config/SKILL.md",
+    kind: "requires",
+    pattern: "plan\\.recutOpusSlices",
+    why: "the opus re-cut pass is keyed by plan.recutOpusSlices",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "disabled by config \\(plan\\.recutOpusSlices is false\\)",
+    why: "the off path names its report line",
+  },
+  {
+    file: "skills/ptp-full/references/opus-recut.md",
+    kind: "requires",
+    pattern: "disabled by config \\(plan\\.recutOpusSlices is false\\)",
+    why: "the off path names its report line",
+  },
+  {
+    file: "skills/ptp-full/references/opus-recut.md",
+    kind: "forbids",
+    pattern: "reads no configuration key",
+    why: "the opus pass now reads plan.recutOpusSlices",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "always on, optional",
+    why: "the opus trigger is no longer always on",
+  },
   // --- workflows/ptp-full-apply.js: stays role-agnostic ---------------------------------------
   {
     file: "workflows/ptp-full-apply.js",
