@@ -1,0 +1,65 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "LOOP_DONE",
+  "reviewers": [
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-19T18:06:46Z",
+  "reviewTally": {
+    "codex": {
+      "cycles": 1,
+      "found": 2,
+      "accepted": 0,
+      "rejected": 1,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "5c856d08313fe0cd6fb47172c86bdddf8d5d714645fa4a31f78f2df5fdc6aec7",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "scripts/ptp-apply-role-tests.js",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-full/references/opus-recut.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0108_01_opus-recut-config-key/brainstorm.md",
+        "openspec/changes/0108_01_opus-recut-config-key/effort.md",
+        "openspec/changes/0108_01_opus-recut-config-key/proposal.md",
+        "openspec/changes/0108_01_opus-recut-config-key/specs/config/spec.md",
+        "openspec/changes/0108_01_opus-recut-config-key/specs/full-plan/spec.md",
+        "openspec/changes/0108_01_opus-recut-config-key/specs/plugin-docs/spec.md",
+        "openspec/changes/0108_01_opus-recut-config-key/tasks.md",
+        "openspec/changes/0108_01_opus-recut-config-key/tldr.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/config/spec.md",
+        "specs/full-plan/spec.md",
+        "specs/plugin-docs/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "10c9bc3889d1a906fd72c6ae155256f2ac7880ce",
+      "footprintDigest": "161c5dda01ef44bf65afdf65f669d384008b4eb303831d82b1af9336b51c833c",
+      "trackedDigest": "6ae948d830b59362ab0c7c5465cbadb5837963c1f3b78e3df0b82f88f156e6c5",
+      "untrackedDigest": "c2a8df88351fa2d1b6e5fbe0ab766b6ddd7cb49ff41dec6a2d2172574c8c0833",
+      "contractDigest": "ffbc282aa80e0204f22291ee940ebef6b2da463fc622f2320af4ce40b10304b0"
+    }
+  }
+}

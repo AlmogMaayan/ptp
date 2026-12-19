@@ -637,7 +637,7 @@ When a lineage stops in step 1, Phase A SHALL stop before plan review.  It SHALL
 
 ### Requirement: Phase A offers an explicitly opus-rated slice an optional re-cut
 
-`/ptp:full`, `/ptp:full-plan` and `ptp-backlog-run` SHALL run one opus trigger pass in Phase A, after step 1's `NEEDS SPLIT` re-cuts settle and before step 2's plan review.  The pass SHALL read no configuration key.  It SHALL walk the slice set one slice at a time, in ascending change id order.
+When `plan.recutOpusSlices` resolves `true`, `/ptp:full`, `/ptp:full-plan` and `ptp-backlog-run` SHALL run one opus trigger pass in Phase A, after step 1's `NEEDS SPLIT` re-cuts settle and before step 2's plan review.  The pass SHALL read no other configuration key.  It SHALL walk the slice set one slice at a time, in ascending change id order.  Every rule and scenario below assumes the key resolves `true`.
 
 A slice SHALL be considered only when line 1 of its `effort.md` is an explicit `opus`.  A missing or unparseable `effort.md` SHALL never be considered.  A descendant of an opus split from the same invocation SHALL NOT be offered.
 
@@ -695,6 +695,8 @@ A slice that a step-1 STOP or a pass STOP left unwalked SHALL read `did not run`
 
 The section SHALL end with one summary line that counts the lines above it as split, not split, not run and not checked.  With no slice ids the section SHALL be the summary line `Opus re-cut: did not run` alone.  Every line SHALL come from in-session state, never from a file.
 
+When `plan.recutOpusSlices` resolves `false`, the section SHALL be the one line `Opus re-cut: disabled by config (plan.recutOpusSlices is false)` alone, on every report that carries the section.  The per-slice lines and the summary line SHALL NOT render.  The rest of this requirement applies when the key resolves `true`.
+
 #### Scenario: A declined opus slice gets a reason line
 
 - **WHEN** slice `0099_02` is rated `opus.high`, has 10 tasks, 2 delta files and no broad blast radius, and the run completes
@@ -736,6 +738,11 @@ The section SHALL end with one summary line that counts the lines above it as sp
 
 - **WHEN** Phase 0 ends in `ITERATION CAP REACHED`
 - **THEN** the terminal report renders no *Opus re-cut* section
+
+#### Scenario: A disabled pass prints one line
+
+- **WHEN** `plan.recutOpusSlices` resolves `false` and the run completes with slices `0099_01` and `0099_02`
+- **THEN** the *Opus re-cut* section is the line `Opus re-cut: disabled by config (plan.recutOpusSlices is false)` alone
 
 ### Requirement: The opus pass records each walked slice's outcome
 
@@ -781,3 +788,31 @@ A record SHALL be written only into a slice folder that already exists.  The wri
 
 - **WHEN** the write of one slice's record fails
 - **THEN** its temporary file is removed, the failure is reported, the batch writes the other records, and the run's terminal state is unchanged
+
+### Requirement: plan.recutOpusSlices gates the opus trigger pass
+
+The system SHALL resolve `plan.recutOpusSlices` once, up front, in `skills/ptp-full/SKILL.md`'s *Precondition* section, right after `review.autoRecutOnBudgetExceeded`, over the layered configuration contract owned by `ptp-workspace`.  A layer whose file is missing, whose key is absent, whose JSON is unparseable, or whose value is not a JSON boolean SHALL leave the previously resolved value unchanged.  The default `false` SHALL apply when no layer supplies a valid boolean.  Resolution SHALL NOT stop the command.  This one site SHALL cover `/ptp:full`, `/ptp:full-plan` and every caller that runs `ptp-full` inline.
+
+When the key resolves `false`, the opus trigger pass SHALL NOT run.  No slice SHALL be offered or walked, no pre-call listing SHALL be taken, no `/ptp:plan-multiple` call SHALL carry the opus re-cut input, and no `stages/opus-recut.json` SHALL be written or changed.  Each slice SHALL keep its `effort.md` rating for plan review and Phase B.
+
+When the key resolves `true`, the pass SHALL run as *Phase A offers an explicitly opus-rated slice an optional re-cut* specifies.  The key SHALL NOT govern the planner trigger or the budget trigger.
+
+#### Scenario: The pass is off by default
+
+- **WHEN** no configuration layer sets `plan.recutOpusSlices`, and slice `0099_02` is rated `opus.medium` with 35 checkboxes
+- **THEN** no `/ptp:plan-multiple` call carries the opus re-cut input, no `stages/opus-recut.json` is written, and Phase B applies `0099_02` at `opus.medium`
+
+#### Scenario: A non-boolean value resolves to false
+
+- **WHEN** a configuration layer sets `plan.recutOpusSlices` to the string `"true"`
+- **THEN** that layer is ignored, the value resolves `false`, and the command does not stop
+
+#### Scenario: True runs the pass
+
+- **WHEN** a configuration layer sets `plan.recutOpusSlices` to `true`, and slice `0099_02` is rated `opus.medium` with 35 checkboxes
+- **THEN** `/ptp:plan-multiple 0099_02` runs with the opus re-cut input before any plan review
+
+#### Scenario: The other triggers ignore the key
+
+- **WHEN** `plan.recutOpusSlices` resolves `false` and slice `0099_02`'s own `/ptp:plan` returns `NEEDS SPLIT`
+- **THEN** the planner trigger re-cuts `0099_02` before plan review, as it does when the key is `true`
