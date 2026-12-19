@@ -47,8 +47,8 @@ agent is Codex, so pass `reviewer = codex`. Invoke the **`ptp-review-loop`** ski
 - `change-id` = the resolved change id
 
 The loop drives the full iteration: review→confirm→fix-`brainstorm.md`→verify(N/A) until it terminates
-`DONE` (zero confirmed findings) or `ITERATION CAP REACHED` (the configured `review.maxIterations`,
-default 5). For each iteration's review pass the loop applies the existing **`ptp-review-brainstorm`**
+`DONE` (zero confirmed findings, or a passed final-pass fix check) or `ITERATION CAP REACHED` (the configured `review.maxIterations`,
+default 1). For each iteration's review pass the loop applies the existing **`ptp-review-brainstorm`**
 rubric inline over the located `brainstorm.md` — **defer** to that skill for the rubric; do **not**
 re-author it here, so the brainstorm-quality criteria live in exactly one place. Confirmed findings are
 fixed by minimal targeted edits to the **located** `brainstorm.md` — the change's own, or its epic
@@ -236,7 +236,7 @@ this orchestrator only ever drives the brainstorm kind.
 - **Never treat `ARTIFACT BUDGET EXCEEDED` as convergence or as a silent stop.** Report it under its
   own name and recommend a split, never another review round.
 - **Phase 2 uses fresh loop state.** Phase 1 `rejected_findings` do not carry into Phase 2.
-- **Iteration cap per phase** is `review.maxIterations` from ptp config (default 5); each phase has its
+- **Iteration cap per phase** is `review.maxIterations` from ptp config (default 1); each phase has its
   own independent cap.
 - **Don't re-author the rubric.** The brainstorm-quality rubric stays in `ptp-review-brainstorm`; only
   the disposition of findings (inline fix vs. report) changes here.

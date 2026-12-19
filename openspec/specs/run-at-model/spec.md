@@ -286,7 +286,7 @@ the `ptp-run-at-model` skill, replacing in-session execution at whatever model/e
 happens to be set to. The target SHALL be supplied by the caller as the literal `opus.high` (not read
 from `effort.md`). Only the **execution model** changes: each command's existing behavior, outputs,
 classification vocabulary, and (for the loop and orchestrator commands) loop/convergence semantics —
-iteration cap of 5, rejection carry-over, and the manual-check/test-only finding filter — SHALL be
+the iteration cap resolved from `review.maxIterations` (owned by the `review-loop` capability), rejection carry-over, and the manual-check/test-only finding filter — SHALL be
 preserved unchanged.
 
 **Fix-work carve-out.** The `opus.high` literal above governs each command's **review** work. It SHALL NOT
@@ -304,8 +304,7 @@ are NOT restated here.
 
 The clause "This change SHALL NOT modify the `ptp-review-loop` skill or the iteration cap" is a statement
 about the change that introduced this requirement, not a standing prohibition: it SHALL be read as scoped to
-that change, and SHALL NOT be read as forbidding a later change from modifying `ptp-review-loop`. The
-iteration cap itself remains unmodified.
+that change, and SHALL NOT be read as forbidding a later change from modifying `ptp-review-loop` or the iteration cap.
 
 The twelve commands are partitioned for branch-guard handling exactly as `ptp-branch-guard` defines:
 

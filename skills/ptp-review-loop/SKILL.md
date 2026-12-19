@@ -43,6 +43,7 @@ trigger rather than with this file:
 - `skills/ptp-review-loop/references/review-cycle-tally.md` — loaded when accumulating, finalizing, or returning `reviewTally`.
 - `skills/ptp-review-loop/references/bounded-review.md` — loaded when dispatching a review pass, rejecting a finding, carrying out a fix, or applying step (h)'s size-budget check.
 - `skills/ptp-review-loop/references/stable-finding-key.md` — loaded when computing or comparing a stable finding key.
+- `skills/ptp-review-loop/references/final-pass-fix-check.md` — loaded at step (g2) and step (i) of the last allowed pass.
 
 ## Inputs
 
@@ -69,19 +70,19 @@ by **`ptp-workspace`** (`skills/ptp-workspace/SKILL.md`); this skill restates no
 only the key's own rule.
 
 ```
-maxIterations = 5                                   # default, applied LAST
+maxIterations = 1                                   # default, applied LAST
 maxIterations = the resolved value of `review.maxIterations`,
                 valid ⇔ a positive integer (>= 1)
 # any missing file / missing key / parse error / invalid value → leave the prior value
-# (ultimately 5 if nothing valid is found) — never throw, never STOP
+# (ultimately 1 if nothing valid is found) — never throw, never STOP
 ```
 
 **Reader posture: never crash, never STOP over a config typo.** That posture is `ptp-workspace`'s: a
-missing file, a missing key, unparseable JSON, or an invalid value all resolve to `5` (or to whatever
+missing file, a missing key, unparseable JSON, or an invalid value all resolve to `1` (or to whatever
 an earlier layer validly set). Each layer is evaluated independently: a layer whose file is missing,
 is unparseable, lacks the key, or carries an invalid value (a non-integer such as `5.5`, a JSON
 string such as `"5"`, `0`, a negative number, a boolean such as `true`, or any wrong type) is
-ignored, leaving the prior valid layer in force. The resolved cap falls back to the default `5` only
+ignored, leaving the prior valid layer in force. The resolved cap falls back to the default `1` only
 when no layer supplies a valid value. A valid value is a positive integer (`>= 1`); no upper bound is
 enforced.
 
@@ -258,7 +259,7 @@ All state lives in the current conversation context. **This state is NEVER persi
 | Variable | Initial value | Type |
 |----------|--------------|------|
 | `iteration` | 0 | integer |
-| `MAX_ITERATIONS` | resolved from `review.maxIterations` (layered config) at loop start; default 5; held fixed for the run | integer |
+| `MAX_ITERATIONS` | resolved from `review.maxIterations` (layered config) at loop start; default 1; held fixed for the run | integer |
 | `MIN_SEVERITY` | resolved from `review.minSeverity` (layered config) at loop start; default `low`; held fixed for the run | string (`low` \| `medium` \| `high` \| `critical`) |
 | `rejected_findings` | `[]` | list of stable finding keys (see below) |
 | `per_iteration_summary` | `[]` | list of per-iteration result objects |
@@ -620,6 +621,8 @@ A missing `brainstorm.md` Critical finding has nothing to edit and stays unfixed
 
 **Prefer removal, and pay for each addition by deleting** — `references/bounded-review.md`.
 
+On the last allowed pass, the party that fixes also records each edit's before and after text, per `references/final-pass-fix-check.md` § *The fix diff*.
+
 For each CONFIRMED finding fixed in this step, record its stable key in `fixed_candidates` as a
 *fixed candidate* (see **## Review cycle tally**). Whenever a step (b) review pass in a later
 iteration raises a finding whose stable key matches an entry already in `fixed_candidates`, remove
@@ -667,7 +670,7 @@ The target is recorded as **fully honored**, with no divergence line, in exactly
 
 ### (i) Loop
 
-Go back to step (a).
+On the last allowed pass (`iteration == MAX_ITERATIONS`), run the final-pass fix check in `references/final-pass-fix-check.md` and end at the terminal state it names. Otherwise go back to step (a).
 
 ## Stable finding key
 
@@ -679,7 +682,7 @@ missing-file findings use — are in `skills/ptp-review-loop/references/stable-f
 
 ### DONE
 
-Reached when step (f) finds zero CONFIRMED **in-scope** findings for the current iteration.
+Reached when step (f) finds zero CONFIRMED **in-scope** findings for the current iteration, or when the final-pass fix check leaves nothing open.
 
 Report:
 
@@ -732,9 +735,7 @@ returned identically in the standalone `deferMarker = false` mode, in addition t
 performed there. Set `fixed` to the retained `fixed_candidates` count and `capped` to `0` **before
 item 1's table is rendered**, not merely before returning.
 
-**Converged-on-the-final-round line.** When `iteration == MAX_ITERATIONS`, `DONE` carries the line
-`Converged on the final round (N of N)` — a size signal worth seeing, not a defect, and not grounds
-for splitting a change whose findings were all genuine.
+**Final-round line.** A `DONE` reached on the last allowed pass carries `Converged on the final round (N of N)` after a clean review pass, or `Fix check passed on the final round (N of N)` after the final-pass fix check. Either line is informational, never a defect and never a reason to split the change.
 
 ### ARTIFACT BUDGET EXCEEDED
 
@@ -744,16 +745,14 @@ its marker write, and the two halt conditions are in `references/bounded-review.
 
 ### ITERATION CAP REACHED
 
-Reached when step (a) increments `iteration` past `MAX_ITERATIONS` (the resolved cap).
+Reached when the final-pass fix check leaves anything open. Step (a)'s abort past `MAX_ITERATIONS` is only a backstop.
 
-**Reaching the cap is evidence the change is too large, not that the review was too short**, budgets
-being enforced. Converging on the final round ends in `DONE` with the line above; still producing
-actionable findings at the cap ends here, and **that** is the one to split.
+It means items stayed open at the cap, never that the change is too large: at a low cap it can follow a single pass.
 
 Report:
 
 1. **Tally table** (`deferMarker=false`), per `references/review-tally-table.md`.
-2. **Open findings** — every finding from the last completed review that is still CONFIRMED and unfixed.
+2. **Open findings** — every finding from the last completed review still CONFIRMED and unfixed or, after the final-pass fix check, the items it left open.
 3. **Rejected / carry-over set** — same as DONE.
 4. **Below threshold — not blocking convergence (minSeverity = `<value>`)** — same section, same
    format, and the same `(unconfirmed)` marker and `None`-when-empty rule as DONE, sourced from the
@@ -762,7 +761,7 @@ Report:
    (`fixTarget`) / **fix dispatch** (`fixDispatch`) / **fully honored** columns, with the same empty-when-step-(g)-was-never-reached
    rule and the same mandatory **divergence line** for every iteration whose target was not fully
    honored, exactly as in `DONE`.
-6. Explicit statement: "Do not archive. Do not run `/ptp:apply`. Inspect the open findings manually and decide next steps." Add, when open findings remain: "Still finding actionable defects at the cap — the change is a candidate for splitting."
+6. Explicit statement: "Do not archive. Do not run `/ptp:apply`. Inspect the open findings manually and decide next steps." Add, when open findings remain: "Fix them, or raise `review.maxIterations` for another full review pass."
 
 **Marker write (after the report above).** For **every** kind, write the per-kind marker
 (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`,
@@ -793,13 +792,13 @@ the retained `fixed_candidates` count and `capped` to the in-scope `CONFIRMED` f
 - **Never invoke `/ptp:apply`** — not in the fix pass, not in the terminal report.
 - **Never auto-commit** any edits made during the loop.
 - **Never fix an unconfirmed finding.** If step (e) marks a finding `REJECTED`, leave the code/artifact alone.
-- **Never auto-fix a below-threshold finding, and never silently drop one.** A finding ranked under `MIN_SEVERITY` by step (c2) is reported — in the per-iteration below-threshold count and, for the last completed review pass, individually in both terminal reports — but is never confirmed, never edited, and never counted toward convergence. Reporting it is mandatory: omitting it is a violation of this rule, not an optimization.
+- **Never auto-fix a below-threshold finding, and never silently drop one.** A finding ranked under `MIN_SEVERITY` by step (c2) is reported — in the per-iteration below-threshold count and, for the last completed review pass, individually in both terminal reports, beside the final-pass fix check's below-threshold defects, which are listed but never counted — but is never confirmed, never edited, and never counted toward convergence. Reporting it is mandatory: omitting it is a violation of this rule, not an optimization.
 - **Never silently absorb a partially-honored fix target.** Under `fixDispatch = inline` the model half of `fixTarget` cannot be honored; the divergence is reported in the iteration summary and in both terminal reports. Emitting it is mandatory — omitting it is a violation of this rule, not an optimization.
 - **Never spawn a Claude Agent or Workflow from inside the loop under `fixDispatch = inline`** — a second Agent-nesting level throws; the write-capable `codex exec` Bash **shell-out** that fixes under `roles.main = codex` is permitted (no nesting level, so it never throws). Under `roles.main = codex` the loop's Claude reviewer edits neither code nor artifacts — only the resolved main agent writes.
 - **Never persist loop control state to disk.** `iteration`, `rejected_findings`, and `per_iteration_summary` live only in conversation context. This rule does NOT forbid the durable terminal review-convergence marker below — that marker is a deliberate exception and is the loop's only on-disk side effect beyond the artifact edits it already makes.
 - **Write the per-kind review-convergence marker on terminal states for every kind** (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`, `code`→`stages/code.json`), per the **## Review-convergence marker** section, with a `kind = code` marker additionally carrying `gateState` and — when computable — the `fingerprint` from `skills/ptp-review-loop/references/code-marker-fingerprint.md`. **Never** write a marker when invoked with `deferMarker = true` (the `-full` orchestrator performs the single combined write). The marker is written via the atomic write-temp-then-rename protocol; a marker-write failure is reported but does not change the terminal state.
 - **Never skip a review on anything but an eligible marker.** The six conjunctive conditions in `skills/ptp-review-loop/references/code-marker-skip-eligibility.md` are the only basis for skipping an otherwise-mandatory code review, evaluating them never mutates a marker, and any ineligible outcome runs the review exactly as it would without a marker. Condition 6 in particular is resolved against `ptp-codex-mode`'s decision contract **at check time**, never against a mode carried by the marker.
-- **Iteration cap is resolved from `review.maxIterations` (layered config, default 5).** There is no `--max-iterations` CLI flag. If the cap is hit, report and stop — do not silently increment past it. The cap is not a safety net to spend: reaching it while findings remain is evidence the change is too large.
+- **Iteration cap is resolved from `review.maxIterations` (layered config, default 1).** There is no `--max-iterations` CLI flag. The cap counts full review passes; a last allowed pass that reaches step (i) ends with the final-pass fix check, never with another review pass. If the cap is hit, report and stop — do not silently increment past it.
 - **Never dispatch a review pass without the acceptance bar**, and never reject a finding without stating the check behind it.
 - **Never resolve a finding by adding text where removing or tightening it would do**, and never let a round grow an artifact without deleting equivalent text in the same round.
 - **Never run another round past the budget check.** Measuring artifact sizes each round is mandatory for `kind` ∈ {`artifact`, `brainstorm`}; a breach ends the loop in `ARTIFACT BUDGET EXCEEDED` with a split recommendation. Omitting the measurement is a violation of this rule, not an optimization.

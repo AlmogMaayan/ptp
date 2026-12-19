@@ -1,0 +1,100 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-19T17:07:54Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 4,
+      "accepted": 0,
+      "rejected": 3,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "900189e641a6e68e5bc9f805f34fcb566ea593363eb6fe0565063ec870063443",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0107_00_orchestration-token-time-efficiency/brainstorm.md",
+        "openspec/changes/0107_00_orchestration-token-time-efficiency/prompt.md",
+        "openspec/changes/0107_01_review-loop-fix-check/brainstorm.md",
+        "openspec/changes/0107_01_review-loop-fix-check/design.md",
+        "openspec/changes/0107_01_review-loop-fix-check/effort.md",
+        "openspec/changes/0107_01_review-loop-fix-check/proposal.md",
+        "openspec/changes/0107_01_review-loop-fix-check/specs/review-cycle-tally/spec.md",
+        "openspec/changes/0107_01_review-loop-fix-check/specs/review-loop/spec.md",
+        "openspec/changes/0107_01_review-loop-fix-check/tasks.md",
+        "openspec/changes/0107_01_review-loop-fix-check/tldr.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/brainstorm.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/design.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/effort.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/proposal.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/specs/config/spec.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/specs/review-loop/spec.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/specs/run-at-model/spec.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/tasks.md",
+        "openspec/changes/0107_02_review-max-iterations-default-1/tldr.md",
+        "openspec/changes/0107_03_openspec-version-check/brainstorm.md",
+        "openspec/changes/0107_03_openspec-version-check/design.md",
+        "openspec/changes/0107_03_openspec-version-check/effort.md",
+        "openspec/changes/0107_03_openspec-version-check/proposal.md",
+        "openspec/changes/0107_03_openspec-version-check/specs/openspec-version-check/spec.md",
+        "openspec/changes/0107_03_openspec-version-check/tasks.md",
+        "openspec/changes/0107_03_openspec-version-check/tldr.md",
+        "reports/Replacing superpowers and openspec in ptp.md",
+        "research_notes/Replacing superpowers and openspec in ptp/ai_coding_frameworks_summary_and_recommendations.md",
+        "research_notes/Replacing superpowers and openspec in ptp/efficiency_evidence.md",
+        "research_notes/Replacing superpowers and openspec in ptp/openspec_alternatives.md",
+        "research_notes/Replacing superpowers and openspec in ptp/ptp_current_dependencies.md",
+        "research_notes/Replacing superpowers and openspec in ptp/superpowers_alternatives.md",
+        "skills/ptp-review-loop/references/final-pass-fix-check.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/review-cycle-tally/spec.md",
+        "specs/review-loop/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "117f681fa9e603cb282338e17981394dacb8cd92",
+      "footprintDigest": "2dbfd8b513e70d2f1b507dc59d83511e413f672d625fdd4d7c1c862181ca801f",
+      "trackedDigest": "7c344186ef20680d82a7ab297a03cce53624c51c1c7f9914c52b8ab82070e029",
+      "untrackedDigest": "fd2299d54e66b8d993727de510566b61c06685fe406fc5d2b6a7e1d0ccefb1f4",
+      "contractDigest": "3bf4bc87dca25a3901ae9a3cc2e733997cb33cf5c3a793f8d90b574d33cbcb78"
+    }
+  }
+}

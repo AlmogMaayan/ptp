@@ -12,6 +12,10 @@
     ,{ "id": "scout-map-never-evidence", "kind": "requires", "pattern": "never a finding.s evidence", "why": "a forwarded map is never a finding's evidence" }
     ,{ "id": "scout-map-absent-unchanged", "kind": "requires", "pattern": "With no map the payload is unchanged", "why": "with no map the payload is unchanged" }
     ,{ "id": "brainstorm-required-set-unchanged", "kind": "requires", "pattern": "Inline exactly the required set: .brainstorm\\.md. and the cited source excerpts, and no .openspec validate. result", "why": "the brainstorm required set is unchanged" }
+    ,{ "id": "final-pass-fix-check-pointer", "kind": "requires", "pattern": "iteration == MAX_ITERATIONS[\\s\\S]{0,200}final-pass-fix-check\\.md", "why": "step (i) sends the last allowed pass to the final-pass fix check" }
+    ,{ "id": "cap-not-split-evidence", "kind": "forbids", "pattern": "evidence the change is too large", "why": "reaching the cap is no longer treated as evidence the change is too large" }
+    ,{ "id": "fix-diff-never-git-diff", "kind": "requires", "file": "references/final-pass-fix-check.md", "pattern": "never taken from .git diff.", "why": "the fix diff is never taken from git diff" }
+    ,{ "id": "fix-check-not-a-cycle", "kind": "requires", "file": "references/final-pass-fix-check.md", "pattern": "The check is not a review cycle", "why": "the fix check adds no review cycle" }
   ]
 }
 ```

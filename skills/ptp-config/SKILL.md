@@ -62,7 +62,7 @@ parameters = [
     label:    "Max review-loop iterations",
     jsonPath: ["review", "maxIterations"],
     kind:     "integer",
-    default:  5
+    default:  1
   },
   {
     key:      "review.minSeverity",
@@ -509,7 +509,7 @@ turns one invocation into several writes. The idempotency/no-op report, the `wri
      `Current value: <value>`
    - If it is absent, display: `Current value: unset (default: <entry.default>)`
    - For example, for `codex.mode`: `Current value: unset (default: "auto")`; for
-     `review.maxIterations`: `Current value: unset (default: 5)`
+     `review.maxIterations`: `Current value: unset (default: 1)`
    - For a `map`-kind entry the value is read at the **effective path** (step 2b), and an **unset member
      displays that member's own default row** — not the whole default table. For example, for
      `backlog.statusOptions` with `done` selected and nothing stored:
@@ -769,7 +769,7 @@ align one to the other.
 #### kind = `integer` (e.g. `review.maxIterations`, `parallel.maxConcurrency`, `backlog.projectNumber`, the six `artifact.*` budgets)
 
 Prompt the user for an integer value (show the entry's `default` as the suggested value, e.g.
-`default: 5`). Then validate the input:
+`default: 1`). Then validate the input:
 
 - **Accept:** a plain positive integer (`>= 1`). The value is written as a JSON **number**, not
   a string.
