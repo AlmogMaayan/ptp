@@ -332,7 +332,7 @@ to verify there is no drift.
 
 Run `node scripts/ptp-test.js <change-id>` to run the repository's dogfooding suite — the skill
 behavior tests, the prompt-surface budgets, the OpenSpec skill-sync check, the epic-allocation self-test, the learnings resolver self-test, the OpenSpec startup version-check self-test,
-the agent-type check, and the compact-artifact lint for that change — in one pass, non-zero on any failure.
+the agent-type check, the release version-consistency check (plugin, marketplace and README changelog agree), and the compact-artifact lint for that change — in one pass, non-zero on any failure.
 
 Every write-capable command runs a branch guard first: on `master` it stashes, pulls, and cuts a fresh `ptp/<…>` branch before writing anything.
 
@@ -395,6 +395,7 @@ Experimental     /opsx:explore | /opsx:propose | /opsx:apply | /opsx:archive
 
 | Version | Changes |
 |---------|---------|
+| **0.50.0** | Best-practices alignment: `workflows/ptp-full-apply.js` and `ptp-run-at-model` now pass effort natively as the `effort` option of `agent()` and as the Agent tool's `effort` parameter (the prompt keeps one `Work at **<effort>** effort.` line; the sentence table remains only for in-run consumers such as the inline review fix), and an unrecognized apply effort falls back to `high` with a log line. New `scripts/check-version-consistency.js` (steps `version-consistency` and `version-consistency-self-test` of `ptp-test.js`) fails when the plugin, marketplace and README changelog versions disagree. New `.github/workflows/ptp-test.yml` runs the suite on pull requests to and pushes to `master`; it only reports. Calmer wording in `plan` and the review commands (0109_01). |
 | **0.49.0** | New `plan.recutOpusSlices` config key (boolean, default `false`, `0108_01`) gates the opus re-cut pass of `/ptp:full` and `/ptp:full-plan`: off by default because a split saves at most half of a slice's apply and review cost and adds a decompose run, a plan per child and a plan review per child. On, the pass behaves as before. Off, no slice is offered, no `stages/opus-recut.json` is written, and the report says `Opus re-cut: disabled by config (plan.recutOpusSlices is false)`. The `NEEDS SPLIT` and budget re-cuts do not read the key. `/ptp:config` offers it as entry 7. |
 | **0.48.0** | A startup OpenSpec version check: ptp's first hook, a `SessionStart` (`startup`) command hook, compares the installed `openspec --version` with npm's latest `@fission-ai/openspec` inside a ptp workspace and shows one recommended-update line only when behind; silent on any failure, never installs. The README prerequisite now names the real package, `npm install -g @fission-ai/openspec`. (0107_03) |
 | **0.47.0** | The `review.maxIterations` default is now 1, so a review loop runs one full pass by default. A config value still wins; set yours with `/ptp:config`. (0107_02) |

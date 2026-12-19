@@ -20,7 +20,7 @@ member **is** exactly one `ptp-run-at-model` main run, started by the outer sess
 direction `ptp-agent-roles` resolves:
 
 - **`main=claude`** — one **foreground Agent-tool subagent** at the caller-named target model, with
-  the effort level injected as a **prompt directive** (never an Agent parameter). Such a member
+  the effort level passed as the Agent tool's `effort` parameter. Such a member
   consumes exactly **one** Agent nesting level.
 - **`main=codex`** — one **write-capable `codex exec` main run**, and **never** an Agent-tool
   subagent. Its model and effort come from `codex.model` / `codex.reasoningEffort` per
@@ -219,7 +219,7 @@ matter what `parallel.mode` resolves to.
 ## Summary of the contract
 
 - Fan-out is a **caller-side** concern; each member is exactly **one `ptp-run-at-model` main run** —
-  one foreground Agent-tool subagent when `main=claude` (effort injected as a prompt directive, one
+  one foreground Agent-tool subagent when `main=claude` (effort passed as the Agent tool's `effort` parameter, one
   Agent nesting level consumed), or one write-capable `codex exec` run when `main=codex` (never an
   Agent-tool subagent). Either way the member runs its work inline and starts no further main run.
 - The invariant is **one main run per invocation**, not "one foreground subagent" universally; only

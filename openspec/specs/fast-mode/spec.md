@@ -266,7 +266,7 @@ posture is on **and that agent's own resolved model is `opus`** — one conditio
 A story whose apply model, review model, or both name `sonnet` or `haiku` SHALL receive no fast-mode note on
 the corresponding prompt, because fast mode exists only on Opus.
 
-The note SHALL NOT change the `model` passed to any `agent()` call, SHALL NOT change the effort directive,
+The note SHALL NOT change the `model` or the `effort` passed to any `agent()` call, SHALL NOT change the effort directive,
 and SHALL NOT alter `APPLY_SCHEMA`, `REVIEW_SCHEMA`, the apply/review convergence gates, or the workflow's
 `{ results, halted, total }` return shape. `agents/ptp-apply.md` and `agents/ptp-review.md` SHALL each
 document that their prompt MAY carry this note, that it is informational only, that it does not change their
@@ -277,7 +277,7 @@ schema field** added to either agent's returned JSON for the note's sake.
 
 - **WHEN** the posture is on and a story's resolved apply model and resolved review model are both `opus`
 - **THEN** both that story's apply prompt and its review prompt carry the informational fast-mode note, while
-  the `model` and effort directive passed to each agent are exactly what they would have been without the
+  the `model`, the `effort` and the effort directive passed to each agent are exactly what they would have been without the
   switch
 
 #### Scenario: A sonnet story gets no note on either prompt

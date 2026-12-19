@@ -109,8 +109,8 @@ after beat 1 has fully passed in the outer session — the token parse, the epic
 guard, and step 1's gather-and-gate including the "implementation already started" STOP — invoke the
 **`ptp-run-at-model`** skill with target `opus.high` and the work being **steps 2–4 below plus the
 structured return**. That is **one main run**, in whichever direction `ptp-agent-roles` resolves: under
-`roles.main=claude` one foreground `opus` Agent-tool subagent with the high effort directive injected
-as a prompt directive — and, per `ptp-run-at-model`'s optional part (f), the beat-1 capture of
+`roles.main=claude` one foreground `opus` Agent-tool subagent with `effort: high`
+passed to the Agent tool — and, per `ptp-run-at-model`'s optional part (f), the beat-1 capture of
 `npx -y openspec list` / `npx -y openspec list --specs` (step 1) supplied and inlined verbatim, so the
 decompose run's own context loading reuses it instead of re-running either command; under
 `roles.main=codex` one write-capable `codex exec` run at the resolved `codex.model` /
@@ -293,7 +293,7 @@ having missed one — which is why "authoritative for the run" is safe here and 
 
    **Failure handling is join-then-gate on both paths** — a failing member **never stops the members after it**, on the serial path either — so there is exactly **one** failure semantics rather than a second code path. This is the one deliberate divergence from the pre-change command, which left serial failure handling unspecified.
 
-   **c. Run the members.** One member **per slice**. Each member is exactly **one `ptp-run-at-model` main run**, started by the outer session in whichever direction `ptp-agent-roles` resolves: under `roles.main=claude` one **foreground Agent-tool subagent** at `opus.high` with the effort injected as a **prompt directive**; under `roles.main=codex` one **write-capable `codex exec` run** at the resolved `codex.model` / `codex.reasoningEffort`. The invariant is *one main run per member*, not "one foreground subagent" universally. When fanning out, at most `parallel.maxConcurrency` members run simultaneously and the rest run in successive batches — the cap, the batching semantics, and the single end-of-run sort are the **`ptp-parallel-fanout`** skill's; do not restate them here.
+   **c. Run the members.** One member **per slice**. Each member is exactly **one `ptp-run-at-model` main run**, started by the outer session in whichever direction `ptp-agent-roles` resolves: under `roles.main=claude` one **foreground Agent-tool subagent** at `opus.high` with the effort passed as the Agent tool's `effort` parameter; under `roles.main=codex` one **write-capable `codex exec` run** at the resolved `codex.model` / `codex.reasoningEffort`. The invariant is *one main run per member*, not "one foreground subagent" universally. When fanning out, at most `parallel.maxConcurrency` members run simultaneously and the rest run in successive batches — the cap, the batching semantics, and the single end-of-run sort are the **`ptp-parallel-fanout`** skill's; do not restate them here.
 
    Members run at the **`opus.high`** target — the same target `/ptp:plan` names for its own steps 2–6 — rather than at the slice's `effort.md` recommendation, because that file **does not exist yet**: producing it is part of what the member does.
 
