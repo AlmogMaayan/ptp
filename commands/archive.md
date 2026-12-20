@@ -43,7 +43,7 @@ exact order. No step asks the user a question:
 3. **Inspect the ptp archive gates** (outer session — *inspection only*, to build the step-4 and
    step-5 notices; the gates are **re-enforced as hard refusals inside the subagent**, step 6):
    - **Tasks complete** — read `openspec/changes/<change-id>/tasks.md`. If any `- [ ]` remain, **STOP**, list them, and refuse — without spawning. (ptp hard prohibition: never archive with unchecked tasks.)
-   - **Validation passes** — run `npx -y openspec validate <change-id> --strict`. If it fails, **STOP** and surface the error without spawning; do not archive a failing change.
+   - **Validation passes** — run `npx -y openspec validate <change-id> --strict`. The gate passes when that run passes, or when it reports at least one finding and every finding is a WARNING whose message contains `Requirement text is very long (>500 characters)`; the report then carries one line per change naming each tolerated requirement. Any error, or any other warning, fails the gate: **STOP** and surface the error without spawning; do not archive a failing change. This step owns the rule; the other steps and the chained archive skills cite it.
    - **Spec-delta path** — determine whether `openspec/changes/<change-id>/specs/` contains at least one delta `<capability>/spec.md` (so the step-5 notice can state whether the archive will use `--skip-specs`).
 
 4. **Review-assumed-clean notice** (outer session — non-blocking).
@@ -64,7 +64,7 @@ exact order. No step asks the user a question:
    never waits, and never STOPs — it prints the line and continues to step 5.
 
    **The two gates are unaffected by the threshold.** The **tasks-complete** gate (step 3) and the
-   `npx -y openspec validate <change-id> --strict` gate (step 3, re-enforced in step 6) are the only
+   step-3 validation gate (re-enforced in step 6) are the only
    archive gates. They are not severity-based: they remain **absolute** at every threshold, and no
    threshold value can soften them. The `sonnet.medium` subagent gains **no new refusal** — it
    re-enforces exactly the tasks-complete and validation refusals it enforces today.
@@ -76,7 +76,7 @@ exact order. No step asks the user a question:
    foreground `sonnet` subagent (medium effort directive) that performs **only the non-interactive
    archive operation** and **re-enforces the gates as hard refusals** (any refusal relays back per
    `ptp-run-at-model`'s *Result relay*):
-   - **Re-enforce tasks-complete and validation as hard refusals** — if `tasks.md` still has any `- [ ]`, or `npx -y openspec validate <change-id> --strict` fails, **refuse** (return a `refused` terminal state) and do not archive.
+   - **Re-enforce tasks-complete and validation as hard refusals** — if `tasks.md` still has any `- [ ]`, or the step-3 validation gate fails, **refuse** (return a `refused` terminal state) and do not archive.
    - **Archive via the CLI**: `npx -y openspec archive <change-id> --yes` — this moves the change to `openspec/changes/archive/` **and** updates the main specs from the delta specs, then validates. For changes with no spec deltas (per the step-3 inspection), add `--skip-specs`.
    - **Fallback if the CLI rejects the change** (e.g. an older change folder whose name does not start with a letter, which the CLI refuses): perform the archive manually, preserving the CLI's semantics — sync each delta spec in `openspec/changes/<change-id>/specs/<capability>/spec.md` into `openspec/specs/<capability>/spec.md` (apply ADDED/MODIFIED/REMOVED/RENAMED; a pure-ADDED delta with no existing main spec becomes a new canonical spec); then move `openspec/changes/<change-id>` → `openspec/changes/archive/<YYYY-MM-DD>-<change-id>` (using today's date; fail clearly if the target already exists). Then continue into the **Stage record** bullet below, which is the **single** place `<archive-location>/stages/archive.json` is written on either path — the fallback performs no write of its own, so the record is written exactly once per successful archive, never twice. On this path the archive location is the folder this bullet just moved the change to, and `specsSynced` is `true` when at least one delta spec was manually synced and `false` when the change had none — this path never runs the CLI, so it can never carry `--skip-specs`.
    - **Stage record — a required step of this archive operation, not optional.** This bullet runs
@@ -102,7 +102,7 @@ exact order. No step asks the user a question:
      at all, which is exactly what step 7's outer-session check below exists to catch. A refused archive
      writes no record anywhere.
    - **Report** — change id, archive location, whether specs were synced (or skipped), any gate
-     warnings, and whether the stage record was written, skipped-with-reason, or attempted-and-failed.
+     warnings (each tolerated long-requirement warning named by requirement), and whether the stage record was written, skipped-with-reason, or attempted-and-failed.
 
 7. **Relay** the subagent's result to the user verbatim in meaning — the success report, or a gate
    refusal — never reporting a refusal as success.
@@ -178,7 +178,7 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 
 ## Hard rules
 
-- **Never** archive a change with unchecked tasks or a failing `npx -y openspec validate <change-id> --strict`. Refuse and redirect. Both refusals are absolute and unaffected by `review.minSeverity`. Review state is **not** a gate.
+- **Never** archive a change with unchecked tasks or a failing step-3 validation gate. Refuse and redirect. Both refusals are absolute and unaffected by `review.minSeverity`. Review state is **not** a gate.
 - **Never** silently skip the spec sync. Use `--skip-specs` only for changes that genuinely have no spec deltas, and say so in the report.
 - Do **not** edit the spec deltas to make validation pass — if validation fails, bounce back to `/ptp:plan`.
 - Prefer the `openspec` CLI; only fall back to a manual move when the CLI cannot handle the change name.

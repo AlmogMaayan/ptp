@@ -141,7 +141,7 @@ requirement.
 #### Scenario: The non-severity gates and the convergence gate are unaffected
 
 - **GIVEN** any resolved `review.minSeverity` value
-- **WHEN** a resolved change has unchecked tasks or fails `npx -y openspec validate <c> --strict`
+- **WHEN** a resolved change has unchecked tasks or fails the archive validation gate
 - **THEN** Phase A stops the whole command in the outer session before any subagent is spawned,
   naming the blocking change and the gate it failed
 - **AND** no deploy runs
@@ -220,7 +220,7 @@ review-assumed-clean notice SHALL NOT read one.
 ### Requirement: The archive gates are artifact-shape agnostic and rewrite nothing
 
 The archive flow SHALL gate on exactly two conditions — every `tasks.md` checkbox checked and a passing
-`npx -y openspec validate <change-id> --strict` — and SHALL NOT add any artifact-presence gate or any
+archive validation gate — and SHALL NOT add any artifact-presence gate or any
 review-finding gate. In particular the
 absence of `design.md`, `tldr.md`, `brainstorm.md`, `analysis.md`, or `effort.md` SHALL NOT refuse,
 warn about, or delay an archive: under the compact artifact contract `design.md` is conditional and
@@ -338,3 +338,35 @@ The command SHALL run the deploy phase only if every resolved change archived.  
 - **WHEN** any resolved change's archive subagent returns a `refused` terminal state
 - **THEN** the command STOPs before the deploy phase, names the change and the gate it failed, and
   does NOT deploy
+
+### Requirement: The archive validation gate tolerates only the long-requirement warning
+
+The archive validation gate SHALL run `npx -y openspec validate <change-id> --strict`. It SHALL pass when that run passes, or when the run reports at least one finding and every finding is a WARNING whose message contains `Requirement text is very long (>500 characters)`. Any error, or any other warning, SHALL refuse. `commands/archive.md` step 3 SHALL own this rule, and that file's other steps and the two chained archive skills SHALL cite it.
+
+#### Scenario: Only the long-requirement warning archives the change and names it
+
+- **GIVEN** a change with every task checked
+- **AND** its strict run reports only `ADDED "X": Requirement text is very long (>500 characters)…`
+- **WHEN** `/ptp:archive` runs
+- **THEN** the step-3 check and the step-6 subagent both pass the gate, and the change is archived
+- **AND** the report carries one line for that change naming requirement `X` and the tolerated warning
+
+#### Scenario: Another warning beside it still refuses
+
+- **WHEN** the strict run reports the long-requirement warning and a `must contain SHALL or MUST` warning
+- **THEN** the gate refuses and the change is not archived
+
+#### Scenario: An error still refuses
+
+- **WHEN** the strict run reports any `ERROR` finding
+- **THEN** the gate refuses, whatever warnings come with it
+
+#### Scenario: The tasks-complete gate is unaffected
+
+- **WHEN** a change's only strict finding is the long-requirement warning but `tasks.md` has an unchecked task
+- **THEN** the archive refuses on the tasks-complete gate
+
+#### Scenario: A tolerated change does not block a chained flow
+
+- **WHEN** `/ptp:archive-and-deploy` or `/ptp:archive-and-merge-to-master` reaches a change with every task checked whose only strict finding is the long-requirement warning
+- **THEN** Phase A archives it and continues to the next change, and the archive-convergence gate counts it as archived

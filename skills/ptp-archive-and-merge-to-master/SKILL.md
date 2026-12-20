@@ -93,7 +93,7 @@ For each `c`, in order:
    resolve `c`'s id, then run `/ptp:archive` steps 1–3 unweakened and in their existing order —
    inspect the gates to build the notices (tasks-complete, validation, spec-delta `--skip-specs`
    determination). Per those steps, if `c`'s `tasks.md` still has any `- [ ]` **or**
-   `npx -y openspec validate <c> --strict` fails, **STOP the whole command here in the outer
+   the validation gate `commands/archive.md` step 3 defines fails, **STOP the whole command here in the outer
    session — before the notices below and before any subagent is spawned** (see the gate; name the
    blocking change and the gate it failed; do **not** merge). Otherwise print `/ptp:archive` steps 4
    and 5's two non-blocking notices exactly as `commands/archive.md` words them — the
@@ -117,10 +117,10 @@ A change fails to converge in either of these ways, and **both** STOP the whole 
 Phase B (no partial merge):
 
 - **(a) an outer gate fails** — `/ptp:archive` step 3's outer tasks-complete or validation check finds
-  unchecked tasks or a failing `openspec validate`; **STOP in the outer session before `c`'s
+  unchecked tasks or a failed validation gate (as `commands/archive.md` step 3 defines it); **STOP in the outer session before `c`'s
   notices and before its archive subagent is spawned**; or
 - **(b) the archive subagent returns `refused`** — its re-enforced hard gate found unchecked tasks or a
-  failing `openspec validate`.
+  a failed validation gate.
 
 The **first** such failure STOPs the command before the merge phase, and the terminal report **names
 the blocking change and the gate it failed**. There is **no** partial merge after a
