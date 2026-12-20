@@ -1,0 +1,74 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-20T06:00:28Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 1,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "fd79880895a1722a86a8aaf1094492692a1ea9b7a89a341194d9eb38382fd343",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/archive.md",
+        "skills/ptp-archive-and-deploy/SKILL.md",
+        "skills/ptp-archive-and-merge-to-master/SKILL.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0111_00_archive-tolerate-long-requirement-warning/prompt.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/brainstorm.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/effort.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/proposal.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/specs/archive-and-deploy/spec.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/specs/review-severity/spec.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/tasks.md",
+        "openspec/changes/0111_01_archive-tolerate-long-requirement-warning/tldr.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/archive-and-deploy/spec.md",
+        "specs/review-severity/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "ab870537f2fbc3ffeba26dbf728ace730cac70dc",
+      "footprintDigest": "bacb4f725e160fcc8a71969d90f76d4b135a498ed5e2950502622435970bc827",
+      "trackedDigest": "621f3b44e422699a583d9b63428b027e9ebf241bfa9755ed6383b767e8cf8265",
+      "untrackedDigest": "4a1e2643a66d60982f45beb25e237b95c5dadfcb6a6a28577bf0459b101580e0",
+      "contractDigest": "a1be732a157c7324ecd47f4bf59aef55a2700b4c325585a01d69b703705115f2"
+    }
+  }
+}

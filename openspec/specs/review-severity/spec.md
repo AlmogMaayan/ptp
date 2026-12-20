@@ -429,11 +429,10 @@ step 4 SHALL print one non-blocking line in the outer session naming the resolve
 
 A file that restates the archive gates SHALL name only tasks-complete and strict validation.
 
-The **tasks-complete** gate and the `npx -y openspec validate <change-id> --strict` gate SHALL be
+The **tasks-complete** gate and the strict validation gate, with its one tolerated warning, SHALL be
 unaffected by `review.minSeverity` and SHALL remain absolute; the archive prose SHALL state this so
 the change cannot be read as loosening the remaining gates. The `sonnet.medium` archive subagent SHALL
-continue to re-enforce exactly the tasks-complete and validation refusals it enforces today, and
-SHALL gain no new refusal.
+re-enforce exactly the tasks-complete and validation refusals, and SHALL gain no new refusal.
 
 #### Scenario: An unresolved High no longer blocks archiving at the critical threshold
 
@@ -454,5 +453,5 @@ SHALL gain no new refusal.
 #### Scenario: Unchecked tasks and failing validation still refuse at every threshold
 
 - **GIVEN** any resolved `review.minSeverity` value
-- **WHEN** `tasks.md` still contains an unchecked task, or `openspec validate --strict` fails
+- **WHEN** `tasks.md` still contains an unchecked task, or the change fails the archive validation gate
 - **THEN** `/ptp:archive` stops and refuses exactly as it does today
