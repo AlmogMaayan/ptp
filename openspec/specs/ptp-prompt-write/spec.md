@@ -14,8 +14,8 @@ the current conversation, it SHALL STOP and say so rather than writing an empty 
 
 #### Scenario: No prior /ptp:prompt conversation
 
-- **WHEN** `/ptp:prompt-write` is invoked with no prior `/ptp:prompt`, `/ptp:prompt-new` or `/ptp:prompt-fix`
-  turn in the same conversation
+- **WHEN** `/ptp:prompt-write` is invoked with no prompt turn that established an understanding
+  in the same conversation
 - **THEN** the command STOPs, writes no file, and reports that nothing has been accumulated yet
 
 #### Scenario: A lone empty reset holds nothing

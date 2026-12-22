@@ -34,11 +34,11 @@ It SHALL write no file and SHALL exit 0 except on a usage error or a crash.
 
 ### Requirement: Only the assumption-stating runs receive read-back
 
-The outer session of `/ptp:prompt`, `/ptp:prompt-fix`, `/ptp:prompt-new` when it starts a main run, `/ptp:brainstorm`, `/ptp:brainstorm-only`, Phase A of `ptp-brainstorm-full`, and `/ptp:brainstorm-decompose` beat 3 SHALL run the `--list-insights` operation before its main run.  It SHALL pass non-empty output verbatim as `ptp-run-at-model` part (j), and SHALL pass no part (j) on empty output.
+The outer session of `/ptp:prompt`, `/ptp:prompt-fix`, `/ptp:prompt-new` when it starts a main run, `/ptp:prompt-full`, `/ptp:prompt-fix-full`, `/ptp:brainstorm`, `/ptp:brainstorm-only`, Phase A of `ptp-brainstorm-full`, and `/ptp:brainstorm-decompose` beat 3 SHALL run the `--list-insights` operation before its (first) main run.  It SHALL pass non-empty output verbatim as `ptp-run-at-model` part (j), and SHALL pass no part (j) on empty output.
 
-`/ptp:brainstorm-decompose` SHALL run the listing once and hand the same block to every beat-3 member, under either `roles.main`.  `/ptp:prompt-fix` SHALL pass part (j) on every turn, the first-request fallback included.
+`/ptp:brainstorm-decompose` SHALL run the listing once and hand the same block to every beat-3 member, under either `roles.main`.
 
-`/ptp:brainstorm-decompose` beat 2, `/ptp:plan-multiple`, `/ptp:plan`'s inline brainstorm and `ptp-brainstorm-full` Phase B SHALL NOT receive part (j).
+`/ptp:brainstorm-decompose` beat 2, `/ptp:plan-multiple`, `/ptp:plan`'s inline brainstorm, `ptp-brainstorm-full` Phase B and the `ptp-prompt-full` review run SHALL NOT receive part (j).
 
 A non-zero exit of the listing SHALL NOT stop the command.  The caller SHALL omit part (j) and print the single line `learned insights omitted: <reason>`.
 
@@ -63,3 +63,8 @@ A non-zero exit of the listing SHALL NOT stop the command.  The caller SHALL omi
 
 - **WHEN** the listing exits non-zero
 - **THEN** the caller prints `learned insights omitted: <reason>`, passes no part (j), and continues
+
+#### Scenario: A first-request fallback still reads back
+
+- **WHEN** `/ptp:prompt-fix` or `/ptp:prompt-fix-full` runs with nothing held and insights to list
+- **THEN** its restatement run carries part (j), as on every turn

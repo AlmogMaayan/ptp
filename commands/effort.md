@@ -247,6 +247,7 @@ The four signals are shared across review kinds; the rubric is **not** forked. O
 - **Code findings** — the files are source files; tests / lint / type-checks are the verification.
 - **Artifact findings** — an edit to a spec delta must keep `proposal.md`, `tasks.md`, and the delta mutually consistent and still pass `npx -y openspec validate <id> --strict`; that coupling counts toward **spread**, because a one-line delta edit can force two more edits.
 - **Brainstorm findings** — `brainstorm.md` only, no validate step; typically the lowest-spread kind.
+- **Prompt findings** — one passed text: the four signals score it as one file on one surface, with no change selector and no validate step.
 
 ### Fallback
 
@@ -280,7 +281,7 @@ Fix mode **writes no file**. It never writes, overwrites, creates, or truncates 
 
 ### The `roles.main=codex` branch
 
-- The runtime **model** comes from **`codex.model`**; the runtime **reasoning effort** comes **solely** from **`codex.reasoningEffort`**, both resolved by `ptp-codex-mode`.
+- The runtime **model** comes from **`codex.model`**; the runtime **reasoning effort** comes **solely** from **`codex.reasoningEffort`**, both resolved by `ptp-codex-mode`. A `kind = prompt` fix is the exception: it takes model and effort from the `prompt` family instead.
 - A fix recommendation is **never** derived into, defaulted into, or substituted for the `-c model_reasoning_effort` runtime value — the fix effort dial includes `xhigh`, which is **not** on the Codex reasoning-effort scale (`minimal` / `low` / `medium` / `high`).
 - The fix recommendation **MAY** inform an **optional natural-language prompt hint** to the Codex run, and nothing more.
 - **Distinct from apply mode.** This fix hint is **ephemeral** — fix mode writes no file — and is **not** the persisted apply-mode **line-2** mechanism (`effort.md`'s `{codex-model}--{codex-effort}` line the `main=codex` `/ptp:apply` run consumes at runtime, per the *Codex apply line* subsection); the two never interact, and fix-mode behavior is unchanged.

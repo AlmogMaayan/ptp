@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change 0059_02_review-tally-table-format. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: The review-cycle tally table has exactly one normative owner
 
 PTP SHALL carry the review-cycle tally table format as a single document at
@@ -24,14 +26,14 @@ placed in a command file, because the `prompt-compaction` capability pins an ord
 
 ### Requirement: The tally table has a fixed caption, column set, and alignment
 
-The format SHALL specify a caption line above the table naming the change id and the producing run's
+The format SHALL specify a caption above the table naming the change id, or `prompt` for a `kind = prompt` run, and the producing run's
 own terminal-state literal. The terminal-state literal SHALL be reproduced **verbatim** from the run
-that produced it; the format SHALL define no terminal-state vocabulary of its own and SHALL NOT
+that produced it; the format SHALL define no terminal-state vocabulary and SHALL NOT
 normalize, abbreviate, or substitute a synonym for the run's literal.
 
 The table SHALL carry exactly eight columns, in this order: `Reviewer`, `Cycles`, `Found`, `Accepted`,
 `Rejected`, `Below threshold`, `Fixed`, `Capped`. The `Reviewer` column SHALL be left-aligned and the
-seven count columns SHALL be right-aligned. The seven count columns SHALL map one-to-one onto the
+seven count columns right-aligned. They SHALL map one-to-one onto the
 `reviewTally` fields `cycles`, `found`, `accepted`, `rejected`, `belowThreshold`, `fixed`, and `capped`.
 The `reviewTally` field `droppedManual` SHALL NOT be given a column; the format SHALL record that its
 absence is why `Found` may exceed `Accepted` plus `Rejected` plus `Below threshold`, and that the
@@ -48,6 +50,11 @@ object rather than against this table's visible columns.
 
 - **WHEN** a producing run's terminal state is `PHASE 1 DONE — CODEX SKIPPED (mode=off)`
 - **THEN** the caption reproduces that literal verbatim rather than rendering it as a plain done state
+
+#### Scenario: A run with no change id captions its kind
+
+- **WHEN** a `kind = prompt` run, which has no change id, reaches `DONE` and its tally is rendered
+- **THEN** the caption names `prompt` and the literal `DONE`
 
 ### Requirement: One row per reviewer in the run's configured reviewer set
 
@@ -134,4 +141,3 @@ loop SHALL return its tally to the calling orchestrator and SHALL NOT print the 
 
 - **WHEN** the loop is invoked with `deferMarker = true` by a `-full` orchestrator
 - **THEN** it returns its tally in its terminal outcome and prints no tally table of its own
-

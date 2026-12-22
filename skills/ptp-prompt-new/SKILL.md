@@ -65,7 +65,7 @@ since nothing is persisted. The next command is `/ptp:prompt-fix` to correct a r
 
 - **No file.** The command writes no file, `prompt.md` or other.
 - **No lesson.** It records no lesson in any `learning-mode`; only a correcting `/ptp:prompt-fix`
-  turn does that, per `ptp-prompt-draft`'s *Lesson recording*.
+  or `/ptp:prompt-fix-full` turn does that, per `ptp-prompt-draft`'s *Lesson recording*.
 - **No branch guard.** It writes nothing git needs to protect, so the guard step is a no-op.
 - **No chaining.** It invokes no other command — not `/ptp:prompt-write`, `/ptp:brainstorm`,
   `/ptp:plan` or any producer. It reports the restatement and stops.

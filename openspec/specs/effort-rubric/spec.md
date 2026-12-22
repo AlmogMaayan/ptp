@@ -267,7 +267,7 @@ The token vocabulary SHALL be unchanged: models exactly `haiku`, `sonnet`, and `
 exactly `low`, `medium`, `high`, and `xhigh`. This capability SHALL add no token, remove none, and
 SHALL NOT introduce a second machine format or a separate fix-only scale.
 
-The fix rubric SHALL be review-kind-agnostic in structure, scoring code, artifact, and brainstorm
+The fix rubric SHALL be review-kind-agnostic, scoring code, artifact, brainstorm, and prompt
 findings through the same four signals. An artifact finding whose fix edits a spec delta SHALL
 count toward spread, because the edit must keep `proposal.md`, `tasks.md`, and the delta mutually
 consistent and still pass `openspec validate --strict`.
@@ -301,6 +301,11 @@ in the justification, matching the default already applied to a missing or unpar
 - **WHEN** the frozen findings carry no severities and no locations, leaving the signals
   indeterminate
 - **THEN** the recommendation is `opus.high` and the justification names the fallback
+
+#### Scenario: Prompt findings score as one surface
+
+- **WHEN** fix mode scores prompt findings and no change selector resolves
+- **THEN** it uses the same four signals, the text counting as one file on one surface
 
 ### Requirement: The fix effort dial rounds down on transcription and is carved out for executional risk
 
@@ -428,8 +433,7 @@ When `ptp-agent-roles` resolves `roles.main` to `codex`, the fix recommendation 
 the Codex runtime settings. The runtime model SHALL come from `codex.model` and the runtime
 reasoning effort SHALL be sourced **solely** from `codex.reasoningEffort`, both resolved by
 `ptp-codex-mode`. A fix recommendation SHALL NEVER be derived into, defaulted into, or substituted
-for the `-c model_reasoning_effort` runtime value — the fix effort dial includes `xhigh`, which is
-not on the Codex reasoning-effort scale (`minimal`/`low`/`medium`/`high`).
+for the `-c model_reasoning_effort` runtime value.  A `kind = prompt` fix SHALL take model and effort from the `prompt` family instead.
 
 The fix recommendation MAY inform an **optional natural-language prompt hint** to the Codex run,
 and nothing more. The `{model}.{effort}` line SHALL still be emitted in the unchanged Claude
@@ -440,12 +444,14 @@ Codex direction.
 
 - **WHEN** `roles.main=codex`, `codex.reasoningEffort` is `medium`, and the fix recommendation is
   `opus.xhigh`
+  for any kind but `prompt`
 - **THEN** the Codex run's `-c model_reasoning_effort` value is `medium` from
   `codex.reasoningEffort`, and `xhigh` is never passed as a runtime reasoning-effort value
 
 #### Scenario: The fix recommendation survives as a prompt hint
 
 - **WHEN** `roles.main=codex` and a fix recommendation of `opus.high` has been produced
+  for any kind but `prompt`
 - **THEN** the recommendation may appear only as natural-language deliberation guidance in the
   Codex prompt, while the model comes from `codex.model` and the reasoning effort from
   `codex.reasoningEffort`

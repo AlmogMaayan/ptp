@@ -149,8 +149,8 @@ terminal outcome returned to an orchestrator, which SHALL carry `terminalState =
 ### Requirement: Review-loop writes a per-kind review-convergence marker at its terminal states
 
 The `ptp-review-loop` skill SHALL, at each of its terminal states, write a small durable JSON marker
-recording the review's convergence outcome, for **every** kind — `brainstorm`, `artifact`, and
-`code`.
+recording the review's convergence outcome, for the kinds `brainstorm`, `artifact`, and
+`code`.  For `kind = prompt` loop and orchestrator SHALL write none.
 
 The marker SHALL be written under
 `openspec/changes/<change-id>/stages/`, a subfolder sibling to `specs/`, with one file per review
@@ -209,8 +209,7 @@ edits it already makes; the existing rule that loop control state (`iteration`, 
 `per_iteration_summary`) is NEVER persisted SHALL remain in force and SHALL NOT be read as forbidding
 this terminal marker. The marker placement SHALL NOT break `openspec validate --strict` or
 `openspec archive`, and `openspec archive` SHALL carry the `openspec/changes/<change-id>/stages/`
-folder and its marker files along with the archived change (it SHALL NOT drop or reject them as
-unrecognized artifacts). A failure to write the
+folder and its marker files along with the archived change. A failure to write the
 marker SHALL be reported but
 SHALL NOT change the terminal state the loop already reached. The existing `artifact` and `brainstorm`
 kind behaviors (dispatch, fix pass, verification, stable key, iteration cap) SHALL be unchanged,
@@ -639,6 +638,7 @@ second Agent-nesting level throws. How the fix is performed under `inline` is **
   **reviewer** rule `ptp-codex-mode` owns SHALL remain untouched. There `fixTarget` SHALL be **advisory** —
   evaluated and reported as usual, optionally a soft prompt hint, and recorded as **not fully honored** by
   the reporting requirement below, exactly as the `dispatched` + `roles.main = codex` case above.
+  `kind = prompt` instead uses the read-only call of *A prompt fix edits only the passed text*.
 
 The default SHALL be `inline` because it is the mode that cannot throw: a caller that omits the input gets
 the fail-safe direction rather than a runtime failure at the moment the loop has confirmed findings to fix.
@@ -682,7 +682,7 @@ review-convergence marker.
 #### Scenario: An inline fix under roles.main=codex is performed by the Codex main, not the Claude reviewer
 
 - **WHEN** the loop reaches step (g) under `fixDispatch = inline` while `roles.main = codex`, with CONFIRMED
-  in-scope findings to fix
+  in-scope findings to fix, for any kind but `prompt`
 - **THEN** the Claude reviewer edits nothing, and the fix is performed by the Codex main via the
   write-capable `codex exec` (`-s workspace-write`) shell-out `ptp-run-at-model` owns for its `main = codex`
   direction — a Bash shell-out that consumes no Agent-nesting level and never throws — taking its model and
@@ -710,10 +710,9 @@ review-convergence marker.
   iteration, owns the terminal states, and writes the review-convergence marker — the fixing run does
   none of these
 
-### Requirement: Fix re-targeting covers all three review-loop kinds
+### Requirement: Fix re-targeting covers every review-loop kind
 
-The fix-target contract SHALL apply uniformly to all three loop kinds — `code`, `artifact`, and
-`brainstorm` — sitting above step (g)'s existing per-kind branch rather than replacing it. What varies per kind is
+The fix-target contract SHALL apply to every loop kind, above step (g)'s per-kind branch, not replacing it. What varies per kind is
 only the artifact surface the step (g1) evaluation reads alongside the frozen finding set, and the fix
 surface step (g2) edits:
 
@@ -723,6 +722,7 @@ surface step (g2) edits:
   targeted edits to the affected artifacts; it SHALL NOT regenerate them via `/ptp:plan`.
 - `brainstorm` — evaluation reads `brainstorm.md`; the fix makes minimal targeted edits to `brainstorm.md`;
   it SHALL NOT regenerate it via `/ptp:brainstorm`.
+- `prompt` — evaluation reads the passed text; the fix edits that text only.
 
 Each kind's existing corrections-only posture and its never-regenerate rule SHALL be preserved verbatim in
 meaning under both `fixDispatch` modes. A finding the loop cannot fix — such as the missing-`brainstorm.md`
@@ -731,7 +731,7 @@ fix dispatch to be attempted over an absent file.
 
 #### Scenario: Every kind's fix pass gets its own evaluated target
 
-- **WHEN** the loop reaches step (g) for `kind = code`, `artifact`, or `brainstorm`
+- **WHEN** the loop reaches step (g) for `kind = code`, `artifact`, `brainstorm`, or `prompt`
 - **THEN** step (g1) evaluates a `fixTarget` for that pass, reading the artifact surface named for that kind
   alongside the frozen finding set, and step (g2) carries out that kind's existing corrections-only fix at
   that target
@@ -1947,7 +1947,7 @@ The reviewer that raised the findings SHALL perform the check: in session for `r
 
 The check SHALL return one verdict per fixed finding, `resolved` or `unresolved`, plus any defect inside the fix's own hunks.  Each unresolved verdict and each new defect SHALL pass the loop's filter, carry-over and confirm steps before it counts.  A finding the fix step could not fix, and a failed verify, SHALL count as open.  A `kind = brainstorm` verify is `N/A` and SHALL never count as failed.
 
-The loop SHALL terminate at `DONE` when nothing is open, and at `ITERATION CAP REACHED` with the open items reported otherwise.  A fixed finding left open SHALL lose its fixed-candidate key.  The check SHALL fix nothing, SHALL start no further pass, and SHALL NOT count as a review cycle.  This SHALL hold for the `code`, `artifact` and `brainstorm` kinds and for both reviewers, and each `-full` phase SHALL keep its own cap.
+The loop SHALL terminate at `DONE` when nothing is open, and at `ITERATION CAP REACHED` with the open items reported otherwise.  A fixed finding left open SHALL lose its fixed-candidate key.  The check SHALL fix nothing, SHALL start no further pass, and SHALL NOT count as a review cycle.  This SHALL hold for every kind and for both reviewers, and each `-full` phase SHALL keep its own cap.
 
 Neither terminal state SHALL be reported as a sign that the change is too large.
 
@@ -2034,3 +2034,80 @@ The cap SHALL count full review passes, and the loop SHALL NOT run a review pass
 
 - **WHEN** the last allowed pass fixes confirmed findings and its final-pass fix check leaves a finding open
 - **THEN** the loop terminates at `ITERATION CAP REACHED`, reports the open findings, and runs no review pass past the resolved cap
+
+### Requirement: Review-loop supports a prompt kind
+
+The `ptp-review-loop` skill SHALL accept `kind = prompt`, whose subject is text the caller passes in.  The caller SHALL supply `promptText`, `requestContext` and `reviewRubric`.
+
+The loop SHALL need no change folder and no change id, and SHALL name no rubric owner.
+
+When one of the three inputs is missing or empty, the loop SHALL refuse before iteration 1 and name it.
+
+#### Scenario: A prompt review runs with no change folder
+
+- **WHEN** a caller drives `kind = prompt` with the three inputs and no change id
+- **THEN** the loop runs
+
+#### Scenario: A missing rubric is refused
+
+- **WHEN** a caller drives `kind = prompt` without `reviewRubric`
+- **THEN** the loop refuses before iteration 1 and names `reviewRubric`
+
+#### Scenario: The other kinds are unaffected
+
+- **WHEN** the loop runs with `kind = code`, `artifact` or `brainstorm`
+- **THEN** its behavior is unchanged
+
+### Requirement: A prompt review pass applies the caller's rubric to the current text
+
+Each pass SHALL apply `reviewRubric` and the acceptance criterion to the current `promptText`, checked against `requestContext`.
+
+With `reviewer = ptp` the pass SHALL run in session.  With `reviewer = codex` it SHALL pipe one closed-book prompt to `codex exec -s read-only` over stdin, holding the payload the `prompt-compaction` capability fixes for this kind.
+
+#### Scenario: Codex reviews the latest text
+
+- **WHEN** a Codex review follows a fix
+- **THEN** its prompt carries the fixed text
+
+### Requirement: A prompt fix edits only the passed text
+
+The fix step SHALL make minimal edits to `promptText`, and SHALL change no file, `requestContext` or `reviewRubric`.  A `dispatched` value SHALL resolve to `inline`.
+
+At `roles.main = claude` the running session SHALL edit the text.  At `roles.main = codex` the Claude context SHALL edit nothing, and the Codex main SHALL return the whole fixed text and each edit's before and after text from a `codex exec -s read-only` call.
+
+#### Scenario: A Codex main fixes without write access
+
+- **WHEN** a pass confirms two findings at `roles.main = codex`
+- **THEN** one `codex exec -s read-only` call returns the whole fixed text, the loop holds that text, and no file changes
+
+#### Scenario: An unusable Codex fix changes nothing
+
+- **WHEN** that call fails, returns no whole text, or returns text its listed edits do not produce
+- **THEN** the held text stays as it was and the confirmed findings stay unfixed
+
+### Requirement: A prompt iteration needs no file
+
+The verify step SHALL be `N/A` for `kind = prompt` and SHALL never count as failed.  The loop SHALL measure no artifact size for it and SHALL never reach `ARTIFACT BUDGET EXCEEDED`.
+
+The stable finding key SHALL be the artifact-style key with `artifact_filename = "<prompt text>"`, the nearest enclosing heading or bold label as `section_heading`, or `"<no heading>"` when there is none, and the truncated summary.
+
+#### Scenario: A rejected prompt finding is not confirmed again
+
+- **WHEN** iteration 1 rejects a finding under `Key assumptions` and iteration 2 raises it with the same summary
+- **THEN** both keys match and it is marked `REJECTED (carry-over)`
+
+### Requirement: A prompt run returns its text and writes no marker
+
+At `DONE` and at `ITERATION CAP REACHED` the terminal outcome SHALL carry the latest `promptText` beside `terminalState`, `reviewer`, `iterations`, `minSeverity` and `reviewTally`.
+
+The loop SHALL write no marker and no other file in either `deferMarker` mode.  It SHALL leave the next command to the caller.
+
+#### Scenario: A capped run still returns the fixed text
+
+- **WHEN** the last allowed pass fixes one finding and leaves another open
+- **THEN** the run ends at `ITERATION CAP REACHED` and returns the text with that fix, and the tally
+
+#### Scenario: A standalone run writes nothing
+
+- **WHEN** a `kind = prompt` run with `deferMarker = false` reaches `DONE`
+- **THEN** no `stages/` file is written and the report names no next command

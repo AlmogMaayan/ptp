@@ -23,8 +23,9 @@ to the README §Configuration table (the *schema*). It changes no config and add
 **Mode-gated — they ask this skill whether to run their Codex phase:**
 
 `/ptp:review-full`, `/ptp:review-plan-full`, `/ptp:review-brainstorm-full`,
-`/ptp:full`, `/ptp:full-apply`, `/ptp:brainstorm-full` (and the skills behind them:
-`ptp-full`, `ptp-full-apply`, `ptp-review-brainstorm-full`, `ptp-brainstorm-full` — the brainstorm
+`/ptp:full`, `/ptp:full-apply`, `/ptp:brainstorm-full`, `/ptp:prompt-full`,
+`/ptp:prompt-fix-full` (and the skills behind them:
+`ptp-full`, `ptp-full-apply`, `ptp-review-brainstorm-full`, `ptp-brainstorm-full`, `ptp-prompt-full` — the brainstorm
 `-full` orchestrator runs a `-full` review as its Phase B, which consults this skill).
 
 **NOT gated — the explicit `/ptp:codex-*` commands** (see *Explicit-override rule* below): invoking
@@ -146,7 +147,7 @@ effort = family.effort ?? codex.judgment.reasoningEffort ?? codex.reasoningEffor
   `gpt-6-astra--high` (model `gpt-6-astra`, effort `high`).
 - A set `codex.judgment.model` with no effort key anywhere yields that model and effort `high`.
 - **Family of a read-only call site** comes from its review kind: `code` → `apply-review`,
-  `artifact` → `plan-review`, `brainstorm` → `brainstorm`.
+  `artifact` → `plan-review`, `brainstorm` → `brainstorm`, `prompt` → `prompt`.
 - **Precedence above the chain:** a Codex dispatch target passed down by a workflow (the
   `codexReview*` fields) still wins over the chain. `ptp-full` and `ptp-full-apply` compute that
   target with the `apply-review` chain, so it is always set.
@@ -304,7 +305,7 @@ print sites that emit these strings are not edited here (that is 0027_03).
 
 ## Mode-skip terminal state
 
-When a `*-full` review (`/ptp:review-full`, `/ptp:review-plan-full`, or `/ptp:review-brainstorm-full`) converges its main phase and the Codex phase is skipped by mode, it
+When a `*-full` review (`/ptp:review-full`, `/ptp:review-plan-full`, `/ptp:review-brainstorm-full`, or the review run of `/ptp:prompt-full` or `/ptp:prompt-fix-full`) converges its main phase and the Codex phase is skipped by mode, it
 terminates in a distinct, **green-class** terminal state — separate from the both-phases label so a
 human can tell the two apart:
 
@@ -343,7 +344,8 @@ in `ptp-full-apply`, no pre-run stop in `/ptp:full`), with the skip always named
   (valid only when they pass the `codex-model-token.md` step 2 split rule; never refuse).
 - The Codex lookup chain, per field: family entry, then `codex.judgment.*`, then `codex.model` /
   `codex.reasoningEffort`, then the built-in `gpt-6-astra--high`. A read-only site's family comes from its
-  review kind (`code` → `apply-review`, `artifact` → `plan-review`, `brainstorm` → `brainstorm`).
+  review kind (`code` → `apply-review`, `artifact` → `plan-review`, `brainstorm` → `brainstorm`,
+  `prompt` → `prompt`).
 - The reviewer gate is symmetric: the MAIN agent's phase always runs; only the REVIEWER agent's
   phase is gated. Main/reviewer come from `ptp-agent-roles`' `{ main, reviewer }`. At the default
   `roles.main = claude` (reviewer=codex) this reduces to "the main phase always runs; only

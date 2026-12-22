@@ -29,7 +29,7 @@ Each `unresolved` verdict, under the fixed finding's stable key, and each new de
 Also open:
 
 - a CONFIRMED in-scope finding of this pass that step (g) could not fix, such as the missing-`brainstorm.md` Critical; and
-- a failed step (h) verify, listed as `verify failed: <result>`. It is not a finding and has no stable key. A `kind = brainstorm` verify is `N/A` and never fails.
+- a failed step (h) verify, listed as `verify failed: <result>`. It is not a finding and has no stable key. A `kind = brainstorm` or `kind = prompt` verify is `N/A` and never fails.
 
 ## Outcome
 

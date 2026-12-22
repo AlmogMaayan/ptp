@@ -52,7 +52,9 @@ skill, and reports. A command that owns itself carries its own contract.
 | `commands/merge-to-master.md` | `skills/ptp-deploy/SKILL.md` |
 | `commands/plan-multiple.md` | `commands/plan-multiple.md` |
 | `commands/plan.md` | `commands/plan.md` |
+| `commands/prompt-fix-full.md` | `skills/ptp-prompt-full/SKILL.md` |
 | `commands/prompt-fix.md` | `skills/ptp-prompt-draft/SKILL.md` |
+| `commands/prompt-full.md` | `skills/ptp-prompt-full/SKILL.md` |
 | `commands/prompt-new.md` | `skills/ptp-prompt-new/SKILL.md` |
 | `commands/prompt-write-and-full.md` | `skills/ptp-prompt-write-and-full/SKILL.md` |
 | `commands/prompt-write-to-backlog.md` | `skills/ptp-prompt-write-to-backlog/SKILL.md` |

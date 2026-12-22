@@ -44,16 +44,17 @@ trigger rather than with this file:
 - `skills/ptp-review-loop/references/bounded-review.md` — loaded when dispatching a review pass, rejecting a finding, carrying out a fix, or applying step (h)'s size-budget check.
 - `skills/ptp-review-loop/references/stable-finding-key.md` — loaded when computing or comparing a stable finding key.
 - `skills/ptp-review-loop/references/final-pass-fix-check.md` — loaded at step (g2) and step (i) of the last allowed pass.
+- `skills/ptp-review-loop/references/prompt-kind.md` — loaded when `kind = prompt`.
 
 ## Inputs
 
 | Input | Values | Source |
 |-------|--------|--------|
-| `kind` | `code` \| `artifact` \| `brainstorm` | Supplied by the calling command |
+| `kind` | `code` \| `artifact` \| `brainstorm` \| `prompt` | Supplied by the calling command. `prompt` reviews passed text: `references/prompt-kind.md`. |
 | `reviewer` | `ptp` \| `codex` | Supplied by the caller: names the review dispatch (`ptp`=in-session, `codex`=`codex exec`), not phase, derived from `{main,reviewer}` per `ptp-agent-roles`. |
 | `fixDispatch` | `dispatched` \| `inline` | Supplied by the calling command. **Defaults to `inline`** when the caller supplies no value. Only a caller running this loop in the **outer session** with its Agent-nesting level unspent may pass `dispatched`. Its full contract — the two modes, the fail-safe default, and what each mode may and may not do — is under **## Fix dispatch** below. |
 | `runningTarget` | a `{model}.{effort}` literal | Supplied by the calling command: the target the caller's own main run is executing at, passed so the fix pass can detect and report a model divergence under `fixDispatch = inline`. Absent or unparseable → record the running model as **unknown** and emit the divergence line naming the evaluated model and `unknown`; never throw, never stop, never report the target as fully honored. It influences reporting only — never which findings are fixed, how they are fixed, the step (f) exit check, or any terminal state. |
-| `change-id` | string | A single resolved change id passed through from the calling command. The caller resolves any selector (e.g. `epic:XXXX`) via `ptp-change-selector` and iterates this skill once per resolved change — this skill receives and processes exactly one change per invocation. |
+| `change-id` | string | Every kind but `prompt`, which takes none (`references/prompt-kind.md`). A single resolved change id passed through from the calling command. The caller resolves any selector (e.g. `epic:XXXX`) via `ptp-change-selector` and iterates this skill once per resolved change — this skill receives and processes exactly one change per invocation. |
 
 The calling command is responsible for precondition checks before invoking this skill:
 
@@ -61,6 +62,7 @@ The calling command is responsible for precondition checks before invoking this 
 - `kind=code` → caller must verify `openspec/changes/<change-id>/` exists; redirect to `/ptp:plan` if missing.
 - `kind=artifact` → caller must verify `openspec/changes/<change-id>/` exists; redirect to `/ptp:plan` if missing.
 - `kind=brainstorm` → caller must verify `openspec/changes/<change-id>/` exists; redirect to `/ptp:brainstorm` if missing (the brainstorm stage creates the folder — it precedes `/ptp:plan`, so a `/ptp:plan` redirect here would skip the brainstorm). The existence of `brainstorm.md` itself is **NOT** an abort precondition — a missing brainstorm is a Phase-1 Critical finding handled inside the review pass (step b), mirroring `ptp-review-brainstorm`.
+- `kind=prompt` → no change folder check; the loop refuses a missing or empty input itself (`references/prompt-kind.md`).
 
 ## Resolution
 
@@ -193,6 +195,10 @@ same party.
 | `dispatched` | Only a caller running this loop (or an equivalent freeze-then-fix pass) **in the outer session** with its Agent-nesting level unspent | Invoke `ptp-run-at-model` **once per fix pass** at `fixTarget`, over the frozen CONFIRMED in-scope set, and relay its terminal result into the iteration record | **Full** at `roles.main = claude`. **Advisory** at `roles.main = codex` (see below) |
 | `inline` (**default**) | Any caller | **Role-aware** (`roles.main`, see below): fix in the running Claude session at `claude`; at `codex` the Claude reviewer edits nothing and the Codex main fixes via the write-capable `codex exec` shell-out. **Never spawn an Agent/Workflow.** | **Partial** at `claude`; **Advisory** at `codex` |
 
+**`kind = prompt`** is always `inline`: a `dispatched` value runs, and is reported, as `inline`. At
+`roles.main = codex` its fix is a `codex exec -s read-only` call, not the write-capable shell-out below
+(`references/prompt-kind.md`).
+
 **`dispatched`.** The relayed terminal result (`completed` / `refused` / `needs-human-action`) is
 recorded verbatim — a refusal is **never** downgraded to success. Both halves of the target are honored
 at `roles.main = claude` only; under `roles.main = codex` the run's model and reasoning effort come
@@ -219,9 +225,10 @@ Workflow — a second Agent-nesting level throws. How it fixes is **role-aware**
 **Why the default is `inline`:** it **cannot throw** — a caller that omits its budget gets the
 fail-safe direction rather than a runtime failure when the loop has findings to fix.
 
-**Who passes what today.** All seven loop-driving callers (`/ptp:review-loop`, `/ptp:review-full`,
+**Who passes what today.** All nine loop-driving callers (`/ptp:review-loop`, `/ptp:review-full`,
 `/ptp:review-plan-loop`, `/ptp:review-plan-full`, `/ptp:review-brainstorm-full`,
-`/ptp:codex-review-loop`, `/ptp:codex-review-plan-loop`) pass `inline`, each already running its whole orchestration inside one
+`/ptp:codex-review-loop`, `/ptp:codex-review-plan-loop`, and the review run of `/ptp:prompt-full` and
+`/ptp:prompt-fix-full`) pass `inline`, each already driving the loop inside one
 `ptp-run-at-model` main run. A `codex-*-loop` caller's Codex **review** shell-out does not change this —
 it costs no Agent-nesting level.
 
@@ -264,6 +271,7 @@ All state lives in the current conversation context. **This state is NEVER persi
 | `rejected_findings` | `[]` | list of stable finding keys (see below) |
 | `per_iteration_summary` | `[]` | list of per-iteration result objects |
 | `reviewTally` | `{}` | object keyed by reviewer |
+| `promptText` | the caller's text (`kind = prompt` only, `references/prompt-kind.md`) | string |
 | `fixed_candidates` | `[]` | list of stable finding keys (beside `rejected_findings`) |
 | `artifact_sizes` | `[]` | one entry per completed iteration: `{ iteration, <artifact>: <words>, … }` (see step (h)) |
 
@@ -282,8 +290,8 @@ the rest accumulate per iteration, at step (h) or at the step (f) converging-exi
 `reviewTally` and `fixed_candidates` are **in-conversation state** (see the table below) and are
 covered unchanged by the never-persist rule; the tally reaches disk only as the marker's optional
 `reviewTally` field (see `## Review-convergence marker`), added by that marker's existing single write.
-The terminal outcome returns `reviewTally` at both `DONE` and `ITERATION CAP REACHED`, for all three
-loop kinds, in both `deferMarker` modes — purely additive, no marker version bump. It **decides
+The terminal outcome returns `reviewTally` at both `DONE` and `ITERATION CAP REACHED`, for every
+loop kind, in both `deferMarker` modes — purely additive, no marker version bump. It **decides
 nothing** (see `## Hard rules`) and is the **primary source of truth** for review-cycle counts.
 
 Full accumulation mechanics — the cycle definition, the seven-counter disposition table, the `fixed`
@@ -313,8 +321,8 @@ skip predicate — that decision is made over `stages/code.json` alone — and n
 carries a `fingerprint` or a `gateState` field. None of `stages/apply.json`, `stages/archive.json` and `stages/opus-recut.json` may
 authorize, block, shorten, or otherwise steer any review step.
 
-**Which kinds write a marker.** **Every** kind writes one — `brainstorm`, `artifact`, and
-`code`. A marker is written whether or not any `/ptp:status` column reads it: **this** capability adds no
+**Which kinds write a marker.** `brainstorm`, `artifact`, and `code` each write one; `kind = prompt`
+writes none (`references/prompt-kind.md`). A marker is written whether or not any `/ptp:status` column reads it: **this** capability adds no
 `/ptp:status` column for the `code` marker (the `status` capability owns which rows the table has, and
 renders the `code` record in its own **code review** row), and the marker is written so that the *fact* of
 a code review's convergence is discoverable after the session that produced it has ended — independently
@@ -380,12 +388,12 @@ not key on, so old and new markers both render exactly as they do today.
 - loop `kind = artifact`   → `stages/plan.json`       (status "plan review" column)
 - loop `kind = code`       → `stages/code.json`       (sibling of the two above; the `status` capability's **code review** row reads it, and this capability requires no such row for the marker to be written)
 
-**Location.** For every kind the marker lives under
+**Location.** For those three kinds the marker lives under
 `openspec/changes/<change-id>/stages/` — a subfolder **sibling to `specs/`**, created on demand
 (mkdir-if-absent). The marker is NOT
 an OpenSpec artifact folder entry, so `openspec validate --strict` ignores it and `openspec archive`
 carries it along with the change. The same atomic write-temp-then-rename protocol and `deferMarker`
-contract below apply to every kind.
+contract below apply to all three.
 
 **Last-write-wins overwrite.** Each terminal state overwrites the same per-kind file with the full
 current marker object. A re-review replaces the previous marker. There is no append, no history, no
@@ -478,6 +486,8 @@ always carrying `-m`/`-c` from its Codex lookup chain for this `kind`:
 - `codex` / `brainstorm` — run the `codex-review-plan.md` closed-book protocol inline, **retargeted to `brainstorm.md`** and with **NO** `openspec validate` (a brainstorm precedes any proposal/spec, so there is nothing to validate): read `brainstorm.md` and any cited context yourself (you, via Read), build a single self-contained prompt carrying the brainstorm rubric as the audit instructions plus the full brainstorm text and any cited source excerpts, and pipe it to `codex exec -s read-only` over stdin. As with the `ptp` variant, a missing `brainstorm.md` is recorded as a Critical "no brainstorm to review" finding inside this pass (the loop cannot fix it) — do not attempt to build a Codex prompt over an absent file.
   - **First-iteration payload (kind `brainstorm`).** Inline exactly the required set: `brainstorm.md` and the cited source excerpts, and no `openspec validate` result.
   - **Scout map (kind `brainstorm`).** When this run's own prompt carries a scout map (`ptp-run-at-model` part (i)), inline it verbatim under its `Scout map — INDEX, NOT EVIDENCE` header on every iteration: prompt context outside the required set, never a finding's evidence. With no map the payload is unchanged.
+- `ptp` / `prompt` — apply the caller's `reviewRubric` in session over the current `promptText`, per `references/prompt-kind.md`.
+- `codex` / `prompt` — pipe one closed-book prompt to `codex exec -s read-only` over stdin, per `references/prompt-kind.md`.
 
 **Two rules bind every Codex payload above, stated once (task 7.3).** `TLDR.md` and `effort.md` are
 never inlined, for any kind. And on any iteration after the first, running in a **fresh Codex
@@ -588,6 +598,8 @@ defined in `commands/effort.md` § *Fix mode (`mode:fix`)* — passing:
 - the loop `kind`; and
 - the change artifacts for the resolved change.
 
+At `kind = prompt` there is no change selector, and the current text replaces the change artifacts (`references/prompt-kind.md`).
+
 The result is `fixTarget`, the `{model}.{effort}` on the first line of that mode's output block.
 
 **Evaluated once per fix pass, never once per run.** `fixTarget` is a function of the pass's finding
@@ -616,6 +628,7 @@ running session does. The per-kind rules below bind whichever party fixes:
 - `kind=code` → edit source files directly. **Never** invoke `/ptp:apply`. **Never** commit.
 - `kind=artifact` → make minimal targeted edits to the affected artifact(s). **Never** regenerate artifacts via `/ptp:plan`. Corrections only (fix a wrong section, add a missing scenario, fill a thin block) — not re-fabrication.
 - `kind=brainstorm` → make minimal targeted edits to `brainstorm.md`. **Never** regenerate the brainstorm via `/ptp:brainstorm`. Corrections only (add a missing option, expand a thin tradeoff, document a missing assumption) — not re-fabrication.
+- `kind=prompt` → make minimal edits to `promptText` only; at `roles.main = codex` the fix call is read-only (`references/prompt-kind.md`).
 
 A missing `brainstorm.md` Critical finding has nothing to edit and stays unfixed (the iteration cap is the backstop).
 
@@ -635,6 +648,7 @@ Run a cheap, fast verification appropriate to `kind`:
 - `kind=code` → tests, lint, and typecheck for the files touched this iteration.
 - `kind=artifact` → `npx -y openspec validate <change-id> --strict`.
 - `kind=brainstorm` → **N/A** — run **NO** `openspec validate` (a brainstorm precedes any proposal/spec, so there is nothing to validate). Record `verify = N/A (brainstorm precedes any spec)` in `per_iteration_summary`.
+- `kind=prompt` → **N/A**, per `references/prompt-kind.md`.
 A failing verification is **reported in `per_iteration_summary`** but does NOT abort the loop — the next iteration picks up regressions; the iteration cap is the backstop.
 
 Append a summary entry to `per_iteration_summary`: iteration number, findings-confirmed count, findings-rejected count, carry-over count, **below-threshold count** (the size of this iteration's `below_threshold` bucket from (c2) — `0` on every run at the default `low`), fixes applied, verification result, and — for an iteration that reached step (g) — the **evaluated `fixTarget`** (lowercase `{model}.{effort}`), whether it was **defaulted** to `opus.high` because the evaluation failed, the resolved **`fixDispatch`** mode, and whether the target was **fully honored**. An iteration that never reached step (g) records **no** fix target rather than a fabricated or carried-over one.
@@ -642,7 +656,7 @@ Append a summary entry to `per_iteration_summary`: iteration number, findings-co
 **Size measurement and the budget check (mandatory; `kind` ∈ {`artifact`, `brainstorm`}).**
 Measure the artifacts this `kind` owns, append this iteration's `artifact_sizes` entry, and apply the
 two halt conditions in `references/bounded-review.md`; either ends the run in
-`ARTIFACT BUDGET EXCEEDED` in place of another iteration. `kind = code` measures nothing.
+`ARTIFACT BUDGET EXCEEDED` in place of another iteration. `kind = code` and `kind = prompt` measure nothing.
 
 Alongside this `per_iteration_summary` append — the tally sits **beside** that list rather than
 replacing it — accumulate this iteration's cycle and its `found`, `droppedManual`,
@@ -675,7 +689,7 @@ On the last allowed pass (`iteration == MAX_ITERATIONS`), run the final-pass fix
 ## Stable finding key
 
 Used at step (d) to match findings across iterations for carry-over rejection deduplication. The
-per-kind key shapes — `code`, `artifact`, `brainstorm`, and the sentinels the unfixable
+per-kind key shapes — `code`, `artifact`, `brainstorm`, `prompt`, and the sentinels the unfixable
 missing-file findings use — are in `skills/ptp-review-loop/references/stable-finding-key.md`.
 
 ## Terminal states
@@ -711,7 +725,8 @@ Report:
    - `kind=code`     → `/ptp:archive <change-id>` (or `/ptp:status` first).
    - `kind=artifact` → `/ptp:apply <change-id>` if not yet implemented; `/ptp:review-plan <change-id>` for a post-apply artifact check. (Recommend these to the user — do not invoke them.)
    - `kind=brainstorm` → `/ptp:plan <change-id>` (the brainstorm is sound; proceed to author the OpenSpec artifacts). (Recommend it to the user — do not invoke it.)
-**Marker write (after the report above).** For **every** kind, write the per-kind marker
+   - `kind=prompt`   → none; the caller names what comes next (`references/prompt-kind.md`).
+**Marker write (after the report above).** For `brainstorm`, `artifact` and `code`, write the per-kind marker
 (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`,
 `code`→`stages/code.json`) per the
 **## Review-convergence marker** section, with `terminalState: "converged"`, `reviewers` = the
@@ -761,9 +776,9 @@ Report:
    (`fixTarget`) / **fix dispatch** (`fixDispatch`) / **fully honored** columns, with the same empty-when-step-(g)-was-never-reached
    rule and the same mandatory **divergence line** for every iteration whose target was not fully
    honored, exactly as in `DONE`.
-6. Explicit statement: "Do not archive. Do not run `/ptp:apply`. Inspect the open findings manually and decide next steps." Add, when open findings remain: "Fix them, or raise `review.maxIterations` for another full review pass."
+6. Explicit statement: "Do not archive. Do not run `/ptp:apply`. Inspect the open findings manually and decide next steps." Add, when open findings remain: "Fix them, or raise `review.maxIterations` for another full review pass." At `kind = prompt`, leave out the `Do not archive` statement (`references/prompt-kind.md`).
 
-**Marker write (after the report above).** For **every** kind, write the per-kind marker
+**Marker write (after the report above).** For `brainstorm`, `artifact` and `code`, write the per-kind marker
 (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`,
 `code`→`stages/code.json`) per the
 **## Review-convergence marker** section, with `terminalState: "cap-reached"` and the same `kind` /
@@ -796,13 +811,13 @@ the retained `fixed_candidates` count and `capped` to the in-scope `CONFIRMED` f
 - **Never silently absorb a partially-honored fix target.** Under `fixDispatch = inline` the model half of `fixTarget` cannot be honored; the divergence is reported in the iteration summary and in both terminal reports. Emitting it is mandatory — omitting it is a violation of this rule, not an optimization.
 - **Never spawn a Claude Agent or Workflow from inside the loop under `fixDispatch = inline`** — a second Agent-nesting level throws; the write-capable `codex exec` Bash **shell-out** that fixes under `roles.main = codex` is permitted (no nesting level, so it never throws). Under `roles.main = codex` the loop's Claude reviewer edits neither code nor artifacts — only the resolved main agent writes.
 - **Never persist loop control state to disk.** `iteration`, `rejected_findings`, and `per_iteration_summary` live only in conversation context. This rule does NOT forbid the durable terminal review-convergence marker below — that marker is a deliberate exception and is the loop's only on-disk side effect beyond the artifact edits it already makes.
-- **Write the per-kind review-convergence marker on terminal states for every kind** (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`, `code`→`stages/code.json`), per the **## Review-convergence marker** section, with a `kind = code` marker additionally carrying `gateState` and — when computable — the `fingerprint` from `skills/ptp-review-loop/references/code-marker-fingerprint.md`. **Never** write a marker when invoked with `deferMarker = true` (the `-full` orchestrator performs the single combined write). The marker is written via the atomic write-temp-then-rename protocol; a marker-write failure is reported but does not change the terminal state.
+- **Write the per-kind review-convergence marker on terminal states for `brainstorm`, `artifact` and `code`, and none for `prompt`** (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`, `code`→`stages/code.json`), per the **## Review-convergence marker** section, with a `kind = code` marker additionally carrying `gateState` and — when computable — the `fingerprint` from `skills/ptp-review-loop/references/code-marker-fingerprint.md`. **Never** write a marker when invoked with `deferMarker = true` (the `-full` orchestrator performs the single combined write). The marker is written via the atomic write-temp-then-rename protocol; a marker-write failure is reported but does not change the terminal state.
 - **Never skip a review on anything but an eligible marker.** The six conjunctive conditions in `skills/ptp-review-loop/references/code-marker-skip-eligibility.md` are the only basis for skipping an otherwise-mandatory code review, evaluating them never mutates a marker, and any ineligible outcome runs the review exactly as it would without a marker. Condition 6 in particular is resolved against `ptp-codex-mode`'s decision contract **at check time**, never against a mode carried by the marker.
 - **Iteration cap is resolved from `review.maxIterations` (layered config, default 1).** There is no `--max-iterations` CLI flag. The cap counts full review passes; a last allowed pass that reaches step (i) ends with the final-pass fix check, never with another review pass. If the cap is hit, report and stop — do not silently increment past it.
 - **Never dispatch a review pass without the acceptance bar**, and never reject a finding without stating the check behind it.
 - **Never resolve a finding by adding text where removing or tightening it would do**, and never let a round grow an artifact without deleting equivalent text in the same round.
 - **Never run another round past the budget check.** Measuring artifact sizes each round is mandatory for `kind` ∈ {`artifact`, `brainstorm`}; a breach ends the loop in `ARTIFACT BUDGET EXCEEDED` with a split recommendation. Omitting the measurement is a violation of this rule, not an optimization.
 - **Codex variants** (`reviewer=codex`) must run `codex exec -s read-only` with the full prompt piped over stdin (`-`), assembled per the `ptp-codex-mode` flag-append rule (`-m`/`-c` always sent from the Codex lookup chain). Never pass `--full-auto`, `--sandbox workspace-write`, or `--dangerously-bypass-approvals-and-sandbox`.
-- **The caller runs `openspec validate` (for `kind=code` / `kind=artifact` only — never for `kind=brainstorm`, which precedes any proposal/spec) and all file reads for Codex** — Codex executes no `npx`, no network, no install commands. The closed-book / inlined-diff protocol from `codex-review.md` / `codex-review-plan.md` applies.
+- **The caller runs `openspec validate` (for `kind=code` / `kind=artifact` only — never for `kind=brainstorm`, which precedes any proposal/spec, or for `kind=prompt`) and all file reads for Codex** — Codex executes no `npx`, no network, no install commands. The closed-book / inlined-diff protocol from `codex-review.md` / `codex-review-plan.md` applies.
 - **The `reviewTally` decides nothing.** No counter it holds is an input to convergence, the severity
   threshold, the iteration cap, any terminal state, the fix target, or the code-marker skip predicate.

@@ -249,7 +249,8 @@ kind, plus the source excerpts the artifacts actually cite:
   authoritative `openspec validate --strict` result;
 - `code`: the contract artifacts (`proposal.md`, `design.md` when present, `tasks.md`, and
   `specs/**/spec.md`), the merge-base diff, the validate result, and test results;
-- `brainstorm`: `brainstorm.md`, with no validate result.
+- `brainstorm`: `brainstorm.md`, with no validate result;
+- `prompt`: the current passed text and its request context.
 
 `TLDR.md` and `effort.md` SHALL NOT be inlined for any kind. `brainstorm.md` SHALL be inlined for kind
 `artifact` only when an open finding disputes the source of a decision, and then only for the iteration
@@ -260,7 +261,7 @@ An uncommitted-working-tree review is a `code` review over its own scope: it SHA
 staged + unstaged + untracked working-tree contents rather than a merge-base diff, SHALL inline the
 contract artifacts only when a change selector was supplied, SHALL carry no `openspec validate` result
 (there may be no change folder to validate), and SHALL remain runnable with no change
-folder at all. It is bound by the `TLDR.md`/`effort.md` exclusion like every other kind.
+folder at all.
 
 #### Scenario: an artifact review omits TLDR and effort
 
@@ -288,6 +289,11 @@ folder at all. It is bound by the `TLDR.md`/`effort.md` exclusion like every oth
 - **THEN** it inlines the staged, unstaged, and untracked working-tree contents and the cited source
   excerpts, and inlines no contract artifacts, no merge-base diff, no validate result, and neither
   `TLDR.md` nor `effort.md`
+
+#### Scenario: a prompt review carries the text and its request context
+
+- **WHEN** the closed-book prompt for a `kind=prompt` review is assembled
+- **THEN** it inlines the current passed text, the request context and the cited source excerpts only
 
 ### Requirement: A later fresh-process iteration carries only the current phase contract
 

@@ -65,7 +65,7 @@ path.
 ## Return contract
 
 The terminal outcome returns `reviewTally` at both terminal states — `DONE` and
-`ITERATION CAP REACHED` — for all three loop kinds (`code`, `artifact`, `brainstorm`), in both
+`ITERATION CAP REACHED` — for every loop kind (`code`, `artifact`, `brainstorm`, and `kind = prompt`), in both
 the standalone `deferMarker = false` mode and the `deferMarker = true` mode a `-full` orchestrator
 drives. The addition is purely additive: no marker version bump, no existing consumer keys on the
 field. A terminal outcome that carries no `reviewTally` means **not reported**, never a tally of

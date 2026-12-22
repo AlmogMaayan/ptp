@@ -9,7 +9,7 @@ TBD - created by archiving change 0101_03_learnings-size-line. Update Purpose af
 
 `skills/ptp-learn/SKILL.md` SHALL hold a `## Size line` section that owns this rule.  Only the outer session of the command the user invoked SHALL print the size line, as the last line of its final report, after any learnings write that command made.  This SHALL hold on every outcome that reaches a report.  No command run inline by another, subagent, Codex run or workflow agent SHALL print it.
 
-For `/ptp:prompt`, `/ptp:prompt-fix` and `/ptp:prompt-new`, it SHALL follow the confirm-or-correct question when the turn asks one.
+For every prompt command whose turn asks the confirm-or-correct question, it SHALL follow that question.
 
 When `node scripts/ptp-learn.js --size` prints nothing, exits non-zero, or cannot run, the outer session SHALL print no size line and no hint line.
 
