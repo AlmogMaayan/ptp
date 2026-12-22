@@ -16,6 +16,12 @@
     ,{ "id": "cap-not-split-evidence", "kind": "forbids", "pattern": "evidence the change is too large", "why": "reaching the cap is no longer treated as evidence the change is too large" }
     ,{ "id": "fix-diff-never-git-diff", "kind": "requires", "file": "references/final-pass-fix-check.md", "pattern": "never taken from .git diff.", "why": "the fix diff is never taken from git diff" }
     ,{ "id": "fix-check-not-a-cycle", "kind": "requires", "file": "references/final-pass-fix-check.md", "pattern": "The check is not a review cycle", "why": "the fix check adds no review cycle" }
+    ,{ "id": "prompt-kind-pointer", "kind": "requires", "pattern": "references/prompt-kind\\.md", "why": "the prompt kind's rules are reached from the loop contract" }
+    ,{ "id": "no-three-kind-list", "kind": "forbids", "pattern": "all three\\s+loop kinds", "why": "the loop has more than three kinds" }
+    ,{ "id": "no-every-kind-marker", "kind": "forbids", "pattern": "Every\\*\\* kind writes one", "why": "the prompt kind writes no marker" }
+    ,{ "id": "prompt-kind-no-rubric-owner", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "names no rubric of its own", "why": "the caller supplies the rubric" }
+    ,{ "id": "prompt-kind-read-only-fix", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "in place of the write-capable call", "why": "a Codex prompt fix never gets write access" }
+    ,{ "id": "prompt-kind-writes-nothing", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "Write no marker and no other file", "why": "a prompt run leaves no file behind" }
   ]
 }
 ```

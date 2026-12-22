@@ -1,0 +1,103 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-22T09:40:06Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 3,
+      "accepted": 0,
+      "rejected": 2,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "b3e3bcc1be591eeabe893e399b5ee34bc88ab3d153d8c71c9b561091e8ebe269",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/effort.md",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-review-loop/references/bounded-review.md",
+        "skills/ptp-review-loop/references/final-pass-fix-check.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/review-tally-table.md",
+        "skills/ptp-review-loop/references/stable-finding-key.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0112_00_prompt-full-review-loop/brainstorm.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/brainstorm.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/design.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/effort.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/proposal.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/codex-mode/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/effort-rubric/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/prompt-compaction/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/review-cycle-tally/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/review-loop/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/review-tally-format/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/tasks.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/tldr.md",
+        "openspec/changes/0112_02_prompt-full-commands/brainstorm.md",
+        "openspec/changes/0112_02_prompt-full-commands/design.md",
+        "openspec/changes/0112_02_prompt-full-commands/effort.md",
+        "openspec/changes/0112_02_prompt-full-commands/proposal.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/config/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/learnings-read-back/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/learnings-size-line/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/plugin-docs/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/ptp-prompt-draft/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/ptp-prompt-full/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/ptp-prompt-write/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/tasks.md",
+        "openspec/changes/0112_02_prompt-full-commands/tldr.md",
+        "skills/ptp-review-loop/references/prompt-kind.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/codex-mode/spec.md",
+        "specs/effort-rubric/spec.md",
+        "specs/prompt-compaction/spec.md",
+        "specs/review-cycle-tally/spec.md",
+        "specs/review-loop/spec.md",
+        "specs/review-tally-format/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "1cfed6dff56e55d1e114ddbe16468bb6678e77f3",
+      "footprintDigest": "2db7cafbaa357a3c8a5d5270f4d2be7211b7948076186224b578b3cf06d025c4",
+      "trackedDigest": "c6bd76d15b1bb3ac38c991dda328ae06cd7a116b9fe0f21f9baf67a2bb7cdcb2",
+      "untrackedDigest": "5aec60b22381c98faf35808c4001a13059995598f25d8b61980b446b85211c7f",
+      "contractDigest": "323cd88df7cf9d241056701c5914609dfd87a9564dcd4524a74bb2560f377a76"
+    }
+  }
+}

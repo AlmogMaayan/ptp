@@ -1,0 +1,116 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-22T09:48:37Z",
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 6,
+      "accepted": 2,
+      "rejected": 1,
+      "belowThreshold": 3,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "8fac76647a9a8e9af490289d0c571eb512c33347dcac06c3180eb228f31327d9",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "commands/effort.md",
+        "skills/ptp-branch-guard/SKILL.md",
+        "skills/ptp-codex-mode/SKILL.md",
+        "skills/ptp-config/SKILL.md",
+        "skills/ptp-learn/SKILL.md",
+        "skills/ptp-prompt-draft/SKILL.md",
+        "skills/ptp-prompt-new/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-review-loop/references/bounded-review.md",
+        "skills/ptp-review-loop/references/final-pass-fix-check.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/review-tally-table.md",
+        "skills/ptp-review-loop/references/stable-finding-key.md",
+        "skills/ptp-run-at-model/SKILL.md",
+        "skills/ptp-run-at-model/references/codex-model-token.md",
+        "skills/ptp-run-at-model/references/family-default-target.md",
+        "skills/ptp/SKILL.md"
+      ],
+      "codeUntracked": [
+        "commands/prompt-fix-full.md",
+        "commands/prompt-full.md",
+        "openspec/changes/0112_00_prompt-full-review-loop/brainstorm.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/brainstorm.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/design.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/effort.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/proposal.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/codex-mode/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/effort-rubric/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/prompt-compaction/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/review-cycle-tally/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/review-loop/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/specs/review-tally-format/spec.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/tasks.md",
+        "openspec/changes/0112_01_review-loop-prompt-kind/tldr.md",
+        "openspec/changes/0112_02_prompt-full-commands/brainstorm.md",
+        "openspec/changes/0112_02_prompt-full-commands/design.md",
+        "openspec/changes/0112_02_prompt-full-commands/effort.md",
+        "openspec/changes/0112_02_prompt-full-commands/proposal.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/config/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/learnings-read-back/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/learnings-size-line/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/plugin-docs/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/ptp-prompt-draft/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/ptp-prompt-full/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/specs/ptp-prompt-write/spec.md",
+        "openspec/changes/0112_02_prompt-full-commands/tasks.md",
+        "openspec/changes/0112_02_prompt-full-commands/tldr.md",
+        "skills/ptp-prompt-full/SKILL.md",
+        "skills/ptp-review-loop/references/prompt-kind.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/config/spec.md",
+        "specs/learnings-read-back/spec.md",
+        "specs/learnings-size-line/spec.md",
+        "specs/plugin-docs/spec.md",
+        "specs/ptp-prompt-draft/spec.md",
+        "specs/ptp-prompt-full/spec.md",
+        "specs/ptp-prompt-write/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "1cfed6dff56e55d1e114ddbe16468bb6678e77f3",
+      "footprintDigest": "d7dbf1bdc7aa573dade721f779115c6fd34a30ed7f27913c240879c464a9d234",
+      "trackedDigest": "67be7348256fe09401d345dc7c86bf5c3562a4b288b78f45720a99a9d3046d0d",
+      "untrackedDigest": "ce493ad14887d30e3a9e1ee50612e8e770cfc812264d22b06c5ea31d8fdce16b",
+      "contractDigest": "9f7ecfd8f3818cd7390e1e4297fd2d8338cfbcee5c437cb14102a624d0c43464"
+    }
+  }
+}

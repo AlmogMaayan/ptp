@@ -38,11 +38,13 @@ file — there is no merge-write step at all — except `/ptp:prompt-fix`'s less
 
 ## Held understanding
 
-The held understanding is what this conversation's `/ptp:prompt`, `/ptp:prompt-new` and
-`/ptp:prompt-fix` turns established, counting from the latest `/ptp:prompt-new` turn that printed its
-discard line, that turn included. With no such turn, all of those turns count. A turn whose main run
-failed established nothing. This is the one definition: every use of the accumulated understanding
-in the prompt skills (`ptp-prompt-draft`, `ptp-prompt-write`, `ptp-prompt-write-to-backlog`) means
+The held understanding is what this conversation's `/ptp:prompt`, `/ptp:prompt-new`,
+`/ptp:prompt-fix`, `/ptp:prompt-full` and `/ptp:prompt-fix-full` turns established, counting from the
+latest `/ptp:prompt-new` turn that printed its discard line, that turn included. With no such turn,
+all of those turns count. A turn whose main run failed established nothing. A `-full` turn establishes
+the text it relays, even when its review was capped or failed; only a `-full` turn that relayed no
+restatement established nothing. This is the one definition: every use of the accumulated understanding
+in the prompt skills (`ptp-prompt-draft`, `ptp-prompt-full`, `ptp-prompt-write`, `ptp-prompt-write-to-backlog`) means
 the held understanding, and each consumer cites this section rather than listing commands.
 
 The earlier turns stay in the outer session's context, and nothing can remove them, so the rule binds
@@ -93,10 +95,11 @@ above. The first-request fallback records no lesson in any mode.
 
 ## Lesson recording
 
-On a correcting `/ptp:prompt-fix` turn only, the outer session records the correction as a lesson
+On a correcting `/ptp:prompt-fix` or `/ptp:prompt-fix-full` turn only, the outer session records the correction as a lesson
 through **`ptp-learn`** (`skills/ptp-learn/SKILL.md`), which owns `learning-mode`, the file paths,
 the lesson format and the `--append` operation; nothing here restates them. Scripts are named
-relative to the ptp checkout.
+relative to the ptp checkout. On a `/ptp:prompt-fix-full` turn the main run below is its restatement
+run, and the relay is the reviewed text, per `skills/ptp-prompt-full/SKILL.md`.
 
 1. **Workspace.** Run `node scripts/ptp-resolve-workspace.js`. When it resolves a root, pass
    `--workspace <root>` to both `ptp-learn.js` calls below. When it exits non-zero, omit
@@ -109,7 +112,7 @@ relative to the ptp checkout.
    restatement, holding `Specific insight:` (may name project files and terms), `General insight:`
    (derived from it) and `Scope:` (`general` or `project-specific`) lines. The main run still writes
    no file and does not echo the inputs below.
-4. **Inputs.** Reference is the restatement the outer session relayed on the previous turn; Response
+4. **Inputs.** Reference is the last restatement the outer session relayed before this turn; Response
    is the token-stripped correction. The outer session holds both word for word.
 5. **Relay, then record.** Relay the restatement without the `## Lesson insights` section. Then write
    the input JSON (`source: "prompt-fix"`, `reference`, `response`, `specificInsight`,

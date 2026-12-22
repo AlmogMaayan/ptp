@@ -111,9 +111,9 @@ The first-request fallback SHALL record nothing in any mode.  Missing insights, 
 
 ### Requirement: The held understanding starts at the latest `/ptp:prompt-new` turn
 
-`skills/ptp-prompt-draft/SKILL.md` SHALL define the held understanding once.  It is what the conversation's `/ptp:prompt`, `/ptp:prompt-new` and `/ptp:prompt-fix` turns established, counting from the latest `/ptp:prompt-new` turn that printed its discard line, that turn included.  With no such turn, all of those turns SHALL count.
+`skills/ptp-prompt-draft/SKILL.md` SHALL define the held understanding once.  It is what the conversation's `/ptp:prompt`, `/ptp:prompt-new`, `/ptp:prompt-fix`, `/ptp:prompt-full` and `/ptp:prompt-fix-full` turns established, counting from the latest `/ptp:prompt-new` turn that printed its discard line, that turn included.  With no such turn, all SHALL count.  A `-full` turn establishes the text it relays.
 
-Each use of the accumulated understanding in the prompt skills SHALL mean the held understanding.  Each consumer SHALL cite that term instead of listing commands: the `/ptp:prompt-fix` merge and first-request fallback, and the STOP, epic `<desc>` and main-run payload of `/ptp:prompt-write` and `/ptp:prompt-write-to-backlog`.
+Each use of the accumulated understanding in the prompt skills SHALL mean the held understanding, and each consumer SHALL cite that term instead of listing commands: both fix commands, and the STOP, epic `<desc>` and payload of the write commands.
 
 No main run SHALL receive any part of a turn outside the held understanding.
 
@@ -131,3 +131,8 @@ No main run SHALL receive any part of a turn outside the held understanding.
 
 - **WHEN** `/ptp:prompt "A"`, `/ptp:prompt-new "B"` and then `/ptp:prompt-write-to-backlog` run
 - **THEN** the entry body carries B's understanding and nothing of A
+
+#### Scenario: A reviewed restatement is what is held
+
+- **WHEN** `/ptp:prompt-full "A"` relays a restatement its review changed, and then `/ptp:prompt-write` runs
+- **THEN** it writes the reviewed text, not the draft

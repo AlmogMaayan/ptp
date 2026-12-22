@@ -34,3 +34,5 @@ key = {
 Artifact keys do not use line numbers because section headings renumber after edits.
 
 **For `kind=brainstorm`:** reuse the `kind=artifact` key with `artifact_filename = "brainstorm.md"` (plus the nearest enclosing `section_heading` and the truncated `summary`). Like artifact keys, it uses no line numbers so findings deduplicate across iterations as section headings renumber. The missing-`brainstorm.md` Critical finding has no enclosing heading, so it uses the sentinel `section_heading = "<missing file>"` — `artifact_filename` + this sentinel + its constant `summary` stay stable across iterations, so the unfixable finding deduplicates correctly until the iteration-cap backstop.
+
+**For `kind=prompt`:** reuse the `kind=artifact` key with `artifact_filename = "<prompt text>"` and the truncated `summary`. `section_heading` is the nearest enclosing heading or bold label, or `"<no heading>"` when there is none.

@@ -300,7 +300,7 @@ An invalid value SHALL leave the prior layer's value, and the entry SHALL be uns
 
 The skill SHALL define one per-field chain.  The model SHALL be the family entry's model, else `codex.judgment.model`, else `codex.model`, else `gpt-6-astra`.  The effort SHALL be the family entry's effort, else `codex.judgment.reasoningEffort`, else `codex.reasoningEffort`, else `high`.  A call site with no family SHALL start the chain at `codex.judgment.*`.
 
-A read-only call site's family SHALL come from its review kind: `code` is `apply-review`, `artifact` is `plan-review`, and `brainstorm` is `brainstorm`.
+A read-only call's family SHALL follow its kind: `code` is `apply-review`, `artifact` is `plan-review`, and `brainstorm` and `prompt` are their own.
 
 #### Scenario: Valid family entry wins
 
@@ -316,6 +316,11 @@ A read-only call site's family SHALL come from its review kind: `code` is `apply
 
 - **WHEN** no family entry is set, `codex.judgment.model` is `gpt-5.6`, and no effort key is set
 - **THEN** the resolved pair is `gpt-5.6` and `high`
+
+#### Scenario: A prompt call uses the prompt family
+
+- **WHEN** `codex.prompt` is `gpt-6--low` and the loop makes a Codex `prompt` review or fix call
+- **THEN** the call resolves model `gpt-6` and effort `low`
 
 ### Requirement: Read-only Codex invocations always name model and effort
 

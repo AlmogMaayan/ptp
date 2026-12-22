@@ -1,0 +1,67 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-22T09:35:35Z",
+  "tasksChecked": 13,
+  "tasksTotal": 13,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: six new ptp-review-loop assertions",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "2.4",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "loop"
+    },
+    {
+      "task": "3.4",
+      "exempt": "prose contract",
+      "reader": "Codex callers"
+    },
+    {
+      "task": "3.5",
+      "exempt": "prose contract",
+      "reader": "fix mode"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "installers"
+    }
+  ]
+}

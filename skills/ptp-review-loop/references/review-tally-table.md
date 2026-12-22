@@ -8,8 +8,8 @@ capability pins an ordinary command body to `## Arguments`, `## Owner`, `## Repo
 
 ## Caption
 
-Above the table, one caption line naming the change id and the producing run's own terminal-state
-literal. The terminal-state literal is reproduced **verbatim** from the run that produced it — this
+Above the table, one caption line naming the change id (`prompt` for a `kind = prompt` run, which has
+none) and the producing run's own terminal-state literal. The terminal-state literal is reproduced **verbatim** from the run that produced it — this
 format defines no terminal-state vocabulary of its own and never normalizes, abbreviates, or
 substitutes a synonym for the run's own literal. A mode-skipped terminal state (for example
 `PHASE 1 DONE — CODEX SKIPPED (mode=off)`) is reproduced exactly, never flattened into a plain done

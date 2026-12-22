@@ -1,0 +1,76 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-22T09:43:01Z",
+  "tasksChecked": 14,
+  "tasksTotal": 14,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-full readers"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-full readers"
+    },
+    {
+      "task": "1.3",
+      "exempt": "prose contract",
+      "reader": "command readers"
+    },
+    {
+      "task": "1.4",
+      "exempt": "prose contract",
+      "reader": "router readers"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-draft readers"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "loop readers"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "codex-mode readers"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "family readers"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "model-dispatch readers"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "branch-guard readers"
+    },
+    {
+      "task": "3.4",
+      "exempt": "prose contract",
+      "reader": "ptp-learn readers"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "README readers"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "installer and changelog readers"
+    }
+  ]
+}

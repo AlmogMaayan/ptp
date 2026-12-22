@@ -56,8 +56,8 @@ spec deltas counted as their sum. Then apply, in order:
 2. **Any artifact strictly larger than in each of the previous two entries** (three consecutive
    growing rounds) → halt.
 
-Either halt **replaces** the next iteration. `kind = code` measures nothing and can never halt this
-way: it edits source, not budgeted artifacts.
+Either halt **replaces** the next iteration. `kind = code` and `kind = prompt` measure nothing and
+can never halt this way: they edit source or passed text, not budgeted artifacts.
 
 ## `ARTIFACT BUDGET EXCEEDED` — the report and the marker
 

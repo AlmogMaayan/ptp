@@ -172,8 +172,7 @@ At both terminal states — `DONE` and `ITERATION CAP REACHED` — `ptp-review-l
 `reviewTally` in its terminal outcome, beside `terminalState`, `reviewer`, `iterations` and
 `minSeverity` — the singular `reviewer` the loop's terminal outcome already carries, not the
 `reviewers` array of the review-convergence marker. This SHALL hold identically in the standalone `deferMarker = false` mode and in the
-`deferMarker = true` mode a `-full` orchestrator drives, and for all three loop kinds — `code`,
-`artifact` and `brainstorm`.
+`deferMarker = true` mode a `-full` orchestrator drives, and for every loop kind.
 
 The addition SHALL be purely additive: no existing consumer keys on the field, no marker version is
 bumped, and no stored record is rewritten. A consumer reading a return that carries no `reviewTally`
@@ -188,7 +187,7 @@ SHALL treat it as **not reported**, never as a tally of zeroes.
 
 #### Scenario: Every kind returns a tally
 
-- **WHEN** the loop is driven with `kind` set to `code`, `artifact` or `brainstorm`
+- **WHEN** the loop is driven with `kind` set to `code`, `artifact`, `brainstorm` or `prompt`
 - **THEN** each run's terminal outcome carries a `reviewTally` for the reviewer that ran it
 
 #### Scenario: An absent tally is not zero
