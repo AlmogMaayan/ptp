@@ -1,0 +1,8 @@
+{
+  "kind": "archive",
+  "terminalState": "archived",
+  "timestamp": "2026-12-24T17:41:51Z",
+  "dispatch": { "model": "sonnet", "effort": "medium" },
+  "archivedTo": "openspec/changes/archive/2026-12-24-0115_01_narrow-recheck-pass",
+  "specsSynced": true
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-24T17:16:26Z",
+  "dispatch": {
+    "ptp": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "codex": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 6,
+      "accepted": 2,
+      "rejected": 2,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "b3976653449f5aca03ffaa9e71e497cb3247a3cbda2dbe20c165f65865bebd19",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "scripts/ptp-apply-role-tests.js",
+        "skills/ptp-full/SKILL.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0115_00_recut-first-narrow-rechecks/brainstorm.md",
+        "openspec/changes/0115_00_recut-first-narrow-rechecks/prompt.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/brainstorm.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/design.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/effort.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/proposal.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/specs/full-plan/spec.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/tasks.md",
+        "openspec/changes/0115_01_narrow-recheck-pass/tldr.md",
+        "openspec/changes/0115_02_recut-before-recheck/brainstorm.md",
+        "openspec/changes/0115_02_recut-before-recheck/design.md",
+        "openspec/changes/0115_02_recut-before-recheck/effort.md",
+        "openspec/changes/0115_02_recut-before-recheck/proposal.md",
+        "openspec/changes/0115_02_recut-before-recheck/specs/full-plan/spec.md",
+        "openspec/changes/0115_02_recut-before-recheck/tasks.md",
+        "openspec/changes/0115_02_recut-before-recheck/tldr.md",
+        "skills/ptp-full/references/narrow-recheck.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/full-plan/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "a9fd8674d194d34506fba224105b34d443cb6003",
+      "footprintDigest": "e70604678f2c5a7a1beb77f1b1997e93324be75f30148e36f336fb08850da4a6",
+      "trackedDigest": "a23063781151225e031a3aebb73718e580eda19cce85ccc231949e752179b5ec",
+      "untrackedDigest": "bb87dad304616b8ee642eb273430537f0251209c85fc3afe6487b86f88385542",
+      "contractDigest": "5c8c4299942779d7e81843db1e4782f4c01ea7d1a5eada21de255c7fab1df247"
+    }
+  }
+}

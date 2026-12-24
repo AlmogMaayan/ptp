@@ -358,6 +358,122 @@ const ASSERTIONS = [
     pattern: "\\| `review\\.autoRecutOnBudgetExceeded` \\| boolean \\| `true` \\|",
     why: "the key row must show the new default",
   },
+  // --- the narrow post-join recheck (0115_01) ---------------------------------------------------
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "references/narrow-recheck\\.md",
+    why: "the orchestrator must point to the file that owns the recheck",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "no recheck failed",
+    why: "the gate must also need that no recheck failed",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "findings of its full review",
+    why: "a budget halt adds the findings of the full review, not of the recheck",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "step 2e",
+    why: "commands/full-plan.md has no step 2e, so the pointer is dead",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "further .review-plan-full. pass",
+    why: "a recheck is no longer a second full review",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "recheck's, if one ran",
+    why: "a recheck no longer replaces the outcome the gate reads",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "OS temp folder",
+    why: "the plan copies must stay outside the workspace",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "either signal is missing",
+    why: "a missing signal must count as a change",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "no second reviewer",
+    why: "the recheck is one main-agent pass",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "never asks for a re-cut",
+    why: "the recheck has no size check",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "review\\.minSeverity",
+    why: "the recheck must say that the severity threshold does not apply",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "cap-reached",
+    why: "a failed recheck must mark the slice as not converged",
+  },
+  // --- size re-cuts settle before one recheck walk (0115_02) ----------------------------------
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "join → recheck → gate\\s+cycle",
+    why: "the recheck no longer repeats with each re-cut",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "re-apply this same gate",
+    why: "the children are reviewed before the walk, not gated by themselves",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "recheck walk once over the final\\s+slice set",
+    why: "one walk runs after the last re-cut",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "split counts as a change",
+    why: "a slice that depended on a split slice is rechecked",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "skips the recheck walk",
+    why: "a re-cut that stops the run skips the walk",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "## Split dependencies(?:(?!\\n## )[\\s\\S])*final\\s+replacement",
+    why: "a split dependency is compared with every final replacement",
+  },
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "## Split dependencies(?:(?!\\n## )[\\s\\S])*before its first review",
+    why: "a repointed dependency counts only after the first review",
+  },
 ];
 
 function main() {
