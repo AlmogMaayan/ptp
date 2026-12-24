@@ -1,0 +1,6 @@
+{
+  "kind": "plan-run",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T16:18:39Z",
+  "dispatch": { "model": "opus", "effort": "high" }
+}

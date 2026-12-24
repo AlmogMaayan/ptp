@@ -1,0 +1,66 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T17:05:27Z",
+  "tasksChecked": 12,
+  "tasksTotal": 12,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "dispatch": {
+    "model": "opus",
+    "effort": "medium"
+  },
+  "tests": [
+    {
+      "task": "2.1",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: narrow-recheck.md unreadable",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: narrow-recheck.md unreadable",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: narrow-recheck.md unreadable",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: step 2e and further review-plan-full pass still present, no reference pointer",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.2",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: no recheck failed missing",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "ptp-full outer session"
+    },
+    {
+      "task": "3.4",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: findings of its full review missing, recheck's, if one ran still present",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.5",
+      "exempt": "prose contract",
+      "reader": "ptp-full outer session"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "installer and changelog readers"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T17:20:31Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "dispatch": {
+    "model": "sonnet",
+    "effort": "medium"
+  },
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "apply agent"
+    },
+    {
+      "task": "2.1",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: re-apply this same gate still present",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: join/recheck/gate cycle present; walk, split and skip wording missing",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: no Split dependencies section",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "1.4",
+      "exempt": "prose contract",
+      "reader": "openspec archive"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "installer and changelog readers"
+    }
+  ]
+}

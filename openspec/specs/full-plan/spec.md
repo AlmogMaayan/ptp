@@ -52,89 +52,47 @@ On the parallel path, per-slice greenness alone SHALL NOT be treated as evidence
 mutually coherent, and the commands SHALL NOT rely on the write-disjointness condition to establish
 that coherence — that condition governs **writes** only.
 
-The reason: a plan review legitimately reads a **dependency slice's** artifacts when checking
-cross-slice consistency. On the serial path a dependent slice is always reviewed after its
-dependencies have finished being fixed, so per-slice greenness also evidenced cross-slice coherence.
-Under fan-out that ordering is gone and a member may read a dependency slice mid-edit. Nothing is
-corrupted — no member can write outside its own change folder — but the coherence evidence is lost.
+After the join and before the gate, the main agent SHALL walk the slice set in ascending change id order, one slice at a time, and give one narrow recheck to each slice that declares a changed dependency.  The walk SHALL run once, after the last size re-cut.
 
-On the **parallel** path, therefore, after joining every member and **before** applying the
-convergence gate, the command SHALL perform a **post-join cross-slice recheck**, which SHALL be
-transitive over the dependency graph rather than a single wave of immediate dependents:
+A dependency in the slice set SHALL count as changed when its review reported fixes, when the before/after comparison shows an edit, or when either signal is missing.  The signals SHALL be read from every member, non-green ones included.
 
-1. Seed a `dirty` set with every slice whose own member applied inline artifact fixes during the
-   fan-out. Each member SHALL report a per-slice **fixes-applied** signal alongside its terminal
-   state, and the join SHALL collect it. No new marker file or artifact is required for this: a
-   `review-plan-full` run already reports the per-iteration fixes-applied counts and the total
-   findings fixed that `ptp-review-loop` specifies for both of its terminal states, so the signal is
-   "that total is greater than zero" and neither `review-plan-full` nor `ptp-review-loop` is edited by
-   this change. The signal SHALL be collected from **every** member, including one that terminated
-   non-green, because a capped member may still have applied fixes before capping. If a member's
-   fixes-applied signal is missing or cannot be determined, its slice SHALL be treated as **dirty** —
-   the unknown case fails safe toward rechecking, never toward skipping.
-2. Walk the slice set **once, in ascending change id order**. For each slice that declares any
-   member of `dirty` as a dependency, run **one** additional `review-plan-full` pass over it,
-   serially. If that pass itself applies inline fixes, add that slice to `dirty` before continuing
-   the walk. The **same fail-safe rule applies to a recheck pass** as to an initial member: if a
-   recheck's fixes-applied signal is missing or cannot be determined, its slice SHALL be added to
-   `dirty` before the walk continues. The unknown case SHALL fail safe toward rechecking at **every**
-   point in the walk, not only at the seed.
-3. Apply the convergence gate over the set of slice outcomes as updated by that walk.
+A recheck that edits its slice, or that fails to run, SHALL mark that slice changed for the rest of the walk.  Every dependency points to a lower change id, so one walk reaches every dependent.
 
-A single ascending walk SHALL be sufficient to reach a fixed point, and this SHALL be relied on
-rather than an iteration cap: `0034_02` requires slice ids to be unique, strictly ascending, and free
-of forward or self dependencies, so every dependency edge points from a higher change id to a lower
-one. A fix to a slice can therefore only affect slices later in the walk, which have not been
-rechecked yet. Each slice is rechecked **at most once**, and no slice can be left stale behind the
-walk — including transitively, as in `A → B → C` where a fix to `A` causes `B`'s recheck to apply
-fixes and `C`, later in the walk, is then rechecked because `B` has entered `dirty`.
-
-Any slice still non-green after its recheck SHALL fail the gate. The **serial** path SHALL run **no**
-recheck, because its ordering already establishes the property. Eliminating the stale read at its
-source SHALL remain out of scope; `0034_01`'s reserved **dependency-wave fan-out** variant is the
-named eventual remedy, and this change SHALL NOT implement it.
+The serial path SHALL run no recheck.
 
 #### Scenario: A concurrently fixed dependency triggers a recheck of its dependents
 
 - **WHEN** slices `XXXX_01`, `XXXX_02`, and `XXXX_03` are plan-reviewed concurrently, `XXXX_03`
   declares `XXXX_01` as a dependency, and `XXXX_01`'s member applied inline fixes during the fan-out
-- **THEN** after the join and before the gate, `XXXX_03` gets one additional `review-plan-full` pass,
-  and the gate is applied over the outcomes as updated by that pass
+- **THEN** after the join and before the gate, `XXXX_03` gets one narrow recheck, and the gate reads its result
 
 #### Scenario: Drift propagates transitively through the walk
 
 - **WHEN** `XXXX_02` depends on `XXXX_01`, `XXXX_03` depends on `XXXX_02`, all three are reviewed
-  concurrently, `XXXX_01`'s member applies inline fixes, and `XXXX_02`'s recheck then applies inline
-  fixes of its own
-- **THEN** `XXXX_02` enters the dirty set and `XXXX_03` — later in the ascending walk — is rechecked
-  as well, so no slice is left stale behind the walk, and each slice is rechecked at most once
+  concurrently, `XXXX_01`'s member applies inline fixes, and `XXXX_02`'s recheck then edits its own slice
+- **THEN** `XXXX_02` counts as changed and `XXXX_03`, later in the walk, is rechecked as well
 
 #### Scenario: Drift found by the recheck fails the gate
 
-- **WHEN** the post-join recheck of a dependent slice does not reach a green terminal state
+- **WHEN** the recheck of a dependent slice leaves a mismatch open
 - **THEN** the convergence gate fails, the slice's state is reported, and `/ptp:full` does not enter
   Phase B
 
 #### Scenario: An undeterminable fixes-applied signal fails safe
 
-- **WHEN** a member returns without a usable fixes-applied signal — for example a member that failed
-  outright — and another slice declares its slice as a dependency; **AND WHEN** a **recheck** pass
-  likewise returns without a usable signal
-- **THEN** in both cases that slice is treated as dirty and its dependents later in the walk are
-  rechecked, rather than the unknown being read as "no fixes applied"
+- **WHEN** a member returns without a usable fixes-applied signal, or a recheck returns without a usable list of edits
+- **THEN** in both cases that slice counts as changed and its dependents later in the walk are rechecked
 
 #### Scenario: A capped member's fixes still seed the dirty set
 
 - **WHEN** a member terminates with `ITERATION CAP REACHED` having applied fixes before capping
-- **THEN** its slice enters the dirty set and its dependents are rechecked, even though the gate will
+- **THEN** its slice counts as changed and its dependents are rechecked, even though the gate will
   fail on that slice's own terminal state
 
 #### Scenario: No fixes means no recheck, and the serial path never rechecks
 
-- **WHEN** a parallel run's members applied no inline fixes to any slice that another slice declares
-  as a dependency; **AND WHEN** a run takes the serial path
-- **THEN** no additional pass runs in either case — in the first because there is no drift to catch,
-  in the second because the serial ordering already established cross-slice coherence
+- **WHEN** both signals show no change to any slice that another slice depends on; **AND WHEN** a run takes the serial path
+- **THEN** no recheck runs in either case
 
 #### Scenario: Default configuration keeps plan review serial
 
@@ -159,20 +117,13 @@ named eventual remedy, and this change SHALL NOT implement it.
 
 The plan-convergence gate's decision rule SHALL be identical on both the serial and the parallel
 path: the gate passes only if **every** slice in the set reached `BOTH PHASES DONE` or
-`PHASE 1 DONE — CODEX SKIPPED (mode=…)`; any slice reaching `ITERATION CAP REACHED` or
-`PHASE 2 ITERATION CAP REACHED` SHALL fail the gate. The four terminal states and the `codex.mode`
-treatment of a mode-skip as gate-success SHALL be unchanged.
+`PHASE 1 DONE — CODEX SKIPPED (mode=…)` in its full review, and no slice in the set has a failed recheck.
 
-Only the join point SHALL differ by path. On the **serial** path the command SHALL retain today's
-fail-fast behavior: it STOPs after the first non-green slice and does not plan-review any later
-slice, because fail-fast is an economy mechanism that remains both possible and free when runs are
-sequenced. On the **parallel** path the command SHALL join every member — recording a failed or
-refused member rather than dropping it — then perform the post-join cross-slice recheck required
-below, and only then apply the gate over the whole joined set, because later members have already
-started and cannot be prevented from running.
+A passed recheck SHALL NOT clear a full review that ended in any other state.
 
-In `skills/ptp-full/SKILL.md` Phase A, this gate SHALL continue to block Phase B: if any slice in the
-set is non-green, the apply phase SHALL NOT be entered under either path. The commands SHALL document
+Only the join point SHALL differ by path.  On the **serial** path the command SHALL stop after the first non-green slice and review no later slice.  On the **parallel** path it SHALL join every member, recording a failed or refused one, and apply the gate over the whole set once the recheck has run.
+
+A gate that does not pass SHALL block Phase B of `skills/ptp-full/SKILL.md` under either path. The commands SHALL document
 that the two paths therefore produce different reports for the same failing input — the parallel path
 reporting every slice and the serial path reporting up to and including the first non-green slice —
 and that this reflects the different amounts of work actually performed.
@@ -194,9 +145,14 @@ and that this reflects the different amounts of work actually performed.
 #### Scenario: A mode-skipped slice is still converged
 
 - **WHEN** a slice terminates with `PHASE 1 DONE — CODEX SKIPPED (mode=off)` while every other slice
-  reaches `BOTH PHASES DONE`
+  reaches `BOTH PHASES DONE` and no recheck failed
 - **THEN** the gate passes, the skip remains visible in the report as its own state rather than being
   collapsed into a plain both-phases label, and `/ptp:full` may enter Phase B
+
+#### Scenario: A passed recheck does not clear a capped review
+
+- **WHEN** a slice's full review ends in `ITERATION CAP REACHED` and its recheck then passes
+- **THEN** the gate still fails on that slice
 
 ### Requirement: One parallel token governs both the decompose and the review fan-out
 
@@ -300,8 +256,9 @@ single-change-fallback behavior in which step 2 runs `review-plan-full` once. Wh
 its one-line scope and its plan-review terminal state, and never collapsing
 `PHASE 1 DONE — CODEX SKIPPED (mode=…)` into a plain both-phases label. Every member failure or
 refusal SHALL appear in the report, and a run in which any member failed SHALL NOT be reported as
-successful. A parallel run's report SHALL additionally name any slice that received a post-join
-cross-slice recheck, so the extra pass is visible rather than silent.
+successful.
+
+A rechecked slice's entry SHALL show the recheck's result beside the full review's state, with each open mismatch.
 
 The two paths report different **coverage** by design, and the report SHALL make which one it is
 evident: the parallel path lists every slice in the set, while the serial fail-fast path lists only
@@ -317,6 +274,11 @@ the slices actually reviewed, up to and including the first non-green one.
 - **WHEN** one member fails outright while the others converge
 - **THEN** the joined report includes that member's failure, the gate fails, and the run is not
   reported as successful
+
+#### Scenario: A recheck result stands beside the review state
+
+- **WHEN** a slice's full review ends in `BOTH PHASES DONE` and its recheck fails
+- **THEN** its entry shows both `BOTH PHASES DONE` and the failed recheck with its reason
 
 ### Requirement: The apply phase is unchanged by the plan-phase fan-out
 
@@ -345,20 +307,16 @@ format's unknown rule, never a fabricated or zeroed table. A slice the run never
 serial fail-fast path, every slice after the first non-green one — SHALL render **no** table, the
 report's existing coverage statement remaining the record of why.
 
-A slice that received a post-join cross-slice recheck SHALL render the **key-wise sum** of its passes'
-tallies and SHALL name the number of passes, so the extra pass is visible in the tally as it already
-is in the report. The tables SHALL be byte-stable with respect to member completion order: the serial
-and parallel paths SHALL render byte-identical tables over identical joined results.
+A rechecked slice SHALL render the **key-wise sum** of that tally and each recheck's counts, or `unknown` if any is `unknown`, and SHALL name the number of passes.  Its caption SHALL carry the full review's terminal state.  The tables SHALL be byte-stable with respect to member completion order.
 
 For `/ptp:full`, the combined terminal report SHALL render the plan-phase tables under this
 requirement and SHALL defer the apply-phase tables to the `ptp-full-apply` three-bucket report,
-restating neither. No tally SHALL be read by the plan-convergence gate, whose decision rule remains
-the terminal-state rule alone.
+restating neither. No tally SHALL be read by the plan-convergence gate.
 
 #### Scenario: Serial and parallel paths render identical tables
 
 - **WHEN** the same three slices are plan-reviewed once serially and once in a fan-out, with
-  identical per-slice outcomes and tallies
+  identical per-slice outcomes and tallies and no recheck
 - **THEN** both runs render the same tables, in ascending change id order, byte-identical to each
   other
 
@@ -376,9 +334,8 @@ the terminal-state rule alone.
 
 #### Scenario: The gate ignores the tally
 
-- **WHEN** a slice reports a tally showing capped or open findings while its terminal state is green
-- **THEN** the plan-convergence gate still passes that slice on its terminal state alone, the tally
-  changing no gate decision
+- **WHEN** a slice with no failed recheck reports a tally showing capped or open findings while its terminal state is green
+- **THEN** the plan-convergence gate still passes that slice, the tally changing no gate decision
 
 ### Requirement: Auto re-cut on plan-review budget exceeded
 
@@ -386,9 +343,9 @@ The system SHALL, when `review.autoRecutOnBudgetExceeded` resolves `true` and a 
 `review-plan-full` terminal state is exactly `ARTIFACT BUDGET EXCEEDED` or `PHASE 2 ARTIFACT BUDGET
 EXCEEDED`, invoke `/ptp:plan-multiple <that-slice-id>` in re-cut mode instead of stopping the run,
 splice the returned children into the slice set at the parent's position in ascending story order,
-plan-review each child, and re-apply the plan-convergence gate over the updated set. This trigger
-SHALL NOT fire for `ITERATION CAP REACHED` or `PHASE 2 ITERATION CAP REACHED`, which SHALL continue to
-STOP the run unconditionally regardless of this setting's value.
+plan-review each child, and apply the plan-convergence gate to the updated set. This trigger
+SHALL NOT fire for `ITERATION CAP REACHED` or `PHASE 2 ITERATION CAP REACHED`, which SHALL still
+STOP the run at the gate regardless of this setting's value.
 
 This setting SHALL govern only a plan-review budget halt. A slice whose own `/ptp:plan` returns
 `NEEDS SPLIT` SHALL be re-cut by the planner trigger whatever this setting's value. An
@@ -420,16 +377,16 @@ A child produced by a split whose own `/ptp:plan` returns `NEEDS SPLIT` SHALL be
 plan-review and re-cut by the planner trigger under the same caps before any review. Only when that
 lineage stops SHALL the run fall back to stopping, reporting that child's proposed grandchild ids and
 scopes as Phase A step 1 reports a standing `NEEDS SPLIT`. Only children that were
-themselves successfully planned SHALL be plan-reviewed and folded into the re-applied gate.
+themselves successfully planned SHALL be plan-reviewed and folded into the gate.
 
 This auto-recut step SHALL run identically — same trigger, same splice rule, same caps, same fallback
 and `NEEDS SPLIT` handling, same report content — on both the serial and the parallel
-plan-convergence gate paths. When more than one non-green slice in a joined parallel set is eligible
+plan-convergence gate paths. Only its place in the order SHALL differ by path.
+When more than one non-green slice in a joined parallel set is eligible
 for auto re-cut, the auto-recut *decision* for each SHALL be evaluated serially, in ascending change
-id order, updating the running total after each one's pre-check/post-check outcome before the next is
-evaluated — fan-out SHALL govern only how the resulting children's plan reviews run, never how many
-re-cut decisions are made concurrently, so two concurrent pre-checks can never both pass against a
-stale total and jointly exceed the growth cap.
+id order, updating the running total after each one's pre-check/post-check outcome before the next.
+Fan-out SHALL govern only how the resulting children's plan reviews run, so two concurrent
+pre-checks can never both pass against a stale total and jointly exceed the growth cap.
 
 Phase B's "captured slice ids" SHALL be Phase A's final slice set: when any auto re-cut split, every
 split parent id SHALL already be replaced by its children ids in that set before Phase B is entered,
@@ -440,21 +397,22 @@ so Phase B SHALL NOT receive a deleted parent id and SHALL NOT omit a converged 
 - **WHEN** `review.autoRecutOnBudgetExceeded` resolves `true` and slice `0099_02`'s plan review
   terminates in `ARTIFACT BUDGET EXCEEDED`
 - **THEN** `/ptp:plan-multiple 0099_02` runs in re-cut mode, its children are spliced into the slice
-  set at `0099_02`'s position, each child is plan-reviewed, and the gate is re-applied over the
+  set at `0099_02`'s position, each child is plan-reviewed, and the gate is applied over the
   updated set — the run does not stop on `0099_02`'s original halt
 
 #### Scenario: The setting off preserves today's STOP
 
 - **WHEN** `review.autoRecutOnBudgetExceeded` resolves `false` and a slice's plan review terminates in
   `PHASE 2 ARTIFACT BUDGET EXCEEDED`
-- **THEN** the run STOPs after that slice exactly as before this change, recommending a manual
+- **THEN** the run STOPs at the plan-convergence gate without a re-cut, recommending a manual
   `/ptp:plan-multiple <that-slice-id>`
 
 #### Scenario: An iteration cap never triggers auto re-cut
 
 - **WHEN** `review.autoRecutOnBudgetExceeded` resolves `true` and a slice's plan review terminates in
   `ITERATION CAP REACHED`
-- **THEN** the run STOPs exactly as before this change; no `/ptp:plan-multiple` re-cut is invoked
+- **THEN** the run STOPs at the plan-convergence gate; no `/ptp:plan-multiple` re-cut is invoked for
+  that slice
 
 #### Scenario: The per-lineage depth cap falls back to stopping
 
@@ -491,7 +449,7 @@ so Phase B SHALL NOT receive a deleted parent id and SHALL NOT omit a converged 
 - **THEN** that child is excluded from plan-review and re-cut by the planner trigger while both caps
   have room, and only a stopped lineage leaves it standing, reported with its proposed grandchild ids
   and scopes; the other, successfully planned child is
-  still plan-reviewed and folded into the re-applied gate
+  still plan-reviewed and folded into the gate
 
 #### Scenario: Concurrent auto-recut candidates are decided serially, not concurrently
 
@@ -873,3 +831,122 @@ A layer without a valid JSON boolean for the key SHALL leave the previously reso
 
 - **WHEN** the global layer sets the key to `false` and the project layer sets it to the string `"true"`
 - **THEN** the resolved value is `false`
+
+### Requirement: The recheck is one narrow main-agent pass
+
+A recheck SHALL be one `ptp-run-at-model` main run at the `plan-review` target, with no second reviewer.  It SHALL look only for mismatches between the slice's plan and the current plan of its changed dependencies, using the before/after difference as a guide.
+
+It MAY make small edits to its own slice's plan files and to nothing else.  It SHALL NOT check size, ask for a re-cut, or apply `review.minSeverity`.
+
+#### Scenario: A small mismatch is fixed in place
+
+- **WHEN** a dependency's review renamed a field that the slice's plan still uses under its old name
+- **THEN** the recheck corrects the name in its own slice, leaves the dependency's files alone, and passes
+
+#### Scenario: A low-severity mismatch still counts
+
+- **WHEN** `review.minSeverity` resolves to `high` and the recheck finds a mismatch it would rate low
+- **THEN** the recheck passes only once that mismatch is fixed
+
+#### Scenario: An oversized slice does not fail the recheck
+
+- **WHEN** the only problem left in a rechecked slice is a `tasks.md` over its word budget
+- **THEN** the recheck passes and asks for no re-cut
+
+#### Scenario: Without a copy the whole plan is read
+
+- **WHEN** no copy of a dependency's plan exists
+- **THEN** the recheck reads that dependency's whole current plan
+
+### Requirement: Phase A copies each slice's plan before its first review
+
+On the parallel path the outer session SHALL copy each slice's proposal, design, tasks and spec deltas to an OS temp folder outside the workspace before that slice's first review.  Children of a re-cut SHALL be copied too.  A failed copy SHALL NOT stop the run.
+
+#### Scenario: An edit without a counted fix is still seen
+
+- **WHEN** a dependency's review trims `tasks.md` for size and reports zero fixes
+- **THEN** the comparison shows the edit and the slices that depend on it are rechecked
+
+#### Scenario: A failed copy leads to a recheck
+
+- **WHEN** a dependency's plan could not be copied and its review reported zero fixes
+- **THEN** that dependency counts as changed and the run goes on
+
+### Requirement: A failed recheck marks its slice as not converged
+
+A recheck SHALL pass only when no mismatch is left and `openspec validate <id> --strict` is clean.  A recheck that fails to run SHALL count as failed.
+
+After a failed recheck the outer session SHALL set the slice's `stages/plan.json` to `cap-reached`.  The report's `/ptp:full-apply` advice SHALL leave out that slice and every slice that depends on it, directly or not.
+
+Whether a slice may be re-cut for size SHALL be read from its full review state only.
+
+#### Scenario: A failed recheck changes the marker
+
+- **WHEN** a slice's full review wrote `converged` and its recheck then leaves a mismatch open
+- **THEN** `stages/plan.json` holds `cap-reached`, written with the atomic marker protocol, and keeps the full review's `reviewers` and `iterations`
+
+#### Scenario: A failed recheck never triggers a re-cut
+
+- **WHEN** a slice's full review is green and its recheck fails
+- **THEN** the slice is not re-cut, Phase B is not entered, and the `/ptp:full-apply` advice names neither the slice nor its dependents
+
+#### Scenario: A passed recheck leaves a size halt eligible
+
+- **WHEN** a slice's full review ends in `ARTIFACT BUDGET EXCEEDED` and `review.autoRecutOnBudgetExceeded` resolves `true`
+- **THEN** its re-cut is offered before the walk
+- **AND** when a guard or cap stops that re-cut, a passed recheck clears nothing and starts no re-cut
+
+### Requirement: Size re-cuts settle before one recheck walk
+
+On the parallel path, Phase A SHALL finish every budget-trigger re-cut and review the children before one recheck walk over the final slice set, then apply the gate.  No slice SHALL be rechecked twice.
+
+A budget split SHALL count as a change: the walk SHALL recheck every slice whose dependency it repointed, against the final replacement slices.  A slice with no plan SHALL NOT be rechecked.
+
+A gate that must fail SHALL NOT skip the walk.  A re-cut that stops the run SHALL skip it.
+
+#### Scenario: Re-cuts come before the walk
+
+- **WHEN** a parallel run joins its first reviews, `0099_01` halted on size and may be re-cut, `0099_02`'s review applied fixes, and `0099_03` depends on `0099_02`
+- **THEN** `0099_01` is re-cut and its children are planned and reviewed before `0099_03` is rechecked
+- **AND** `0099_03` is rechecked once, and the gate follows
+
+#### Scenario: A child that halts on size is re-cut before the walk
+
+- **WHEN** child `0099_01_02` of a budget re-cut also halts on size, and may be re-cut
+- **THEN** `0099_01_02` is re-cut and its children are reviewed before the walk starts
+
+#### Scenario: A split whose reviews fixed nothing still triggers the recheck
+
+- **WHEN** `0099_01` is split into `0099_01_01` and `0099_01_02`, neither child's review applied a fix, and `0099_02` depended on `0099_01`
+- **THEN** `0099_02` is rechecked against the current plans of both children
+
+#### Scenario: A replacement without a plan is left out
+
+- **WHEN** `0099_02` depended on the split `0099_01`, and a child of `0099_01` stopped at `NEEDS SPLIT` with no plan
+- **THEN** `0099_02` is rechecked against the replacements that have a plan, and the gate fails
+- **AND** when no replacement has a plan, the recheck of `0099_02` counts as failed
+
+#### Scenario: Two splits in one lineage give one recheck
+
+- **WHEN** `0099_01` is split, its last child `0099_01_02` is split again, and `0099_02` was reviewed when it depended on `0099_01`
+- **THEN** `0099_02` is rechecked once, against `0099_01_01` and the children of `0099_01_02`
+
+#### Scenario: A gate that must fail does not skip the walk
+
+- **WHEN** `0099_04` depends on a changed slice, and another slice's lineage was stopped by a guard or cap, or hit an iteration cap, or halted on size while `review.autoRecutOnBudgetExceeded` is `false`
+- **THEN** `0099_04` is still rechecked, and the gate then fails
+
+#### Scenario: One capped slice does not stop another slice's re-cut
+
+- **WHEN** `0099_01` ends in `ITERATION CAP REACHED`, `0099_02` halts on size, and its re-cut is allowed
+- **THEN** `0099_02` is still re-cut
+
+#### Scenario: A re-cut that stops the run skips the walk
+
+- **WHEN** a budget-trigger re-cut reports a refusal, a failed or cross-reference-unverified member, or its implementation-already-started STOP
+- **THEN** the run STOPs there with no recheck walk
+
+#### Scenario: The serial path keeps its order
+
+- **WHEN** a slice halts on size on the serial path and is re-cut
+- **THEN** its children are reviewed before any later original slice, and no walk runs
