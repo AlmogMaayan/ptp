@@ -1,0 +1,8 @@
+{
+  "kind": "archive",
+  "terminalState": "archived",
+  "timestamp": "2026-12-24T10:32:54Z",
+  "dispatch": { "model": "sonnet", "effort": "medium" },
+  "archivedTo": "openspec/changes/archive/2026-12-24-0114_04_recut-carries-open-findings",
+  "specsSynced": true
+}

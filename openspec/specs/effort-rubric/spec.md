@@ -517,3 +517,88 @@ irrespective of `roles.main`.
   runs
 - **THEN** each run resolves the config afresh and writes the then-current concrete model, storing no
   tier label for a consumer to resolve later
+
+### Requirement: The planning-stage rubric scores a run before tasks exist
+
+`commands/effort.md` SHALL state a *Planning-stage rubric* in its own section, and no other file SHALL copy it.  It SHALL read only text that exists before the run.  It SHALL weigh subject risk, reach and how much is undecided.
+
+An unclear signal SHALL give `opus.high`.  When every signal is clear, high subject risk together with another high signal SHALL give `opus.xhigh`.  No result SHALL be below the stage's floor or use `haiku` or `fable`.
+
+#### Scenario: An unclear signal gives opus.high
+
+- **WHEN** the text does not show how far the work reaches
+- **THEN** the result is `opus.high`
+
+#### Scenario: A risky and open request reaches opus.xhigh
+
+- **WHEN** the text asks for a permission change that several features rely on, and all three signals are clear
+- **THEN** the result is `opus.xhigh`
+
+### Requirement: The prompt stage scores the request
+
+For the prompt stage, the scored text SHALL be the token-stripped request.  On a fix turn it SHALL be the correction and the held understanding, scored as one task.  The floor SHALL be `sonnet.medium`.
+
+#### Scenario: A small clear request gets the floor
+
+- **WHEN** the request is a settled wording fix in one place
+- **THEN** the result is `sonnet.medium`
+
+#### Scenario: A small correction to a risky request stays high
+
+- **WHEN** a correction renames one label, and the held understanding is a clear data migration
+- **THEN** subject risk reads high, and the result is at least `opus.high`
+
+### Requirement: The brainstorm stage scores the slice or the request
+
+For the brainstorm stage of the *Planning-stage rubric*, the scored text SHALL be a decompose slice's scope and dependency notes, else the token-stripped request plus the `prompt.md` and `analysis.md` that the epic-level file lookup finds.  A `brainstorm.md` SHALL NOT be scored, an epic container's included.  The floor SHALL be `sonnet.high`.
+
+#### Scenario: A small settled task lands on the floor
+
+- **WHEN** the request is a low-risk change in one place with nothing left to decide
+- **THEN** the score is `sonnet.high`
+
+#### Scenario: A story id does not score its epic's brainstorm
+
+- **WHEN** `/ptp:brainstorm 0091_02_add-import` runs with no request text, and the epic container holds only `brainstorm.md`
+- **THEN** that file is not scored, the signals are unclear, and the score is `opus.high`
+
+#### Scenario: Container context files are scored
+
+- **WHEN** a story id is given and only its epic container holds `prompt.md`
+- **THEN** that `prompt.md` is scored together with the request
+
+### Requirement: The plan stage scores the run's decision source
+
+For the plan stage of the *Planning-stage rubric*, the scored text SHALL be the `brainstorm.md` that *Preconditions* of `commands/plan.md` makes the run's decision source, wherever it sits.  Without one, a `/ptp:plan-multiple` member SHALL be scored on its slice's scope and dependency notes, and any other run on the brainstorm stage's text.
+
+For a story id, the epic container's `brainstorm.md` SHALL NOT be scored.  The floor SHALL be `sonnet.high`.
+
+#### Scenario: A brainstormed story is scored on its own file
+
+- **WHEN** `/ptp:plan 0120_02_x` runs and that folder holds `brainstorm.md`
+- **THEN** that file is the scored text
+
+#### Scenario: A file moved by a re-cut is scored
+
+- **WHEN** a re-cut moved the parent's `brainstorm.md` into the first child's folder
+- **THEN** the first child's member is scored on that file
+
+#### Scenario: A container id is scored on the container's file
+
+- **WHEN** `/ptp:plan 0120_00_x` runs and that container holds `brainstorm.md`
+- **THEN** the container's file is scored in place
+
+#### Scenario: A general brainstorm is scored before the copy
+
+- **WHEN** the run would copy a file from `openspec/brainstorms/` as its decision source
+- **THEN** that general file is the scored text
+
+#### Scenario: A split member is scored on its slice
+
+- **WHEN** a member's folder holds no `brainstorm.md` and the epic container does
+- **THEN** the slice's scope and dependency notes are scored, and the container's file is not
+
+#### Scenario: A run with nothing to plan from uses the brainstorm inputs
+
+- **WHEN** `/ptp:plan` gets a raw request and no decision source exists
+- **THEN** the token-stripped request is scored, with any `prompt.md` and `analysis.md` the epic-level lookup finds

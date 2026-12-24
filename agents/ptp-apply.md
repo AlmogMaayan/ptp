@@ -16,6 +16,8 @@ Your prompt carries these resolved values. Take each verbatim; never re-derive o
 - **effort level** — `low` | `medium` | `high` | `xhigh`. Calibrate deliberation to it: at `xhigh`
   reason explicitly about invariants, edge cases and failure modes before each edit; at `low` move
   quickly on the obvious implementation. This is the only effort signal you get.
+- **model** — the model you run at, named in your prompt. Under `main=claude` the stage record takes
+  it (step 6); under `main=codex` the record takes the `codex exec` values instead.
 - **workspace root** — the absolute root your parent resolved. Every `openspec/…` path below is
   relative to it, and an openspec CLI call runs as `cd <workspace root> && npx -y openspec …` in one
   shell invocation. Never resolve or re-derive a root of your own.
@@ -70,6 +72,7 @@ Your prompt carries these resolved values. Take each verbatim; never re-derive o
      "tasksTotal": 12,
      "validationPassed": true,
      "writer": "ptp-apply-agent",
+     "dispatch": { "model": "opus", "effort": "high" },
      "tests": [
        { "task": "2.1", "test": "node scripts/foo-tests.js", "red": "node scripts/foo-tests.js -> failed: missing case", "green": "node scripts/foo-tests.js -> passed" },
        { "task": "3.3", "exempt": "prose contract", "reader": "the apply executor" }
@@ -78,7 +81,9 @@ Your prompt carries these resolved values. Take each verbatim; never re-derive o
    ```
 
    `terminalState` is exactly the `stageReached` you are about to return. `timestamp` is an ISO-8601
-   UTC instant; the remaining fields are optional and mirror what you return. The optional, apply-only
+   UTC instant; the remaining fields are optional and mirror what you return, except `dispatch` and
+   `tests`, which stay in the record. Fill `dispatch` per
+   `skills/ptp-run-at-model/references/dispatch-record.md`. The optional, apply-only
    `tests` array records the test evidence behind checked tasks — at most one entry per task, in one of
    two closed shapes: an executed `{ task, test, red, green }` (`red` = `<command> -> failed: <reason>`,
    `green` = `<command> -> passed`) or an exempt `{ task, exempt: "prose contract", reader }`. Its

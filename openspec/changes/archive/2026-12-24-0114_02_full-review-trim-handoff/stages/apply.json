@@ -1,0 +1,45 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T09:47:51Z",
+  "tasksChecked": 9,
+  "tasksTotal": 9,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "2.1",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: review-plan-full lacked the already-trimmed input",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: review-plan-full lacked the size-halt items",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: ptp-review-brainstorm-full assertions r12 to r14",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: ptp-brainstorm-full size-halt assertions",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "the ptp-full orchestrator"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "plugin installers"
+    }
+  ]
+}

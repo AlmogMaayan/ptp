@@ -1,7 +1,7 @@
 # Bounded review — the acceptance bar, removal-first fixes, and the size-budget halt
 
 Loaded by `skills/ptp-review-loop/SKILL.md` when dispatching a review pass, rejecting a finding,
-carrying out a fix, or applying step (h)'s budget check. It states the detail behind the short rules
+carrying out a fix, applying step (h)'s budget check, or returning `openFindings`. It states the detail behind the short rules
 in that file and introduces no loop behavior that file does not name.
 
 ## Why a bar exists
@@ -44,19 +44,22 @@ is the target shape rather than an accident.
 Neither rule licenses dropping content a defect depends on. Removal that loses a normative fact is a
 new defect, not a fix.
 
+A size trim (`size-repair.md`) follows these rules too.
+
 ## The size measurement and the halt (step (h))
 
 For `kind` ∈ {`artifact`, `brainstorm`}, measure after the fix pass and append one
 `artifact_sizes` entry for the iteration: the word count of each artifact this `kind` owns, counted
 as the compact artifact contract defines a word (`skills/ptp-artifact-contract/SKILL.md`), with the
-spec deltas counted as their sum. Then apply, in order:
+spec deltas counted as their sum. An artifact breaches when either holds:
 
 1. **Any artifact over its keyed budget** — the budgets, their config keys, and their resolution are
-   the artifact contract's, restated nowhere here — → halt.
+   the artifact contract's, restated nowhere here.
 2. **Any artifact strictly larger than in each of the previous two entries** (three consecutive
-   growing rounds) → halt.
+   growing rounds).
 
-Either halt **replaces** the next iteration. `kind = code` and `kind = prompt` measure nothing and
+A breach goes to the size repair in `size-repair.md` before any halt. That file says when the run halts
+with no trim. A halt **replaces** the next iteration. `kind = code` and `kind = prompt` measure nothing and
 can never halt this way: they edit source or passed text, not budgeted artifacts.
 
 ## `ARTIFACT BUDGET EXCEEDED` — the report and the marker
@@ -64,12 +67,19 @@ can never halt this way: they edit source or passed text, not budgeted artifacts
 Report:
 
 1. **Tally table** (`deferMarker=false`), per `references/review-tally-table.md`.
-2. **Which condition fired** — over-budget, or three-round growth — naming the artifact.
-3. **The `artifact_sizes` series**, one row per iteration, so the growth is visible.
-4. **Open findings**, **Rejected / carry-over set**, **Below threshold**, and the **Per-iteration
-   summary table**, each exactly as `ITERATION CAP REACHED` renders them.
+2. **Which condition fired** — over-budget, or three-round growth — naming the artifact. When the extra
+   review ran or its call failed, name the extra review and its open items as the reason.
+3. **The `artifact_sizes` series**, one row per iteration, so the growth is visible, then the trim lines
+   of `size-repair.md` when a trim ran.
+4. **Open findings**, printing `openFindings`, then the **Rejected / carry-over set**, **Below
+   threshold**, and the **Per-iteration summary table**, each exactly as `ITERATION CAP REACHED`
+   renders them.
 5. Explicit statement: "Do not archive. Do not run `/ptp:apply`. This change is too large to review
    within budget — split it and re-plan."
+
+Finalize `fixed` and `capped` (`review-cycle-tally.md`) and `openFindings` before item 1's table is
+printed. Both `deferMarker` modes return `reviewTally`, `openFindings` and
+`trimmedDocuments` (`size-repair.md`).
 
 **Marker write.** Identical to `ITERATION CAP REACHED`'s, with `terminalState: "cap-reached"` and
 `iterations` = the iteration reached. The marker's `terminalState` domain stays the **two** values it
@@ -78,3 +88,17 @@ and in the terminal outcome returned to an orchestrator — the same choice the 
 state already makes. Under `deferMarker = true` the write is deferred exactly as at the other
 terminal states, and the returned outcome carries `terminalState = budget-exceeded` so the
 orchestrator can tell the two halts apart.
+
+## `openFindings`
+
+For `kind` ∈ {`artifact`, `brainstorm`}, the terminal outcome carries `openFindings` at every terminal state, in both `deferMarker` modes.
+
+Each item has `severity`, `location`, `description` and `suggestedFix`, copied from the review finding. The mark `(fixed, not checked)` is added at the end of `description`. A failed verify has only a `description`, `verify failed: <result>`, and so does a failed extra review call, `review failed: <result>`.
+
+| End of the run | Items |
+|---|---|
+| `DONE` | none, an empty list |
+| after a final-pass fix check | what the check left open |
+| no fix check ran, not `DONE` | from the last completed pass: confirmed in-scope findings not fixed, a failed verify, and the marked fixes; plus a failed extra review call |
+
+A below-threshold finding is never an item. A missing field means "not reported", never "nothing open". The list is returned to the caller and never enters the stage marker. The tally does not read it.

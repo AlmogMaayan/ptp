@@ -1,0 +1,41 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T09:17:42Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "2.1",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: seven size-repair ids, references/size-repair.md does not exist",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: size-repair-growth-route",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: size-repair-fix-check",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.4",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: size-repair-cycle",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: size-repair-pointer",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    }
+  ]
+}

@@ -1124,7 +1124,7 @@ value — so that writing a value into a target that does not carry it is a writ
 ### Requirement: review.autoRecutOnBudgetExceeded configuration key
 
 The system SHALL provide a boolean configuration key `review.autoRecutOnBudgetExceeded`, defaulting
-to `false`, editable through `/ptp:config`'s registry using the same layered write contract as every
+to `true`, editable through `/ptp:config`'s registry using the same layered write contract as every
 other parameter (target selection, safe merge-write, preservation of sibling keys under the shared
 `review` parent). The editor SHALL write only a JSON boolean (`true` or `false`), never a string, and
 SHALL STOP without overwriting when the `review` parent key is present but is not a JSON object.
@@ -1139,6 +1139,11 @@ SHALL STOP without overwriting when the `review` parent key is present but is no
 
 - **WHEN** the target file's `review` key is present but is not a JSON object (e.g. `"review": "x"`)
 - **THEN** the command STOPs, reports the malformed parent, and does not overwrite the file
+
+#### Scenario: The menu and the unset display show the new default
+
+- **WHEN** the user picks this key in `/ptp:config` and the target file does not set it
+- **THEN** the current value reads `unset (default: true)`, and `on (true)` is the option marked as the default
 
 ### Requirement: The top-level tdd configuration key
 
@@ -1310,10 +1315,10 @@ The `/ptp:config` parameter registry SHALL carry ten `string`-kind parameters, o
 one Codex entry for each of the families `analyze`, `prompt`, `brainstorm`, `plan-review` and
 `apply-review`:
 
-- `models.<family>` at `["models","<family>"]`, default `opus.high`.
+- `models.<family>` at `["models","<family>"]`, default `opus.high`, shown as `scored per task` for `prompt` and `brainstorm`.
 - `codex.<family>` at `["codex","<family>"]`, default `gpt-6-astra--high`.
 
-Each entry SHALL appear in the parameter menu by its label, without changing the control flow, and
+Each entry SHALL appear in the parameter menu by its label and
 SHALL be settable in the User, Project and Workspace targets under the existing target rules.
 
 The editor SHALL trim the input and validate it by reference, never by a copied or altered rule:
@@ -1329,8 +1334,7 @@ as a JSON string.
 The `models` parent SHALL follow the existing parent rules.  When `models` is present but is not a
 JSON object, the command SHALL STOP without overwriting.  When absent, it SHALL be created as an
 empty object on write.  A `codex.<family>` entry SHALL fall under the existing `codex` parent rule.
-Writing one SHALL preserve every sibling `codex` member, including the `judgment` and `mechanical`
-objects.
+Writing one SHALL preserve every sibling `codex` member.
 
 The skill SHALL define each family's commands:
 
@@ -1374,6 +1378,16 @@ At selection, the editor SHALL state that a `models.<family>` entry is read by t
 
 - **WHEN** `codex.brainstorm` is absent from the selected target
 - **THEN** the current value displays as `unset (default: "gpt-6-astra--high")`
+
+#### Scenario: An unset prompt entry shows that the target is scored
+
+- **WHEN** `models.prompt` is absent from the selected target
+- **THEN** the current value displays as `unset (default: "scored per task")`, and that text is never written
+
+#### Scenario: An unset brainstorm entry shows that the target is scored
+
+- **WHEN** `models.brainstorm` is absent from the selected target
+- **THEN** the current value displays as `unset (default: "scored per task")`, and that text is never written
 
 ### Requirement: The config editor does not call the Codex family entries unread
 
@@ -1439,7 +1453,7 @@ Validity SHALL be owned by `ptp-change-selector` §4, and `ptp-workspace`'s *Thi
 
 ### Requirement: The top-level learning-mode configuration key
 
-The `ptp-config` registry SHALL carry `learning-mode` as entry 35, directly after `epic-id-generator`.  It SHALL be a **top-level** key at JSON path `["learning-mode"]`, label "Learning mode", kind `enum`, with values in the menu order `off`, `learn-only`, `learn-and-suggest`, `learn-and-use`, and default `off`.  The parameter-menu prose SHALL state that the registry holds thirty-five entries, and the step-2 menu SHALL list it as line 35.
+The `ptp-config` registry SHALL carry `learning-mode` as entry 35, directly after `epic-id-generator`.  It SHALL be a **top-level** key at JSON path `["learning-mode"]`, label "Learning mode", kind `enum`, with values in the menu order `off`, `learn-only`, `learn-and-suggest`, `learn-and-use`, and default `off`.  The parameter-menu prose SHALL state that the registry holds thirty-six entries, and the step-2 menu SHALL list it as line 35.
 
 It SHALL have no parent object.  The editor SHALL add no parent-shape STOP rule and no parent-creation clause for it, and the step-5 list of top-level keys SHALL name it.
 
@@ -1522,3 +1536,28 @@ The editor SHALL STOP without overwriting when the `plan` parent is present but 
 
 - **WHEN** the target file holds `"plan": "x"` or `"plan": null`
 - **THEN** the command STOPs, reports the malformed parent, and does not overwrite the file
+
+### Requirement: The parameter registry carries the plan model entry
+
+The `ptp-config` registry SHALL carry `models.plan` at `["models","plan"]` as entry 36, directly after `learning-mode`.  Its label SHALL be "Claude model for planning runs" and its kind `string`.
+
+It SHALL follow the grammar and parent-shape rules of every `models.*` entry.  It SHALL NOT be a command family and SHALL have no `codex.*` twin.  The editor SHALL cite `family-default-target.md` as the rule that reads it.
+
+#### Scenario: A valid plan model is written
+
+- **WHEN** the user selects `models.plan` and enters `sonnet.high`
+- **THEN** the target file holds `"models": { "plan": "sonnet.high" }` and sibling members are preserved
+
+#### Scenario: An invalid plan model is refused
+
+- **WHEN** the user enters `opus` for `models.plan`
+- **THEN** the editor rejects it, re-prompts, and writes nothing
+
+### Requirement: The editor shows the built-in default of models.plan
+
+The registry default of `models.plan` SHALL be the display text `scored per task`, because the built-in plan target is a score.  The README key table SHALL show the same text.  It SHALL never be written to a config file.
+
+#### Scenario: An unset plan model shows the default
+
+- **WHEN** the target file has no `models.plan`
+- **THEN** the current value displays as `unset (default: "scored per task")`

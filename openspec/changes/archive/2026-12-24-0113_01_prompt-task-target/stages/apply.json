@@ -1,0 +1,72 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-23T12:40:50Z",
+  "tasksChecked": 13,
+  "tasksTotal": 13,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.4",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: scored-skill, SKILL.md does not say a target scored per task is not a downgrade",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.5",
+      "exempt": "prose contract",
+      "reader": "model-dispatch readers"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-draft readers"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-new readers"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "ptp-prompt-full readers"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "config users"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "README readers"
+    }
+  ]
+}

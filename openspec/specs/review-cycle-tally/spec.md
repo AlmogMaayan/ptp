@@ -53,7 +53,7 @@ already performs, so that no disposition requires a new measurement:
    This SHALL NOT be read as step (d)'s `REJECTED (carry-over)` test, which matches only findings
    already in `rejected_findings`: a fixed finding that recurs arrives as a fresh candidate at
    step (e), never as a carry-over.
-5. **capped** — in-scope confirmed findings still open when the run ends at `ITERATION CAP REACHED`.
+5. **capped** — in-scope confirmed findings still open when the run ends in any state but `DONE`.
 
 Two reconciling counters SHALL be recorded beside the five: **belowThreshold**, the size of the step
 (c2) below-threshold bucket, and **droppedManual**, the count of findings dropped by the step (c1)
@@ -70,7 +70,7 @@ findings across the run: a finding raised again by a later iteration's pass — 
 marks `REJECTED (carry-over)` — increments `found` and its disposition counter again in that
 iteration.
 
-**capped** SHALL be a terminal quantity, computed once at `ITERATION CAP REACHED` from the findings left open by the final-pass fix check, or by the last completed review pass on step (a)'s backstop.  It SHALL be `0` at the `DONE` terminal state, which is reached only when an iteration confirmed zero in-scope findings or the final-pass fix check left nothing open.  The fix check SHALL add nothing to the per-iteration counters.
+**capped** SHALL be a terminal quantity, computed once at the terminal state from the confirmed findings the final-pass fix check left open, or those the last completed pass left open when no check ran.  It SHALL NOT be derived from the fixed candidates, and SHALL NOT count a failed verify.  It SHALL be `0` at `DONE`.  The fix check SHALL add nothing to the per-iteration counters.
 
 #### Scenario: A below-threshold finding is not a rejection
 
@@ -107,12 +107,22 @@ iteration.
 - **WHEN** a loop run reaches `ITERATION CAP REACHED` with two in-scope confirmed findings left open by the final-pass fix check
 - **THEN** its `capped` counter is `2`
 
+#### Scenario: A size halt counts only what is still open
+
+- **WHEN** a pass confirms three in-scope findings and fixes two, and a size breach then halts the run at `ARTIFACT BUDGET EXCEEDED`
+- **THEN** `fixed` is `2` and `capped` is `1`
+
+#### Scenario: A failed verify is not capped
+
+- **WHEN** a run ends in a state other than `DONE` with one confirmed finding open and a failed verify
+- **THEN** its `capped` counter is `1`
+
 ### Requirement: The loop accumulates a per-run reviewTally keyed by reviewer
 
 `ptp-review-loop` SHALL maintain a per-run `reviewTally`, an object keyed by reviewer (`ptp` or
 `codex`), each key holding the cycle count and the seven counters above. It SHALL be initialized
 empty at the start of a loop run, and its `capped` counter SHALL be set once at the
-`ITERATION CAP REACHED` terminal state.
+terminal state, to `0` at `DONE`.
 
 The **per-iteration counters** — `cycles`, `found`, `droppedManual`, `belowThreshold`, `rejected` and
 `accepted` — SHALL be accumulated **exactly once per iteration, at the point that iteration ends**:
@@ -125,7 +135,7 @@ the converging iteration's cycle together with its `found`, `droppedManual`, `be
 
 The two **terminal counters** are `fixed` and `capped`: neither is accumulated per iteration, and
 both SHALL be computed once at the terminal state — `fixed` from the retained fixed-candidate set,
-`capped` at `ITERATION CAP REACHED` only. Alongside `rejected_findings`, the loop SHALL therefore
+`capped` from the findings still open. Alongside `rejected_findings`, the loop SHALL therefore
 hold the retained fixed-candidate keys as in-conversation state for the duration of the run.
 
 `reviewTally` SHALL sit **alongside** `per_iteration_summary`, never replacing it: the per-iteration
@@ -168,7 +178,7 @@ returns by key-wise addition without a mapping table.
 
 ### Requirement: The terminal outcome returns reviewTally in both marker modes
 
-At both terminal states — `DONE` and `ITERATION CAP REACHED` — `ptp-review-loop` SHALL return
+At every terminal state, `ARTIFACT BUDGET EXCEEDED` included, `ptp-review-loop` SHALL return
 `reviewTally` in its terminal outcome, beside `terminalState`, `reviewer`, `iterations` and
 `minSeverity` — the singular `reviewer` the loop's terminal outcome already carries, not the
 `reviewers` array of the review-convergence marker. This SHALL hold identically in the standalone `deferMarker = false` mode and in the
@@ -194,6 +204,11 @@ SHALL treat it as **not reported**, never as a tally of zeroes.
 
 - **WHEN** a consumer receives a terminal outcome carrying no `reviewTally` field
 - **THEN** it reports the tally as not reported rather than rendering zeroes
+
+#### Scenario: A size halt returns its tally
+
+- **WHEN** a run halts at `ARTIFACT BUDGET EXCEEDED`, with `deferMarker` set to `true` or `false`
+- **THEN** its terminal outcome carries `reviewTally` with every counter, `fixed` and `capped` included
 
 ### Requirement: The tally decides nothing and needs no external record
 

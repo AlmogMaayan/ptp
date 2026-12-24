@@ -82,7 +82,7 @@ parameters = [
     label:    "Auto re-cut on plan-review budget halt",
     jsonPath: ["review", "autoRecutOnBudgetExceeded"],
     kind:     "boolean",
-    default:  false
+    default:  true
   },
   {
     key:      "plan.recutOpusSlices",
@@ -227,14 +227,14 @@ parameters = [
     label:    "Claude model for prompt commands",
     jsonPath: ["models", "prompt"],
     kind:     "string",
-    default:  "opus.high"
+    default:  "scored per task"
   },
   {
     key:      "models.brainstorm",
     label:    "Claude model for brainstorm commands",
     jsonPath: ["models", "brainstorm"],
     kind:     "string",
-    default:  "opus.high"
+    default:  "scored per task"
   },
   {
     key:      "models.plan-review",
@@ -326,11 +326,18 @@ parameters = [
       { value: "learn-and-use",     desc: "Record insights and apply them" }
     ],
     default: "off"
+  },
+  {
+    key:      "models.plan",
+    label:    "Claude model for planning runs",
+    jsonPath: ["models", "plan"],
+    kind:     "string",
+    default:  "scored per task"
   }
 ]
 ```
 
-**Parameter menu:** The registry currently holds thirty-five entries. Step 2 builds an `AskUserQuestion`
+**Parameter menu:** The registry currently holds thirty-six entries. Step 2 builds an `AskUserQuestion`
 menu from each entry's `label` value and presents it to the user. The flow is data-driven: adding
 a new entry to the registry automatically adds it to the menu with no further edits to this flow.
 
@@ -419,6 +426,7 @@ Build an `AskUserQuestion` menu from the registry entries' `label` values:
 33. **Run the brainstorm scout** (`brainstorm.scout`)
 34. **Epic id generator** (`epic-id-generator`)
 35. **Learning mode** (`learning-mode`)
+36. **Claude model for planning runs** (`models.plan`)
 
 Use the selected entry's `jsonPath`, `kind`, `values` (for enum entries), and `default` for the
 remaining steps. This is data-driven off the registry — adding a parameter requires only a new
@@ -485,7 +493,7 @@ turns one invocation into several writes. The idempotency/no-op report, the `wri
        or `{"review":null}`), STOP.
      - For `plan.recutOpusSlices`: if `plan` exists but is not an object (e.g. `{"plan":"x"}` or
        `{"plan":null}`), STOP.
-     - For `models.<family>` or `models.brainstorm-scout` (every `models.*` entry): if `models` exists but is not an object (e.g.
+     - For `models.<family>`, `models.brainstorm-scout` or `models.plan` (every `models.*` entry): if `models` exists but is not an object (e.g.
        `{"models":"opus.high"}` or `{"models":null}`), STOP.
      - For `roles.main`: if `roles` exists but is not an object (e.g. `{"roles":"claude"}` or
        `{"roles":null}`), STOP.
@@ -594,8 +602,8 @@ convergence. At the default `low` every severity is in scope, so review behavior
 Use `AskUserQuestion` to offer exactly two options:
 
 1. **`on (true)`** — Auto re-cut the offending slice instead of stopping the whole `/ptp:full` (or
-   `/ptp:full-plan`) run
-2. **`off (false)`** — Stop the run and report, exactly as today (default)
+   `/ptp:full-plan`) run (default)
+2. **`off (false)`** — Stop the run and report
 
 These are the only options. **Never write a value that is not a JSON boolean.** The value written to
 the file is the literal JSON boolean `true` or `false` — never the string `"true"`/`"false"`. This is
@@ -721,10 +729,11 @@ non-empty, non-whitespace-only string is in hand.
 
 #### kind = `string` (e.g. every `models.*` entry, `codex.<family>`)
 
-Prompt the user for a free-text value (show the entry's `default`, `opus.high` or `gpt-6-astra--high`). Trim
+Prompt the user for a free-text value (show the entry's `default`: `opus.high`, `scored per task` or
+`gpt-6-astra--high`). Trim
 it, then validate the bare value with no prefix, by reference and never by a copied rule:
 
-- **`models.<family>`** must satisfy the `model:` token grammar and validation in the `model:` section
+- **`models.<family>`** and **`models.plan`** must satisfy the `model:` token grammar and validation in the `model:` section
   of `skills/ptp-run-at-model/SKILL.md` (for example `sonnet.medium`; `opus`, `gpt.high`, `opus.max`
   and `model:opus.high` are invalid).
 - **`codex.<family>`** must satisfy the grammar and validation in
@@ -748,8 +757,10 @@ State plainly at the point of selection, by key:
 - **`models.<family>`** is read by that family's commands: the rule that reads it (resolution order,
   per-layer validity, `main=codex` no-op) is `skills/ptp-run-at-model/references/family-default-target.md`,
   cited and not restated here; the review step inside `/ptp:full-apply` reads `models.apply-review` by
-  `skills/ptp-full-apply/SKILL.md` step 2.
+  `skills/ptp-full-apply/SKILL.md` step 2. For `models.prompt`, `models.brainstorm` and `models.plan`, the shown default `scored per task`
+  describes the unset behavior and is never written.
 - **`models.brainstorm-scout`** is not a command family and has no `codex.*` twin: the scout pre-step in `skills/ptp-run-at-model/references/scout-prestep.md` reads it (a valid `model:` token, else `sonnet.medium`).
+- **`models.plan`** is not a command family and has no `codex.*` twin: `/ptp:plan` and `/ptp:plan-multiple` read it for their planning runs, by `skills/ptp-run-at-model/references/family-default-target.md` § *Plan target*, cited and not restated here.
 - **`codex.<family>`** is read by the Codex lookup chain that `ptp-codex-mode` owns (family entry,
   then `codex.judgment.*`, then flat `codex.*`, then `gpt-6-astra--high`), cited and not restated here: it
   sets the Codex model and effort for that family's read-only Codex reviews and, under
@@ -917,7 +928,7 @@ With the resolved path, the base JSON object (from step 3), and the chosen value
 2. **Set the target path:** in the base JSON object, navigate the selected entry's `jsonPath`:
    - If the parent key is absent from the root, create it as an empty object `{}`.
      For `codex.mode`, `codex.model`, `codex.reasoningEffort`, or any `codex.<family>`: create `codex` as `{}`; for
-     any `models.<family>`: create `models` as `{}`; for
+     any `models.<family>` or `models.plan`: create `models` as `{}`; for
      `review.maxIterations` or `review.minSeverity`: create `review` as `{}`; for `plan.recutOpusSlices`: create `plan` as `{}`; for `roles.main`:
      create `roles` as `{}`; for
      `parallel.mode` or `parallel.maxConcurrency`: create `parallel` as
@@ -967,9 +978,9 @@ Examples:
 | Target file valid JSON with other keys | Merge; preserve all other keys. |
 | Target file present but invalid JSON | STOP, report parse failure, do **not** overwrite. |
 | Root parses to non-object (`[]`, string, number, `null`) | STOP, report, do **not** overwrite. |
-| `models` present but not an object (`"models":"opus.high"`, `"models":null`) — applies to every `models.<family>` | STOP, report, do **not** overwrite. |
+| `models` present but not an object (`"models":"opus.high"`, `"models":null`) — applies to every `models.<family>` and to `models.plan` | STOP, report, do **not** overwrite. |
 | `models` absent | Created as `{}` on write; not clobbering. |
-| `models.<family>` or `codex.<family>` input failing token validation | Reject, re-prompt; do NOT write. |
+| `models.<family>`, `models.plan` or `codex.<family>` input failing token validation | Reject, re-prompt; do NOT write. |
 | `codex` present but not an object (`"codex":"auto"`, `"codex":null`) — applies to `codex.mode`, `codex.model`, `codex.reasoningEffort`, and every `codex.<family>` alike | STOP, report, do **not** overwrite. |
 | `review` present but not an object (`"review":"x"`, `"review":null`) — applies to `review.maxIterations`, `review.minSeverity`, and `review.autoRecutOnBudgetExceeded` alike | STOP, report, do **not** overwrite. |
 | `review` absent | Created as `{}` on write; not clobbering — applies to `review.maxIterations`, `review.minSeverity`, and `review.autoRecutOnBudgetExceeded` alike. |
@@ -1087,7 +1098,7 @@ Examples:
   **string**, a multi-name row as a JSON **array of strings**. Empty or whitespace-only input, any empty
   element from a leading/trailing/doubled comma, and any row that would collide are rejected and
   re-prompted — never written.
-- **Never write an invalid `models.<family>` or `codex.<family>` value.** Only a trimmed value that
+- **Never write an invalid `models.<family>`, `models.plan` or `codex.<family>` value.** Only a trimmed value that
   passes the referenced token validation may be written, as a JSON string; sibling `codex` members
   (`judgment`, `mechanical`) are preserved.
 - **Never touch keys other than the selected parameter's `jsonPath`** (for a `map`-kind entry, the

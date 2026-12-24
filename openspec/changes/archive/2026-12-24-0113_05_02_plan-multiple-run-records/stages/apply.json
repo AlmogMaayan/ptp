@@ -1,0 +1,56 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-23T15:02:12Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "plan-multiple runs"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "re-cutting runs"
+    },
+    {
+      "task": "1.3",
+      "exempt": "prose contract",
+      "reader": "decomposers"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "beat-2 runs"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "beat-2 runs"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.4",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.5",
+      "exempt": "prose contract",
+      "reader": "beat-2 runs"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "installers"
+    }
+  ]
+}

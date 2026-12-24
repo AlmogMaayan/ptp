@@ -27,7 +27,8 @@ Resolve `$ARGUMENTS` as a change selector per the `ptp-change-selector` skill (s
 
 - Emit a section heading naming it as an epic container (e.g. `## Epic container: <id>`), then a three-column table — **Step | Status | Signal / Notes** — with exactly one row: step `container`, status `container, not plannable`, notes listing which of `prompt.md`, `brainstorm.md`, `analysis.md` and `stages/` are present in the container folder.
 - When the container's `stages/brainstorm.json` is present and well-formed under the Step D-review marker rule, add that marker's rendering to the notes; any other marker state adds nothing and is never an error.
-- Do not run `openspec validate`, tally `tasks.md` checkboxes, read `stages/code.json`, `stages/apply.json`, `stages/archive.json` or `stages/opus-recut.json`, render the nine-row table, or compute a recommendation — the row carries no archive-readiness verdict.
+- When the rendered container's `stages/brainstorm-run.json` resolves under Step D-stage, add its `brainstorm run:` note per the Step D Authoring-run note rule; otherwise add nothing.
+- Do not run `openspec validate`, tally `tasks.md` checkboxes, read `stages/code.json`, `stages/apply.json`, `stages/archive.json`, `stages/opus-recut.json` or `stages/plan-run.json`, render the nine-row table, or compute a recommendation — the row carries no archive-readiness verdict.
 - **Moved containers.** When the id came from an explicit bare container id and no active `openspec/changes/<id>/` folder exists, look it up under `openspec/changes/archive/archive_00/<YYYY-MM-DD>-<id>/` and render the row from that folder instead, naming the `archive_00` location in the notes. When neither the active folder nor an `archive_00` match exists, emit the existing "no change folder yet" note.
 - Then move on to the next change; skip Steps B-F entirely for a container.
 
@@ -110,6 +111,21 @@ terms. One that resolves to **unknown** reads `opus re-cut: not checked`, which 
 warning; the record is never created, repaired or rewritten. The note changes no status cell, no other row,
 and not the Step E recommendation.
 
+**Authoring-run note rule.** Two lifecycle records, each read under Step D-stage, add a note to a row's
+Signal/Notes cell:
+
+| Row | Record, and the folder it is read from | Note |
+|---|---|---|
+| **brainstorm** | `stages/brainstorm-run.json`, in the folder that holds the `brainstorm.md` the row shows: the story's own, else the container's | `brainstorm run: completed` |
+| **plan** | `stages/plan-run.json`, in the folder the table is rendered from, active or archived | `plan run: completed` |
+
+The brainstorm record has no fallback of its own: a story's own `brainstorm.md` never borrows the
+container's record, and a row that shows no `brainstorm.md` reads none. A record that resolves adds its note,
+followed by `, ran at <model>/<effort>` when it carries a usable `dispatch` (the Step D-stage dispatch
+usability rule), e.g. `brainstorm run: completed, ran at opus/high`. One that resolves to **unknown** adds
+nothing, with no placeholder, and is never an error. The note is added beside the row's other notes,
+changes no status cell, no other row, and not the Step E recommendation.
+
 ##### Step D-review — Derive the two review rows (prefer the marker, else fall back)
 
 The **brainstorm review** and **plan review** rows PREFER a durable review-convergence marker when present and FALL BACK to `0014_01`'s inferred / not-tracked value when it is absent or malformed. The marker is written by the write-capable review loops (`0014_02_review-completion-markers`); this command only **reads** it.
@@ -127,18 +143,19 @@ For each row, apply this decision (identical logic for both rows; the only diffe
    - **Optional-field tolerance:** if a well-formed marker omits `reviewers` and/or `iterations`, OR carries them with an unexpected type (e.g. `reviewers` not an array of strings, `iterations` not an integer), OR carries a correctly-typed but semantically odd value (e.g. `iterations: 0` or negative, an empty `reviewers: []`, a `reviewers` entry outside `{"ptp","codex"}`) → still render the `terminalState` authoritatively and simply drop or best-effort-render the unusable part of the note. This is **NOT** a fallback and **NOT** an error — only a missing/invalid `terminalState` or a missing/mismatched `kind` triggers fallback.
    - **Legacy reviewer identity:** the legacy literal `"superpowers"` names the same identity as `"ptp"` (per the `superpowers-migration` capability), so a marker whose `reviewers` carries it renders exactly as its `"ptp"` equivalent — never as an out-of-domain or semantically odd value — and the stored file is never rewritten.
    - Optionally surface the `timestamp`.
+   - **Dispatch note:** when the marker carries a usable `dispatch`, add one `ran at` to the notes, followed by one `<key>=<model>/<effort>` entry per usable key, joined with `, `, `ptp` first, e.g. `ran at ptp=opus/high, codex=gpt-6-astra/high`. An entry is usable when its `model` and `effort` are non-empty strings (`skills/ptp-run-at-model/references/dispatch-record.md`); an unusable one is dropped on its own. No usable entry adds nothing, with no placeholder, and is never an error. The note changes no status cell and not the recommendation.
 
 ##### Step D-stage — The tolerant read for the code-review and archive rows
 
 The **code review** and **archive** rows read stage records through the stage-records **tolerant read**,
-and so do the **apply record** consulted for the apply-row note above and the **opus-recut record** consulted
-for the plan-row note. Resolving stage kind `K`
-(`code`, `archive`, `apply`, `opus-recut`) for a change yields exactly one of two outcomes:
+and so do the **apply record** consulted for the apply-row note above, the **opus-recut record** consulted
+for the plan-row note, and the **brainstorm-run** and **plan-run** records consulted for the authoring-run notes. Resolving stage kind `K`
+(`code`, `archive`, `apply`, `opus-recut`, `brainstorm-run`, `plan-run`) for a change yields exactly one of two outcomes:
 
 1. **the recorded `terminalState`** — when `stages/<K>.json` is present, readable, valid JSON, carries a
    `terminalState` inside `K`'s vocabulary (`converged` / `cap-reached` for `code`; `archived` for
    `archive`; `completed` / `blocked` / `failed` for `apply`; `split` / `declined` / `fallback` / `failed` /
-   `not-needed` for `opus-recut`), and carries a `kind` equal to `K`.
+   `not-needed` for `opus-recut`; `completed` for `brainstorm-run`; `completed` for `plan-run`), and carries a `kind` equal to `K`.
 2. **unknown** — the row resolves to **unknown** in every other case: the file is absent, is unreadable, is not valid JSON, lacks
    `terminalState`, carries a `terminalState` outside `K`'s vocabulary, lacks `kind`, or carries a `kind`
    other than `K`.
@@ -149,19 +166,28 @@ creates, repairs, overwrites or deletes nothing.
 
 **An unusable optional field never causes unknown.** A record with a valid `kind` and `terminalState` but
 a missing, mistyped, or semantically odd **optional** field (`reviewers`, `iterations`, `archivedTo`, a
-non-boolean `specsSynced`, `reason`, `effortLine`, `opusParent`, an unparseable `timestamp`) still resolves to its terminal state; only the
+non-boolean `specsSynced`, `reason`, `effortLine`, `opusParent`, `dispatch`, an unparseable `timestamp`) still resolves to its terminal state; only the
 unusable part is dropped or best-effort-rendered. `timestamp` reads under this same tolerance — it is
 surfaced only when present and usable.
 
+**Dispatch note.** A record that resolves to a terminal state and carries a usable `dispatch` (shapes and usability: `skills/ptp-run-at-model/references/dispatch-record.md`) adds to the notes that show it; no status cell and not the recommendation changes:
+
+- **`code`** (a review record): `ran at <key>=<model>/<effort>`, as in the Step D-review dispatch note.
+- **`archive`**: `ran at <model>/<effort>` in the archive row's notes.
+- **`apply`**: `ran at <model>/<effort>` in the apply-row note, e.g. `apply record: completed (12/12 tasks), ran at sonnet/medium`; the apply cells still come from the checkbox tally.
+
+An absent or unusable `dispatch` adds nothing, with no placeholder, and is never an error.
+
 **Unrecognized extra files in `stages/` are ignored.** This command enumerates the kinds it reads
-(`brainstorm`, `plan`, `code`, `archive`, `apply` for its apply-row note only, and `opus-recut` for its
-plan-row note only), never the directory listing, so
+(`brainstorm`, `plan`, `code`, `archive`, `apply` for its apply-row note only, `opus-recut` for its
+plan-row note only, and `brainstorm-run` and `plan-run` for their authoring-run notes only), never the directory listing, so
 a future kind or a leftover temp file is neither rendered nor reported.
 
 **An `apply` record resolving to unknown simply produces no note** — the apply and apply-completed cells
 are unaffected, because those rows are derived from the checkbox tally alone (see the apply-row note rule
 in Step D). An **`opus-recut` record resolving to unknown** is different: the plan row's notes then carry
-`opus re-cut: not checked` (see the plan-row note rule in Step D).
+`opus re-cut: not checked` (see the plan-row note rule in Step D). A **`brainstorm-run` or `plan-run` record
+resolving to unknown** produces no note (see the Authoring-run note rule in Step D).
 
 **Where the archive record lives.** The `archive` record is written **only** into the archived change
 folder, so an active folder never contains one. Resolve the archive row by reading
@@ -191,9 +217,9 @@ Then emit a markdown table with three columns — **Step | Status | Signal / Not
 | Step | Status | Signal / Notes |
 |---|---|---|
 | analysis | \<derived> | \<artifact or absence note> |
-| brainstorm | \<derived> | \<artifact or absence note> |
+| brainstorm | \<derived> | \<artifact or absence note, plus the brainstorm run note per the Step D Authoring-run note rule> |
 | brainstorm review | \<derived from `stages/brainstorm.json` per Step D-review> | marker present → `converged` / `reviewed but not converged` + reviewer/iteration note; marker absent or malformed → `inferred / not tracked` (no durable marker on disk) |
-| plan | \<derived> | \<artifact list + validate result, plus `design: present` / `design: absent (conditional)`, and the opus re-cut note per the Step D plan-row note rule> |
+| plan | \<derived> | \<artifact list + validate result, plus `design: present` / `design: absent (conditional)`, and the opus re-cut note per the Step D plan-row note rule, plus the plan run note per the Step D Authoring-run note rule> |
 | plan review | \<derived from `stages/plan.json` per Step D-review> | marker present → `converged` / `reviewed but not converged` + reviewer/iteration note; marker absent or malformed → `inferred / not tracked` (no durable marker on disk) |
 | apply | \<derived> | \<checkbox tally: N done, M open> |
 | apply completed | \<derived> | \<checkbox tally or "no checkboxes"> |
@@ -210,7 +236,7 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 
 - This command is **read-only**. Do not edit any file. Do not run `openspec apply` or `openspec archive`. Do not run a branch guard.
 - **Review markers are READ-ONLY here.** The command READS `stages/brainstorm.json` and `stages/plan.json` to derive the two review rows; it SHALL NOT create, repair, overwrite, or delete a marker, and SHALL NOT run a branch guard. Producing the marker is the job of the write-capable review loops / `/ptp:review-fix`, never of `/ptp:status`.
-- **Stage records are READ-ONLY here, all six kinds.** Permitted reads include `stages/<kind>.json` — the review markers plus the lifecycle records `stages/apply.json`, `stages/opus-recut.json` and `stages/archive.json` (the last also at `openspec/changes/archive/<YYYY-MM-DD>-<id>/stages/archive.json`). This command creates, repairs, overwrites and deletes **no** stage record; writing one is the job of that kind's writer — the review loops, the apply executor, the archive flow, the `ptp-full` opus re-cut pass — never of `/ptp:status`.
+- **Stage records are READ-ONLY here, all eight kinds.** Permitted reads include `stages/<kind>.json` — the review markers plus the lifecycle records `stages/apply.json`, `stages/opus-recut.json`, `stages/brainstorm-run.json`, `stages/plan-run.json` and `stages/archive.json` (the last also at `openspec/changes/archive/<YYYY-MM-DD>-<id>/stages/archive.json`). This command creates, repairs, overwrites and deletes **no** stage record; writing one is the job of that kind's writer — the review loops, the apply executor, the archive flow, the `ptp-full` opus re-cut pass, the brainstorm and plan runs — never of `/ptp:status`.
 - **No stage record steers anything.** The Step E recommendation ladder consults **no** stage record, and `/ptp:status` neither renders nor acts on a `code` record's `fingerprint` or `gateState` — the six-condition code-review skip predicate is not a `/ptp:status` concern.
 - Permitted operations only: `npx -y openspec list`, `npx -y openspec list --specs`, `npx -y openspec show <id>` (or direct folder reads if `show` is unsupported), `npx -y openspec validate <id> --strict`, reads of files under `openspec/changes/<id>/` (including the `stages/<kind>.json` stage records) and its epic's container folder, and, for an explicit container id with no active folder, reads under `openspec/changes/archive/archive_00/<YYYY-MM-DD>-<id>/`.
   - Never validate a container: the `npx -y openspec validate <id> --strict` operation above runs only for a non-container change.

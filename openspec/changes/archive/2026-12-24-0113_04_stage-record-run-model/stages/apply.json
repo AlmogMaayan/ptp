@@ -1,0 +1,73 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-23T14:39:17Z",
+  "tasksChecked": 13,
+  "tasksTotal": 13,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: 16 assertions, the dispatch field not written yet",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "record writers"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "ptp-run-at-model callers"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: apply prompt does not name ${mdl}",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "apply runs"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "the review loop"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "review orchestrators"
+    },
+    {
+      "task": "3.4",
+      "exempt": "prose contract",
+      "reader": "ptp-review"
+    },
+    {
+      "task": "3.5",
+      "exempt": "prose contract",
+      "reader": "review-fix runs"
+    },
+    {
+      "task": "3.6",
+      "exempt": "prose contract",
+      "reader": "archive runs"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "status runs"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "installers"
+    }
+  ]
+}

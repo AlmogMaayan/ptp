@@ -35,8 +35,8 @@ It SHALL write no file unless `learning-mode` is not `off`, and then only the le
 
 `/ptp:prompt` and `/ptp:prompt-fix` SHALL run their restatement work — reading the request or
 correction and the accumulated understanding, and producing the structured restatement — through the
-`ptp-run-at-model` skill in one foreground main run at a **resolved target** (`opus.high` by default,
-or a valid caller-side `model:` override), rather than inline at the session's model. Neither command
+`ptp-run-at-model` skill in one foreground main run at a **resolved target** (per *Scored target* in
+`family-default-target.md`, or a valid caller-side `model:` override). Neither command
 runs the branch guard, so the wrap's branch-guard step is a no-op and no branch is cut.
 
 That dispatch SHALL be carried as an imperative `## Run at model` section of
@@ -59,7 +59,7 @@ run SHALL apply part (j) only to the assumptions and open questions it records.
 
 #### Scenario: The restatement runs in an opus.high main run and writes no file
 
-- **WHEN** `/ptp:prompt <free text>` is invoked while the session is on a different model
+- **WHEN** `/ptp:prompt <free text>` is invoked while the session is on a different model, nothing pins the target, and the request scores `opus.high`
 - **THEN** the restatement is produced in one foreground `opus.high` `ptp-run-at-model` main run and
   relayed, no branch is cut, and no file is written
 
@@ -85,6 +85,11 @@ run SHALL apply part (j) only to the assumptions and open questions it records.
 - **WHEN** `/ptp:prompt-fix <correction>` runs with `learning-mode` `learn-and-use` and stored lessons
 - **THEN** the main run's prompt carries part (j), and each insight it adopts is named in the
   restatement as `Assumed from learned insight <id>`
+
+#### Scenario: A clear small request runs at a cheaper target
+
+- **WHEN** `/ptp:prompt <free text>` runs, nothing pins the target, and the request scores `sonnet.medium`
+- **THEN** the restatement is produced in one `sonnet.medium` main run
 
 ### Requirement: `/ptp:prompt-fix` records a lesson when learning is on
 

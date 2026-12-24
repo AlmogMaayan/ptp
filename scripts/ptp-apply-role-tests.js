@@ -171,6 +171,19 @@ const ASSERTIONS = [
     pattern: "always on, optional",
     why: "the opus trigger is no longer always on",
   },
+  // --- a brainstorm size halt continues into Phase A (0114_06) --------------------------------
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "forbids",
+    pattern: "Every other outcome is non-green",
+    why: "a brainstorm size halt is non-green yet no longer stops the run",
+  },
+  ...["`continued`", "Open findings: unknown", "Second reviewer never ran"].map((literal) => ({
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "\\*\\*Phase 0 section\\*\\*(?:(?!\\n- \\*\\*)[\\s\\S])*" + literal,
+    why: "the Phase 0 report section must explain a size halt that continued",
+  })),
   // --- workflows/ptp-full-apply.js: stays role-agnostic ---------------------------------------
   {
     file: "workflows/ptp-full-apply.js",
@@ -220,6 +233,130 @@ const ASSERTIONS = [
     kind: "forbids",
     pattern: "readFileSync",
     why: "the orchestrator runs in a sandbox with no file access and must read no config file",
+  },
+  // --- the stage-record `dispatch` field (0113_04) --------------------------------------------
+  ...[
+    "skills/ptp-run-at-model/SKILL.md",
+    "agents/ptp-apply.md",
+    "commands/apply.md",
+    "skills/ptp-review-loop/SKILL.md",
+    "commands/review-full.md",
+    "commands/review-plan-full.md",
+    "skills/ptp-review-brainstorm-full/SKILL.md",
+    "agents/ptp-review.md",
+    "commands/review-fix.md",
+    "commands/archive.md",
+    "skills/ptp-archive-force/SKILL.md",
+    "commands/status.md",
+  ].map((file) => ({
+    file,
+    kind: "requires",
+    pattern: "dispatch-record\\.md",
+    why: "the dispatch field's copy rules have one owner, which this file links",
+  })),
+  {
+    file: "skills/ptp-run-at-model/SKILL.md",
+    kind: "requires",
+    pattern: "You are running at model `<model>`\\.",
+    why: "a Claude main run's prompt must name its model",
+  },
+  {
+    file: "skills/ptp-run-at-model/SKILL.md",
+    kind: "requires",
+    pattern: "You are running at Codex model `<model>`, reasoning effort `<effort>`\\.",
+    why: "a Codex main run's prompt must name its Codex model and effort",
+  },
+  {
+    file: "workflows/ptp-full-apply.js",
+    kind: "requires",
+    pattern: "You are running at model \\\\`\\$\\{mdl\\}\\\\`\\.",
+    why: "the full-apply apply prompt must name the model it spawns at",
+  },
+  {
+    file: "skills/ptp-run-at-model/references/dispatch-record.md",
+    kind: "requires",
+    pattern: "codex-default",
+    why: "a Codex value ptp left unset is recorded as codex-default",
+  },
+  {
+    file: "skills/ptp-run-at-model/references/dispatch-record.md",
+    kind: "requires",
+    pattern: "never from its own knowledge",
+    why: "a run copies dispatch values and never self-reports them",
+  },
+  // --- dual-reviewer trim handoff and size-halt outcome (0114_02) -----------------------------
+  {
+    file: "commands/review-plan-full.md",
+    kind: "requires",
+    pattern: "`trimmedDocuments = <Phase 1's returned `trimmedDocuments`",
+    why: "Phase 2 must receive Phase 1's trimmed names as the already-trimmed input",
+  },
+  {
+    file: "commands/review-plan-full.md",
+    kind: "requires",
+    pattern: "Second reviewer never ran: Phase 1 halted on the artifact budget\\.",
+    why: "a Phase 1 size halt must say the second reviewer never ran",
+  },
+  {
+    file: "commands/review-plan-full.md",
+    kind: "requires",
+    pattern: "PHASE 2 ARTIFACT BUDGET EXCEEDED[^\\n]*open findings",
+    why: "a Phase 2 size halt must carry its open findings",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "open review findings input",
+    why: "a re-cut must pass the lineage's open findings",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "copy of the parent's list",
+    why: "a split's child must start with the parent's findings",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "Open findings: unknown",
+    why: "a missing findings list must not be shown as empty",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "Second reviewer never ran: Phase 1 halted",
+    why: "the report must relay the second-reviewer line",
+  },
+  // --- review.autoRecutOnBudgetExceeded defaults to true (0114_05)
+  {
+    file: "skills/ptp-config/SKILL.md",
+    kind: "requires",
+    pattern: "\"autoRecutOnBudgetExceeded\"\\],\\s+kind:\\s+\"boolean\",\\s+default:\\s+true",
+    why: "the registry default must be true",
+  },
+  {
+    file: "skills/ptp-config/SKILL.md",
+    kind: "forbids",
+    pattern: "Stop the run and report, exactly as today \\(default\\)",
+    why: "the off option must no longer be marked default",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "resolved value is a JSON boolean, default `true`",
+    why: "the reader must default to true",
+  },
+  {
+    file: "skills/ptp-full/SKILL.md",
+    kind: "requires",
+    pattern: "the default `true` applies only when no\\s+layer supplies a valid boolean",
+    why: "true applies only when no layer sets the key",
+  },
+  {
+    file: "README.md",
+    kind: "requires",
+    pattern: "\\| `review\\.autoRecutOnBudgetExceeded` \\| boolean \\| `true` \\|",
+    why: "the key row must show the new default",
   },
 ];
 

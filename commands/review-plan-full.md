@@ -61,6 +61,14 @@ The skill drives the full loop. For each iteration's review pass it runs the rub
 
 **Gate:** If Phase 1 terminates in **any** non-`DONE` state — `ITERATION CAP REACHED` or `ARTIFACT BUDGET EXCEEDED` — **STOP** here. Report the Phase 1 outcome and open findings. Do NOT start Phase 2. **Print the aggregate review tally table on this path too** (*Combined summary* item 3): this STOP short-circuits the combined summary but **not** the table — the same carve-out the combined marker write makes. After `ITERATION CAP REACHED` the user should resolve the remaining artifact issues (e.g., by returning to `/ptp:plan`) and then re-run `/ptp:review-plan-full` or run `/ptp:review-plan-loop` directly. After `ARTIFACT BUDGET EXCEEDED` the remedy is a **split**, not another review: recommend `/ptp:plan-multiple <change-id>`, passing the resolved **id** so `plan-multiple` enters re-cut mode and replaces this change with its children rather than allocating a new epic. Neither state is a silent failure, and neither is convergence.
 
+**Size-halt outcome.** On `ARTIFACT BUDGET EXCEEDED` and `PHASE 2 ARTIFACT BUDGET EXCEEDED`, the report and the outcome returned to this command's caller carry these items from the halted phase:
+
+- its halt reason and any documents that reason names, as its loop reports them;
+- its open findings (`openFindings`), as its loop returned them: `None` when the list is empty, `unknown` when no list was returned;
+- on `ARTIFACT BUDGET EXCEEDED` only, this fixed line, even when the reviewer gate would have skipped Phase 2: `Second reviewer never ran: Phase 1 halted on the artifact budget.`
+
+Both states recommend `/ptp:plan-multiple <change-id>` and never invoke it.
+
 ### Phase 2 — reviewer-agent artifact-review loop
 
 **Reviewer gate (per `ptp-codex-mode`).** Before starting Phase 2, apply the symmetric decision contract from the `ptp-codex-mode` skill to the reviewer resolved in Preconditions. The gate applies **only when the reviewer is Codex**; a Claude reviewer is never gated and always runs. If the reviewer is Codex and the decision is to **skip** Codex (`off`, or `auto` with `codex` not on PATH), do **not** start Phase 2: terminate in the mode-skip terminal state **`PHASE 1 DONE — CODEX SKIPPED (mode=…)`** (a green-class, success terminal state) and add the `Codex phase skipped (mode=…)` line to the combined summary. (`required` + `codex` missing already STOPped in Preconditions.)
@@ -72,17 +80,18 @@ If and only if Phase 1 terminates with `DONE` **and** the gate permits the revie
 - `change-id = $ARGUMENTS`
 - `fixDispatch = inline`
 - `runningTarget = <this command's resolved main-run target per ptp-agent-roles>`
+- `trimmedDocuments = <Phase 1's returned `trimmedDocuments`, or an empty list when none was returned>`
 
 The skill drives the full loop. When the reviewer is Codex, each iteration's review pass runs the `codex-review-plan.md` closed-book protocol inline: you (the caller) read all artifacts, run `npx -y openspec validate <change-id> --strict`, collect cited source excerpts, build a single self-contained prompt with all of this inlined, and pipe it to `codex exec -s read-only` over stdin (assembled per the `ptp-codex-mode` flag-append rule — `-m`/`-c` always sent before the trailing `-`, from `ptp-codex-mode`'s Codex lookup chain for family `plan-review`). Findings are confirmed via `ptp-receiving-code-review` (or `superpowers:receiving-code-review` when the skill-set directive names `tdd-plugin=superpowers`) before any artifact is touched.
 
-**Note:** Phase 2 starts with fresh loop state. The `rejected_findings` list from Phase 1 does NOT carry over into Phase 2 — the reviewer agent is an independent reviewer and its findings should be evaluated on their own merits.
+**Note:** Phase 2 starts with fresh loop state, with one exception: the `trimmedDocuments` names above. The list is this change's and this run's only: it is held in the conversation and never written to a stage record. What it does is the loop's rule; this orchestrator measures, trims and halts nothing itself. The `rejected_findings` list from Phase 1 does NOT carry over into Phase 2 — the reviewer agent is an independent reviewer and its findings should be evaluated on their own merits.
 
 ### Combined summary
 
 After both phases complete, report:
 
 1. Phase 1 summary (per-iteration table, total fixes, rejected/carry-over set, terminal state).
-2. Phase 2 summary (same) — or, if Codex was mode-skipped, the `Codex phase skipped (mode=…)` line in place of a Phase 2 table.
+2. Phase 2 summary (same) — or, if Codex was mode-skipped, the `Codex phase skipped (mode=…)` line in place of a Phase 2 table. On `PHASE 2 ARTIFACT BUDGET EXCEEDED`, add Phase 2's halt reason and open findings per *Size-halt outcome*.
 3. The aggregate **review tally**, rendered in the shared tally format
    (`skills/ptp-review-loop/references/review-tally-table.md`) over the aggregate built by
    `ptp-review-loop`'s **### Combined review tally** rule — cited, not restated here. It is printed at
@@ -102,12 +111,13 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 
 ### Review-convergence marker (single combined write)
 
-This orchestrator drives **both** phase loops with **`deferMarker = true`** (per `ptp-review-loop`'s **## Review-convergence marker** section), so **no phase writes the marker itself** — each phase returns its terminal outcome (`terminalState`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`) to this orchestrator. After the run resolves (after Phase 2, or after Phase 1 if Phase 2 is gated off), the orchestrator performs **exactly ONE** combined `stages/plan.json` write per the combined-outcome rule:
+This orchestrator drives **both** phase loops with **`deferMarker = true`** (per `ptp-review-loop`'s **## Review-convergence marker** section), so **no phase writes the marker itself** — each phase returns its terminal outcome (`terminalState`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`, `openFindings`, `trimmedDocuments`) to this orchestrator. After the run resolves (after Phase 2, or after Phase 1 if Phase 2 is gated off), the orchestrator performs **exactly ONE** combined `stages/plan.json` write per the combined-outcome rule:
 
 - `reviewers` = the **union of phases that actually ran**, each named by the phase rather than by the agent that ran it — the main phase alone (`["ptp"]`) if Phase 1 capped (Phase 2 never ran) or a Codex reviewer was mode-skipped, else both phases that ran (`["ptp","codex"]`). The same two values are written in either `roles.main` direction; the agent that filled each role travels separately, in the result's `mainAgent`/`reviewerAgent`. Readers accept the legacy literal `"superpowers"` as naming the same identity as `"ptp"`.
 - `terminalState` = that of the **last phase that ran** (`converged` if the last phase that ran reached `DONE`, else `cap-reached` — which is what an `ARTIFACT BUDGET EXCEEDED` phase records, the marker's two-value domain being unchanged and the state's distinctness living in the report and this command's returned verdict).
 - `iterations` = the **last phase's** iteration count.
 - `minSeverity` = the **last phase that ran**'s severity threshold (lowercase canonical), the same last-phase rule as `iterations`. In the normal case both phases resolve the same value and the rule is a no-op.
+- `dispatch` = one entry per phase that ran, keyed as in `reviewers`, filled by this orchestrator itself per `skills/ptp-run-at-model/references/dispatch-record.md`.
 - `reviewTally` = **the same aggregate** *Combined summary* item 3 renders, built by `ptp-review-loop`'s **### Combined review tally** rule — cited, not restated. Only its two marker-side consequences are stated here: it is **not** resolved last-phase-wins the way `iterations` / `minSeverity` above are, and, whenever the field is written at all, its key set equals `reviewers`. It rides the **same single atomic write** below — **no second write**, no additional file, no change to the write-temp-then-rename protocol. Any `unknown` the table prints is a **print-side** rendering only: the written record instead follows the `stage-records` capability's **unproducible-tally rule**, per `ptp-review-loop`'s **## Review-convergence marker** *omit, never fabricate* note, which also owns where the omission is reported; the note is reported but not fatal and changes no terminal state. `reviewTally` is non-deciding.
 
 The combined write uses the **same atomic write-temp-then-rename protocol** as `ptp-review-loop`: serialize to a uniquely named temp file in `stages/`, then replace `stages/plan.json` via a replace-if-exists rename only after the complete write succeeds; on any failure clean up the temp file and leave the live marker untouched — so a failed overwrite cannot truncate or corrupt the prior marker. Because every phase defers, there is **never a provisional per-phase marker** on disk: on a **first** review a failed single write leaves **no** marker (status falls back) — never a fabricated single-reviewer marker; on a **re-review** a failed overwrite leaves the **prior run's real marker** (the accepted staleness case; no freshness/expiry mechanism). A marker-write failure is reported but does not change the terminal state. The `/ptp:status` plan-review column reads this `stages/plan.json`.

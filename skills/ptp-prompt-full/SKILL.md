@@ -39,15 +39,18 @@ The outer session runs these steps in order.
    decision per `ptp-codex-mode`, once. When the reviewer is Codex, the mode is `required` and `codex`
    is not on PATH, STOP with state `refused`.
 3. **Prepare.** Do `ptp-prompt-draft`'s outer-session preparation: resolve the workspace, run the
-   read-back listing and, on a correcting turn, resolve `learning-mode`. Resolve one target: the valid
-   `model:` override, else the `prompt` family target of
-   `skills/ptp-run-at-model/references/family-default-target.md`. Both main runs use it.
-4. **Restatement run.** Run the `/ptp:prompt` main run, or for `/ptp:prompt-fix-full` the
+   read-back listing and, on a correcting turn, resolve `learning-mode`. Resolve two targets by
+   `skills/ptp-run-at-model/references/family-default-target.md`: the restatement target, which is
+   scored per its *Scored target* section, and the review target, which is the unscored `prompt` family
+   default target. A valid `model:` override sets both.
+4. **Restatement run.** Print the target line for the restatement target, by *Scored target*'s
+   *Printing the target* rule. Then, at that target, run the `/ptp:prompt` main run, or for `/ptp:prompt-fix-full` the
    `/ptp:prompt-fix` main run, of `ptp-prompt-draft`, with its payload unchanged: part (j) and the
    lesson-insights request included when that skill calls for them. Keep the output. Show nothing yet,
    append no lesson yet and ask nothing yet.
 5. **Gate.** When the run returned no restatement, report state `failed` and start no review run.
-6. **Review run.** Start the second main run, per *Review run* below, and take back the final text.
+6. **Review run.** Print the target line for the review target, by the same rule. Then start the second
+   main run at that target, per *Review run* below, and take back the final text.
 7. **Finish.** Relay the final text with the state, the open findings and the tally. Then record the
    lesson, per *Lesson*. Then ask the user to confirm, or to correct via `/ptp:prompt-fix-full`.
 
@@ -63,7 +66,7 @@ The review run is one foreground `ptp-run-at-model` main run. It starts only aft
 - the request context: the token-stripped request, or on a correcting turn the token-stripped
   correction plus the understanding held before this turn;
 - the resolved roles and the resolved `codex.mode` decision, to apply directly and not re-resolve;
-- the running target and the workspace root;
+- the running target, which under `main=claude` is the review target, and the workspace root;
 - the notes that the branch guard is a no-op, and that the run writes no file and asks nothing.
 
 It carries no part of any turn outside the held understanding, and that holds for every Codex prompt
@@ -155,4 +158,5 @@ once it is confirmed. After `refused` or `failed`, it is the same command again.
   command allocates an epic.
 - **No chaining.** Neither command starts another command. It reports and stops.
 - **`AskUserQuestion` is not used inside a main run.** The outer session asks, after the relay.
-- **Never show the draft first.** The user sees only the text step 7 relays.
+- **Never show the draft first.** The only restatement text the user sees is what step 7 relays. The
+  target lines of steps 4 and 6 are allowed before it.

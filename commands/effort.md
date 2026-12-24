@@ -23,7 +23,7 @@ Change id: $ARGUMENTS
 
 Resolve `$ARGUMENTS` as a change selector per the `ptp-change-selector` skill; if it resolves to more than one change, run the steps below for each, in story order, reporting per change.
 
-**Mode.** This command has two modes: **`apply`** (the default) and **`fix`**, selected by an explicit `mode:` token in the invocation — `mode:fix` selects fix mode, `mode:apply` spells the default. With **no** `mode:` token the command behaves exactly as documented in the sections below. A `mode:` value outside `{apply, fix}` is **reported and treated as `apply`** — it never stops the command, matching the forgiving-reader posture `ptp-codex-mode` and `ptp-agent-roles` use for an out-of-enum config value. The `mode:` token is a **per-invocation token**, not part of the change selector: recognize it and **remove it from `$ARGUMENTS` before** handing the remainder to `ptp-change-selector` (exactly as `count:{count}` and `fast:on` are consumed by their own commands), so it is never resolved as part of the selector; after stripping, an **empty** remainder is legal — that is the selector-less programmatic fix invocation, which resolves no change folder. Everything from `## Branch safety` through `## Hard rules` below is the **apply** rubric — including `## Branch safety` itself, step 6's `effort.md` write, and the `## Hard rules` "writes exactly one file" line, all of which are apply-scoped statements; fix mode is defined in the `## Fix mode (mode:fix)` section at the end of this file. The same scoping applies **upward**: this file's opening line and the sentence following it are likewise **apply**-scoped statements, so neither reads as a claim about fix mode, which writes no file and states its own `roles.main=codex` rule in its own section.
+**Mode.** This command has two modes: **`apply`** (the default) and **`fix`**, selected by an explicit `mode:` token in the invocation — `mode:fix` selects fix mode, `mode:apply` spells the default. With **no** `mode:` token the command behaves exactly as documented in the sections below. A `mode:` value outside `{apply, fix}` is **reported and treated as `apply`** — it never stops the command, matching the forgiving-reader posture `ptp-codex-mode` and `ptp-agent-roles` use for an out-of-enum config value. The `mode:` token is a **per-invocation token**, not part of the change selector: recognize it and **remove it from `$ARGUMENTS` before** handing the remainder to `ptp-change-selector` (exactly as `count:{count}` and `fast:on` are consumed by their own commands), so it is never resolved as part of the selector; after stripping, an **empty** remainder is legal — that is the selector-less programmatic fix invocation, which resolves no change folder. Everything from `## Branch safety` through `## Hard rules` below is the **apply** rubric — including `## Branch safety` itself, step 6's `effort.md` write, and the `## Hard rules` "writes exactly one file" line, all of which are apply-scoped statements; fix mode is defined in the `## Fix mode (mode:fix)` section below. The `## Planning-stage rubric` section belongs to neither mode. The same scoping applies **upward**: this file's opening line and the sentence following it are likewise **apply**-scoped statements, so neither reads as a claim about fix mode, which writes no file and states its own `roles.main=codex` rule in its own section.
 
 ## Branch safety (first step)
 
@@ -298,3 +298,43 @@ Stated here, with its counter-examples, so a later editor cannot re-import the a
 ### No consumer wiring
 
 This section defines a **contract only** — it wires no consumer of its own, and adding it changed no dispatch target. The consumers are wired by later changes rather than here: `/ptp:review-fix`'s confirm-and-fix dispatch target and the skill-driven review call sites are `0049_02_review-fix-dispatch-target`'s, and `ptp-full-apply`'s per-story review agent (its spawn target plus the fix-target evaluation its review agent performs) is `0049_03_full-apply-review-agent-effort`'s. Where this section and a consumer disagree about how a target is *used*, the consumer's own capability governs; this section governs only how the target is *scored*.
+
+## Planning-stage rubric
+
+This rubric scores the target of a run that works on a request before any tasks exist. It is separate from the apply and fix rubrics: it has no `mode:` token, runs no branch guard and writes no file. *Scored target* in `skills/ptp-run-at-model/references/family-default-target.md` says which runs use it and when.
+
+### Input and floor
+
+| Stage | Text to score | Floor |
+|---|---|---|
+| prompt | the token-stripped request; on a fix turn, the correction and the held understanding, as one task | `sonnet.medium` |
+| brainstorm | a decompose slice's scope and dependency notes; else the token-stripped request, with the `prompt.md` and `analysis.md` found by `ptp-change-selector` §4c; never a `brainstorm.md` | `sonnet.high` |
+| plan | the decision source (below); else a `/ptp:plan-multiple` member's scope and dependency notes; else the brainstorm row's text | `sonnet.high` |
+
+For the plan stage, the decision source is the `brainstorm.md` that *Preconditions* in `commands/plan.md` makes the run plan from: the story folder's file, also when a re-cut moved it there; for a container id, the container's file, read in place; else the general `openspec/brainstorms/` file the run would copy. For a story id, the container's `brainstorm.md` is context only and is never scored.
+
+Score only this text, which exists before the run. Open no other file and start no agent to score it.
+
+### Three signals
+
+Read each signal as low, middle or high. When two levels fit, take the higher. When the text does not let you tell, the signal is unclear.
+
+| Signal | Low | Middle | High |
+|---|---|---|---|
+| Subject risk | wording, docs or display only | ordinary behavior | security, auth, permissions, concurrency, invariants, data migration or data loss |
+| Reach | one place | one feature, in several places | several features, or a contract others rely on |
+| Undecided | what to do and how are settled | the outcome is settled, some choices are open | the outcome is open, or approaches compete |
+
+### Result
+
+The first row that matches wins:
+
+| Readings | Target |
+|---|---|
+| any signal is unclear | `opus.high` |
+| subject risk is high, and so is reach or undecided | `opus.xhigh` |
+| any signal is high | `opus.high` |
+| any signal is middle | `sonnet.high` |
+| every signal is low | the stage's floor |
+
+The rubric gives no other result, so it never picks `haiku` or `fable`.

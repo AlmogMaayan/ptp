@@ -79,7 +79,8 @@ atomic write-temp-then-rename protocol per `skills/ptp-review-loop/SKILL.md`'s
 `skills/ptp-review-loop/references/code-marker-fingerprint.md`. Set `kind` to `"code"`, `reviewers`
 to the agents whose phases actually ran, `iterations` to the last-ran phase's count,
 `minSeverity` to the resolved floor, and `terminalState` to `"converged"` for `BOTH_PHASES_DONE` or
-`"cap-reached"` for either cap. Derive `gateState` from the value you return —
+`"cap-reached"` for either cap. Set `dispatch` in this write, one entry per phase that ran, per
+`skills/ptp-run-at-model/references/dispatch-record.md`; it is not returned. Derive `gateState` from the value you return —
 `PHASE1_CAP`, `PHASE2_CAP`, or `BOTH_PHASES_DONE`, except a mode-skipped run returns
 `BOTH_PHASES_DONE` and records `gateState: "PHASE1_DONE_CODEX_SKIPPED"`. Compute the fingerprint
 after your last fix edit; if it cannot be computed, omit the field and note the omission.

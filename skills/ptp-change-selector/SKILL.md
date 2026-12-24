@@ -231,7 +231,10 @@ Three rules make this safe:
    in any case describes the parent's whole pre-split scope rather than that child's. Only the
    regenerable planning artifacts the children re-author — `proposal.md`, `design.md`, `tasks.md`,
    spec deltas, `effort.md` — are discarded, the same preserve-then-delete order
-   `/ptp:plan-multiple` step 4 uses. The parent's `stages/` folder is the one exception: it is deleted with the parent, never moved. Parent and children never coexist, which is what keeps story
+   `/ptp:plan-multiple` step 4 uses. The parent's `stages/` folder is the one exception: it is deleted
+   with the parent, and the only file that may leave it first is `stages/brainstorm-run.json`, which
+   goes with a `brainstorm.md` moved into another change folder, per the [*Move rule*](../ptp-run-at-model/references/authoring-run-records.md).
+   Parent and children never coexist, which is what keeps story
    order equal to plain lexicographic id order. A re-cut never touches the epic container: it never
    creates, writes, moves or deletes `XXXX_00_*` (§4c).
 2. **Dependency references are rewritten at the re-cut.** Every active sibling whose `proposal.md`
@@ -283,14 +286,16 @@ slice, and the container may describe the whole epic.
 - **Fresh-split container.** On the split path only, a fresh decomposition creates its new epic's
   container `XXXX_00_<desc>` in beat 2, before any member starts; `<desc>` is the input folder's desc,
   or the ≤5-word summary of the request. `/ptp:plan-multiple` step 4 moves the input folder's
-  `prompt.md`, `brainstorm.md` and `analysis.md` into it. A fallback creates no container. `/ptp:plan-multiple` deletes the input folder's `stages/` with that folder, never moving it into the container or a slice.
+  `prompt.md`, `brainstorm.md` and `analysis.md` into it. A fallback creates no container. `/ptp:plan-multiple` deletes the input folder's `stages/` with that folder, moving into the container
+  only the `brainstorm-run` record of a moved `brainstorm.md`, per the [*Move rule*](../ptp-run-at-model/references/authoring-run-records.md), and nothing into a slice.
 - **Capsule.** When no `brainstorm.md` is moved into the new container — always, for
   `/ptp:brainstorm-decompose`, which copies nothing from its input — beat 2 writes its decompose
   capsule there as the container's `brainstorm.md`, in the `ptp-brainstorming` shape and holding no
-  slice list. The capsule is not an umbrella doc.
+  slice list. The capsule is not an umbrella doc. Beat 2 saves its `stages/brainstorm-run.json` right
+  after it, per [the authoring run records](../ptp-run-at-model/references/authoring-run-records.md).
 - **Member no-write.** No member writes the container: the member prompt names the container id as
   read-only context, a `/ptp:plan` member treats its brainstorm as context only (above), and a
-  `/ptp:brainstorm` member writes only its own story folder. The container is written once, by beat 2,
+  `/ptp:brainstorm` member writes only its own story folder. The container is written only by beat 2,
   before any member starts.
 
 ## 5. Command roles

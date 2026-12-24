@@ -58,8 +58,9 @@ understanding.
    section (referenced, not restated) — this is simply the first outer-session step, since the
    command is read-only. An invalid or duplicate token STOPs here, before the main run.
 2. Run the restatement work — reading the token-stripped free-text request — through **one
-   foreground `ptp-run-at-model` main run** at the resolved target (the `prompt` family default target per `skills/ptp-run-at-model/references/family-default-target.md` by default, or the
-   valid override), per *Run at model* below. The main run produces the structured summary:
+   foreground `ptp-run-at-model` main run** at the resolved target (per § *Scored target* of
+   `skills/ptp-run-at-model/references/family-default-target.md` by default, or the valid override),
+   per *Run at model* below. The main run produces the structured summary:
    - **What it will do** — the concrete outcome, in the user's own terms where possible.
    - **Key assumptions** — anything filled in that the user did not say explicitly.
    - **Open questions**, if any remain — but the main run does not block on them; it states the
@@ -136,7 +137,8 @@ skill, referenced here rather than restated:
    precondition.
 2. **Branch guard**: a no-op for both commands — neither writes a tracked artifact; the lesson append
    writes only `.claude/ptp/` tool state.
-3. **Resolve the target**: the token-stripped override if one was given and valid, else the `prompt` family default target per `family-default-target.md` (`models.prompt`, else `opus.high`).
+3. **Resolve the target**: per § *Scored target* of
+   `skills/ptp-run-at-model/references/family-default-target.md`.
 4. **Read back**: on every turn of either command — the `/ptp:prompt-fix` first-request fallback
    included, since read-back does not depend on recording — the outer session runs `ptp-learn`'s
    read-back listing right before the main run: `node scripts/ptp-learn.js [--workspace <root>]
@@ -146,7 +148,8 @@ skill, referenced here rather than restated:
    (`references/learnings-readback.md`); empty output passes no part (j) and adds no line. A non-zero
    exit passes no part (j), adds the single line `learned insights omitted: <reason>`, and never stops
    the command. The main run applies part (j) only to the assumptions and open questions it records.
-5. **Run the main work**: one foreground `ptp-run-at-model` main run (the Claude subagent by default,
+5. **Run the main work**: right before the run, print the target line by the *Printing the target*
+   rule of § *Scored target*. Then start one foreground `ptp-run-at-model` main run (the Claude subagent by default,
    or the `codex exec` shell-out when `main=codex`), carrying the token-stripped argument text,
    part (j) when step 4 produced one, and — for `/ptp:prompt-fix` — the held understanding (per *Held
    understanding*) and no part of any turn outside it. The main run performs the restatement (or merge-and-restatement)
@@ -168,8 +171,8 @@ the main run's prompt each time.
 - **No branch guard.** Neither command writes anything git needs to protect against — the lesson
   append writes only `.claude/ptp/` tool state; the wrap's branch-guard step is a no-op.
 - **Run through `ptp-run-at-model`.** Both commands run their restatement work in one foreground main
-  run at the resolved target (the `prompt` family default target per `family-default-target.md` by default, or a valid `model:` override) — see *Run at
-  model*.
+  run at the resolved target (per § *Scored target* of `family-default-target.md` by default, or a
+  valid `model:` override) — see *Run at model*.
 - **No file writes.** The understanding lives in conversational context only, until `/ptp:prompt-write`
   persists it. The one exception is `/ptp:prompt-fix`'s lesson append when `learning-mode` is not
   `off`, per *Lesson recording*.
