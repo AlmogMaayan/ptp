@@ -196,8 +196,8 @@ skill SHALL remain present and SHALL continue to be referenced by `/ptp:deploy` 
 
 ### Requirement: Adopt run-at-model in the opus.high plan commands
 
-`/ptp:plan` and `/ptp:plan-multiple` SHALL run their work via `ptp-run-at-model` at `opus.high`,
-instead of running it at the in-session model. Their existing autonomous end-to-end behavior, required
+`/ptp:plan` and `/ptp:plan-multiple` SHALL run their work via `ptp-run-at-model`, never the session
+model: beat 2 at `opus.high`, planning at the *plan target*. Their existing autonomous end-to-end behavior, required
 outputs (`proposal.md`, `tasks.md`, spec deltas, `effort.md`, and `design.md` when the compact artifact
 contract's conditional test is met, for `plan`; the per-slice plans for `plan-multiple`), validation, and
 STOP semantics SHALL be preserved — only the executing model changes. `tldr.md` SHALL NOT be among the
@@ -206,14 +206,15 @@ For both commands the `ptp-branch-guard` preamble SHALL run in the outer session
 spawned (both commands are write-capable). For `/ptp:plan-multiple` the **"implementation already
 started" STOP** (a guaranteed abort triggered by a checked task or matching implementation diff on the
 target monolithic change) SHALL run in the outer session before the subagent is spawned, and on that
-abort the command SHALL NOT spawn the `opus.high` subagent. Because `/ptp:plan-multiple` invokes the
+abort it SHALL NOT spawn the subagent. Because `/ptp:plan-multiple` invokes the
 `ptp:plan` skill once per slice, that per-slice delegation, when it runs inside the spawned subagent,
 SHALL be performed as an **inline Skill invocation in the subagent's own context** and SHALL NOT be
 treated as a nested Agent or Workflow spawn.
 
 #### Scenario: plan runs at opus.high without asking to switch
 
-- **WHEN** the user runs `/ptp:plan` while the session is on a different model/effort
+- **WHEN** the user runs `/ptp:plan` while the session is on a different model/effort and the
+  plan target is `opus.high`
 - **THEN** the planning work (brainstorming and plan-writing, OpenSpec artifact authoring,
   validation, `effort.md`) runs in an `opus.high` subagent and the user is not prompted to
   switch the session model
@@ -386,9 +387,8 @@ subagent).
 ### Requirement: Adopt run-at-model in the opus.high brainstorm commands
 
 `/ptp:brainstorm` and `/ptp:brainstorm-only` SHALL run their brainstorm work via `ptp-run-at-model` at
-`opus.high` — the **default** target (for `/ptp:brainstorm`, overridable per the `model:` override
-paragraph below; `/ptp:brainstorm-only` is always `opus.high`) — instead of running it at the
-in-session model. Their existing behavior, persisted outputs
+the `brainstorm` family target, scored when nothing pins it (for `/ptp:brainstorm`, overridable
+per the `model:` override paragraph below), instead of running it at the in-session model. Their existing behavior, persisted outputs
 (`openspec/changes/<id>/brainstorm.md` for `brainstorm`; `openspec/brainstorms/YYYY-MM-DD-<topic>-brainstorm.md`
 for `brainstorm-only`), and STOP semantics SHALL be preserved — only the executing model changes, plus
 the interactive→autonomous rewrite below.
@@ -404,22 +404,21 @@ For both commands the `ptp-branch-guard` preamble ("Branch safety (first step)")
 session before the subagent is spawned (both are write-capable). For `/ptp:brainstorm` the step-1
 change-id allocation SHALL also run in the outer session (it is cheap and the branch guard reads the
 allocated id to name the branch). `/ptp:brainstorm-only` is epic-less and allocates no change id, so its
-ONLY outer-session precondition SHALL be the branch guard. Neither command's brainstorm work spawns an
+ONLY outer-session write precondition SHALL be the branch guard. Neither command's brainstorm work spawns an
 Agent or launches a Workflow — it invokes `ptp-brainstorming` as an inline Skill call under both `tdd-plugin` values — so the
 subagent's own branch-guard check SHALL be a no-op that does not launch `ptp-branch-prep`.
 
 **`/ptp:brainstorm` SHALL additionally accept an optional `model:<model>.<effort>` override token**,
 recognized anywhere in its raw argument text, per the "ptp-run-at-model accepts an optional caller-side
 `model:` override token" requirement below. When present and valid, the resolved target for this
-invocation SHALL be the override instead of the literal `opus.high`; when absent, the target SHALL be
-`opus.high` exactly as before this requirement's addition. The token SHALL be parsed and stripped from
+invocation SHALL be the override; when absent, the target SHALL be the resolved default. The token SHALL be parsed and stripped from
 the argument text **before** step 1's change-id derivation, so it never contaminates the derived
-`<desc>`. `/ptp:brainstorm-only` is out of scope for this override (unchanged — always `opus.high`).
+`<desc>`. `/ptp:brainstorm-only` is out of scope for this override.
 
 #### Scenario: brainstorm runs at opus.high without asking to switch
 
-- **WHEN** the user runs `/ptp:brainstorm` (with no `model:` override token) while the session is on a
-  different model/effort
+- **WHEN** the user runs `/ptp:brainstorm` with no `model:` override token, no valid `models.brainstorm` entry and
+  a request whose signals are unclear, while the session is on a different model/effort
 - **THEN** the brainstorm work (load context, `ptp-brainstorming`, options + recommendation,
   persisting `openspec/changes/<id>/brainstorm.md`) runs in an `opus.high` subagent and the user is not
   prompted to switch the session model
@@ -436,22 +435,22 @@ the argument text **before** step 1's change-id derivation, so it never contamin
 - **WHEN** the user runs `/ptp:brainstorm` while HEAD is on `master`
 - **THEN** the outer session settles the step-1 change-id allocation and cuts the feature branch via
   `ptp-branch-guard` first (launching the `ptp-branch-prep` workflow in the outer session), and only then
-  spawns the resolved-target subagent (`opus.high` by default, or the valid `model:` override), whose own
+  spawns the resolved-target subagent (the resolved default, or the valid `model:` override), whose own
   branch-guard check is a no-op that does not launch `ptp-branch-prep`
 
 #### Scenario: brainstorm-only is epic-less with only the branch guard outer
 
 - **WHEN** the user runs `/ptp:brainstorm-only`
-- **THEN** the outer session runs only the `ptp-branch-guard` preamble (no change-id allocation, because
+- **THEN** the outer session resolves the target, then runs the `ptp-branch-guard` preamble (no change-id allocation, because
   the command is epic-less), and the brainstorm work — including persisting
-  `openspec/brainstorms/YYYY-MM-DD-<topic>-brainstorm.md` — runs in the `opus.high` subagent
+  `openspec/brainstorms/YYYY-MM-DD-<topic>-brainstorm.md` — runs in the resolved-target subagent
 
 #### Scenario: brainstorm honors a valid model: override
 
 - **WHEN** the user runs `/ptp:brainstorm model:fable.high <request>`
 - **THEN** the outer session parses and strips the `model:fable.high` token before deriving the
   change id, and the brainstorm work runs in a `fable` subagent with the `high` effort directive
-  instead of `opus.high`
+  instead of the resolved default
 
 #### Scenario: brainstorm refuses an invalid model: token
 
@@ -658,10 +657,10 @@ command's default target.
 
 `/ptp:brainstorm-full` SHALL accept the optional `model:<model>.<effort>` override token defined by the
 existing "ptp-run-at-model accepts an optional caller-side model: override token" requirement,
-recognized anywhere in its raw argument text. When present and valid, the resolved target for that
-invocation SHALL be the override literal instead of `opus.high`, and that one resolved target SHALL apply
-to **both** Phase A (brainstorm) and Phase B (review) `ptp-run-at-model` invocations. When absent, both
-phases SHALL run at `opus.high` exactly as before this requirement's addition.
+recognized anywhere in its raw argument text. When present and valid, the override literal SHALL be
+the target of **both** the Phase A (brainstorm) and Phase B (review) `ptp-run-at-model` invocations. When
+absent, both SHALL take a valid `models.brainstorm` entry; without one, Phase A SHALL be a scored run and
+Phase B SHALL run at `opus.high`.
 
 The `model:` token SHALL be parsed and stripped in `commands/brainstorm-full.md`'s outer session, per
 `ptp-run-at-model`'s "Strip-before-use ordering", **before** the change-id allocation and **before** the
@@ -673,18 +672,18 @@ be evaluated after it and before the change-id allocation.
 `commands/brainstorm-full.md` and `skills/ptp-brainstorm-full/SKILL.md` SHALL **reference** the
 `ptp-run-at-model` "Optional caller-side `model:` override token" section for the token's grammar,
 validation, and refusal contract and SHALL NOT restate it. `skills/ptp-brainstorm-full/SKILL.md` SHALL
-document a `target` input (a `<model>.<effort>` literal, `opus.high` by default, resolved once by the
-command's outer session), SHALL consume that already-resolved target without re-parsing a `model:`
-token, and SHALL run both phases at that resolved target rather than a hardcoded `opus.high`.
+document a `target` input for Phase A and a `review-target` input for Phase B (each a `<model>.<effort>`
+literal with its source, resolved once by the outer session), SHALL consume both without re-parsing a `model:` token or
+scoring, and SHALL run each phase at its own input.
 
 The `ptp-run-at-model` skill's documentation of the override mechanism SHALL enumerate `/ptp:brainstorm-full`
 (and its skill `skills/ptp-brainstorm-full`) among the supporting callers, alongside `/ptp:brainstorm`.
 
 #### Scenario: brainstorm-full runs both phases at opus.high without a token
 
-- **WHEN** the user runs `/ptp:brainstorm-full <request>` with no `model:` override token
-- **THEN** both Phase A (brainstorm) and Phase B (review) run at `opus.high` via `ptp-run-at-model`,
-  byte-identical to the behavior before this requirement
+- **WHEN** the user runs `/ptp:brainstorm-full <request>` with no `model:` override token and no valid
+  `models.brainstorm` entry, and the request's signals are unclear
+- **THEN** both Phase A (brainstorm) and Phase B (review) run at `opus.high` via `ptp-run-at-model`
 
 #### Scenario: brainstorm-full honors a valid model: override across both phases
 
@@ -714,6 +713,11 @@ The `ptp-run-at-model` skill's documentation of the override mechanism SHALL enu
   for which commands support the token
 - **THEN** the enumeration lists `/ptp:brainstorm-full` (and its skill `skills/ptp-brainstorm-full`)
   alongside `/ptp:brainstorm`
+
+#### Scenario: Only the brainstorm phase is scored
+
+- **WHEN** no token and no valid `models.brainstorm` entry is set, and the request scores `sonnet.high`
+- **THEN** Phase A runs at `sonnet.high`, Phase B runs at `opus.high`, and both targets are printed
 
 ### Requirement: ptp-run-at-model accepts an optional caller-side fast: switch
 
@@ -1175,13 +1179,12 @@ today apart from the universal batching instruction, and the saving SHALL be rea
 ### Requirement: Stage targets follow cheapest-model-that-suffices without downgrading judgment
 
 `ptp-run-at-model` SHALL state, in one place, the rule for choosing a stage target: name the cheapest
-model that suffices for the **work**, not for the command's importance — the reasoning that already
-pins `ptp-branch-prep` to `haiku` as pure git plumbing. A step SHALL qualify as mechanical only when
+model that suffices for the **work**, not for the command's importance. A step SHALL qualify as mechanical only when
 it is fully specified, leaves no design judgment, and has a single verifiable correct outcome.
 
 The rule SHALL include a prohibition: a step that carries judgment — planning, decomposition, review,
 or any step whose output another step trusts without re-checking — SHALL NOT be downgraded to a
-cheaper model. Applying the rule SHALL NOT require any existing site to change; concluding that no
+cheaper model. A target scored for its own task SHALL NOT count as a downgrade. Applying the rule SHALL NOT require any existing site to change; concluding that no
 existing spawn site qualifies for a downgrade SHALL be a valid outcome.
 
 #### Scenario: A mechanical step may be named at the cheapest model
@@ -1202,6 +1205,11 @@ existing spawn site qualifies for a downgrade SHALL be a valid outcome.
 - **WHEN** the existing spawn sites are audited against the rule and none meets the mechanical test
 - **THEN** no site is changed and the nil result is recorded, rather than a downgrade being made in
   order to produce a visible change
+
+#### Scenario: A scored target is not a downgrade
+
+- **WHEN** the *Planning-stage rubric* gives `sonnet.medium` for a restatement run
+- **THEN** the run uses `sonnet.medium`, and the rule does not forbid it
 
 ### Requirement: The Nesting caveat names review fix dispatch as its worked instance
 
@@ -1348,7 +1356,7 @@ byte-identical (its subagent still receives the same Skill-tool instruction).
 `model:<model>.<effort>` override token defined by the existing "ptp-run-at-model accepts an optional
 caller-side model: override token" requirement, recognized anywhere in that command's argument text.
 When present and valid, the resolved target for that invocation SHALL be the override literal instead
-of the command's `opus.high` default; when absent, the main run SHALL run at `opus.high`.
+of the command's own default; when absent, the main run SHALL run at that default.
 
 The token SHALL be parsed and stripped in the **outer session** of the owning skill's dispatch —
 `skills/ptp-prompt-draft/SKILL.md` for `/ptp:prompt` and `/ptp:prompt-fix`,
@@ -1367,7 +1375,7 @@ pointer) without restating grammar or dispatch policy.
 The `ptp-run-at-model` override-token section SHALL enumerate the three commands (and their skills
 `skills/ptp-prompt-draft`, `skills/ptp-prompt-write`) among the supporting callers, alongside
 `/ptp:brainstorm`, `/ptp:brainstorm-full`, and `/ptp:analyze`; and the
-Spawn-site audit table's `opus.high` row SHALL name the three commands and both skills.
+Spawn-site audit table SHALL name them, in its `opus.high` row or its scored-run row.
 
 #### Scenario: A prompt command honors a valid model: override, and runs at opus.high without one
 
@@ -1383,6 +1391,11 @@ Spawn-site audit table's `opus.high` row SHALL name the three commands and both 
 - **THEN** the command STOPs in the outer session reporting the offending candidate(s) and the valid
   enums — without cutting a branch, allocating a folder, or spawning the main run — never falling back
   to `opus.high`
+
+#### Scenario: The audit table separates scored runs
+
+- **WHEN** a reader looks up `/ptp:prompt` and `/ptp:prompt-write` in the Spawn-site audit table
+- **THEN** `/ptp:prompt` is in the scored-run row, and `/ptp:prompt-write` is in the `opus.high` row
 
 ### Requirement: Selecting tdd-plugin=superpowers without Superpowers present and enabled is a hard stop
 
@@ -1687,7 +1700,7 @@ The outer session SHALL resolve the target once, before any spawn, in this order
 
 1. A valid `model:` token, only for a command that parses one today.
 2. The `models.<family>` entry, resolved per the `ptp-workspace` layered configuration contract.  A layer's value SHALL be accepted only when it is a string matching the `model:` token's `<model>.<effort>` grammar exactly.  Any other value SHALL reject that layer for that key only.
-3. The built-in `opus.high`.
+3. The built-in target: the scored target for a scored run, per *A scored run takes its built-in target from the task*, else `opus.high`.
 
 Resolving the entry SHALL never throw and SHALL never stop the command.
 
@@ -1699,11 +1712,11 @@ A fan-out member that runs a family command's steps SHALL be spawned at that fam
 
 A target set through the entry is the user's choice, like a `model:` token.  It SHALL NOT count as a downgrade under *Stage targets follow cheapest-model-that-suffices without downgrading judgment*, which SHALL keep governing the built-in targets.
 
-For these family commands, any other requirement that names `opus.high` as the command's default or wrapped target SHALL mean the family default target resolved here.  `opus.high` SHALL remain its built-in last layer.
+For these family commands, any other requirement that names `opus.high` as the command's default or wrapped target SHALL mean the family default target resolved here.  `opus.high` SHALL remain the built-in last layer of every run that is not scored.
 
-For a `models.<family>` key, the `/ptp:config` editor SHALL cite `family-default-target.md` as the rule that reads it.  This SHALL take precedence over the "no command reads these keys yet" notice of *The parameter registry carries per-family model entries* for those keys.
+For a `models.<family>` key, the `/ptp:config` editor SHALL cite `family-default-target.md` as the rule that reads it.
 
-`/ptp:plan`, `/ptp:plan-multiple`, `/ptp:review-fix`, the `codex-review*` commands, and the `backlog-*` commands SHALL keep their current targets.  The fix-work carve-out's fix-target evaluation and its `opus.high` fallback SHALL NOT change.
+`/ptp:plan` and `/ptp:plan-multiple` members SHALL use the *plan target*; `/ptp:review-fix`, `codex-review*` and `backlog-*` SHALL keep their own.  The fix-work carve-out's fix-target evaluation and its `opus.high` fallback SHALL NOT change.
 
 #### Scenario: No entry and no token keeps opus.high
 
@@ -1738,7 +1751,7 @@ For a `models.<family>` key, the `/ptp:config` editor SHALL cite `family-default
 #### Scenario: A non-family command ignores the entries
 
 - **WHEN** `models.plan-review` is `haiku.low` and `/ptp:plan` runs
-- **THEN** `/ptp:plan` still runs at `opus.high`
+- **THEN** `/ptp:plan` ignores that entry and runs at its plan target
 
 ### Requirement: Codex main invocation sources model and effort by family, then tier
 
@@ -1993,3 +2006,174 @@ When the main agent is `codex`, effort SHALL be sourced exactly as *The `main=co
 
 - **WHEN** an inline review fix restates `fixTarget`'s effort directive at `roles.main = claude`
 - **THEN** it takes the sentence from the table under `Effort as a prompt directive (in-run only)`, because no spawn exists to carry the parameter
+
+### Requirement: A scored run takes its built-in target from the task
+
+The outer session SHALL score each run that *Scored target* in `family-default-target.md` lists, with the *Planning-stage rubric*.
+
+The score SHALL replace only the built-in `opus.high`.  A valid `model:` token or `models.<family>` entry SHALL win, and nothing SHALL then be scored.
+
+Scoring SHALL start no agent and write no file.  Under `main=codex` nothing SHALL be scored.  `/ptp:learn`, the `/ptp:prompt-write*` commands and every review run SHALL stay unscored.
+
+#### Scenario: A request with no pin is scored
+
+- **WHEN** `/ptp:prompt` runs with no token and no `models.prompt` entry, and the request scores `sonnet.high`
+- **THEN** its one main run is spawned at `sonnet.high`, and no other agent runs
+
+#### Scenario: An entry stops the scoring
+
+- **WHEN** `models.prompt` is `opus.high` and `/ptp:prompt-fix` runs with no token
+- **THEN** its main run is spawned at `opus.high`, and nothing is scored
+
+### Requirement: Commands with a scored run print each dispatched target
+
+Right before each main run it starts, a command with a scored run SHALL print one line with the model, the effort and their source.  *Scored target* in `family-default-target.md` SHALL state this rule once, and other files SHALL cite it.
+
+The source SHALL be the `model:` token, the config key, the score with its reason, or the built-in target.
+
+Under `main=codex` the line SHALL carry the values sent to Codex.  A value ptp leaves unset SHALL print as `codex-default`, with the source `unset`.
+
+#### Scenario: A scored target names its reason
+
+- **WHEN** a restatement run is scored `opus.high` because its reach is high
+- **THEN** the line before the run reads `target: opus.high (scored: reach high)`
+
+#### Scenario: A Codex run prints the Codex values
+
+- **WHEN** `main=codex`, `codex.prompt` is `gpt-6--medium` and `/ptp:prompt` runs
+- **THEN** the line reads `target: gpt-6--medium (codex.prompt)`
+
+#### Scenario: An unset Codex value has a label
+
+- **WHEN** ptp sends no model flag and effort `high` for a Codex main run that prints its target
+- **THEN** the model in the line is `codex-default`
+
+### Requirement: Brainstorm writing runs are scored runs
+
+*Scored target* in `family-default-target.md` SHALL list, at the brainstorm stage, the main run of `/ptp:brainstorm` and of `/ptp:brainstorm-only`, Phase A of `ptp-brainstorm-full`, and each `/ptp:brainstorm-decompose` member.  The audit table SHALL name them in its scored-run row, and keep Phase B of `ptp-brainstorm-full` in the `opus.high` row.  Beat 2 of `/ptp:brainstorm-decompose` SHALL NOT be scored.
+
+#### Scenario: The task sets the target
+
+- **WHEN** no token and no valid `models.brainstorm` entry is set, and the request of `/ptp:brainstorm` scores `sonnet.high`
+- **THEN** its main run is spawned at `sonnet.high`, after a printed target line whose source is the score
+
+#### Scenario: A brainstorm review is not scored
+
+- **WHEN** `/ptp:review-brainstorm 0091_01_add-export` runs with no valid `models.brainstorm` entry
+- **THEN** it runs at `opus.high`
+
+### Requirement: Brainstorm scoring has a fixed place in the flow
+
+When a score is needed, `/ptp:brainstorm`, `/ptp:brainstorm-only`, `/ptp:brainstorm-full` and `/ptp:full` Phase 0 SHALL score after any change id is settled and before the branch guard, and each `/ptp:brainstorm-decompose` member SHALL be scored on its own, after beat 2 returns and before the first member starts.  For members this SHALL take precedence over the "once, before any spawn" rule of *Family commands resolve their default target from the family config entry*.
+
+#### Scenario: An invalid token stops before scoring
+
+- **WHEN** `/ptp:brainstorm model:gpt5.high <request>` runs
+- **THEN** the command STOPs, and nothing is scored or allocated
+
+#### Scenario: Members get different targets
+
+- **WHEN** beat 2 returns a small settled slice and a clear data-migration slice, and no valid entry is set
+- **THEN** the first member runs at `sonnet.high`, and the second at `opus.high` or `opus.xhigh`
+
+### Requirement: A models.plan entry pins every planning run
+
+The *plan target* is the target of steps 2-6 of `/ptp:plan` and of each `/ptp:plan-multiple` member.  It SHALL be a valid `models.plan` entry, else the built-in plan target.
+
+The entry SHALL be read and validated as a `models.<family>` entry is, before the branch guard, and SHALL NOT count as a downgrade.  No `model:` token SHALL be added.  `family-default-target.md` SHALL own the rule.
+
+#### Scenario: A valid entry pins every member
+
+- **WHEN** `models.plan` is `opus.xhigh` and `/ptp:plan-multiple` starts three members
+- **THEN** each member runs at `opus.xhigh`
+
+#### Scenario: An invalid layer leaves the earlier value
+
+- **WHEN** the user layer sets `models.plan` to `sonnet.high` and the project layer sets it to `opus`
+- **THEN** `/ptp:plan` runs at `sonnet.high` and does not stop
+
+### Requirement: The built-in plan target applies without a valid entry
+
+When no layer holds a valid `models.plan`, the plan target SHALL be the built-in plan target.  Unless `main` is `codex`, it SHALL be the planning-stage score, between `sonnet.high` and `opus.xhigh`.
+
+#### Scenario: No entry keeps opus.high
+
+- **WHEN** no layer sets `models.plan`, `/ptp:plan` runs, and the scored text leaves the reach unclear
+- **THEN** it runs at `opus.high`, after a printed target line whose source is the score
+
+#### Scenario: An invalid entry falls through
+
+- **WHEN** the only `models.plan` value is `opus`
+- **THEN** the run of `/ptp:plan` is scored and the command does not stop
+
+### Requirement: Planning prints its target and keeps opus.high for Codex
+
+`/ptp:plan` and `/ptp:plan-multiple` SHALL print the target of each main run by the printing rule of `family-default-target.md`.  A member's line SHALL start with its slice id.
+
+Under `main=codex`, planning runs SHALL ignore `models.plan` and pass the literal `opus.high`, which selects the Codex judgment tier.
+
+#### Scenario: A pinned plan names its key
+
+- **WHEN** `models.plan` is `sonnet.high` and `/ptp:plan` runs
+- **THEN** it prints `target: sonnet.high (models.plan)` before the spawn
+
+#### Scenario: The decompose run is not pinned
+
+- **WHEN** `models.plan` is `sonnet.high` and `/ptp:plan-multiple` starts beat 2
+- **THEN** it prints `target: opus.high (built-in)`, and beat 2 runs at `opus.high`
+
+#### Scenario: A Codex plan prints the Codex values
+
+- **WHEN** `main` is `codex`, `models.plan` is `sonnet.high` and only `codex.judgment.model` is set
+- **THEN** the caller target is `opus.high`, and the line names that Codex model and `codex-default` as the effort
+
+### Requirement: Unpinned planning runs are scored runs
+
+*Scored target* in `family-default-target.md` SHALL list steps 2-6 of `/ptp:plan` and each per-slice member of `/ptp:plan-multiple` at the plan stage.  The audit table SHALL name both in its scored-run row.
+
+A valid `models.plan` entry SHALL stop the scoring.  Beat 2 of `/ptp:plan-multiple` SHALL NOT be scored.  Under `main=codex` nothing SHALL be scored, and the caller SHALL still pass the literal `opus.high`.
+
+#### Scenario: A settled small change runs at the floor
+
+- **WHEN** `models.plan` is unset and every signal of the decision source is low
+- **THEN** `/ptp:plan` runs at `sonnet.high`
+
+#### Scenario: A valid entry stops the scoring
+
+- **WHEN** `models.plan` is `opus.high` and `/ptp:plan-multiple` starts three members
+- **THEN** each member runs at `opus.high` and nothing is scored
+
+#### Scenario: A Codex planning run is not scored
+
+- **WHEN** `main` is `codex` and `models.plan` is unset
+- **THEN** nothing is scored, and the caller passes the literal `opus.high`
+
+### Requirement: Plan scoring has a fixed place in the flow
+
+When a score is needed, `/ptp:plan` SHALL score after the change id is settled and before the branch guard.  Each `/ptp:plan-multiple` member SHALL be scored on its own, after beat 2 returns and before the first member starts.  For members this SHALL take precedence over any rule that resolves a target once, before any spawn.  Beat 2 SHALL NOT return a target.
+
+#### Scenario: The guard cannot hide the scored text
+
+- **WHEN** `/ptp:plan` runs on `master` and the decision source is an uncommitted `brainstorm.md`
+- **THEN** that file is scored before the guard stashes the working tree
+
+#### Scenario: Two members of one split run at different targets
+
+- **WHEN** `models.plan` is unset, one slice scores `sonnet.high` and its sibling scores `opus.xhigh`
+- **THEN** each member runs at its own score, and beat 2 ran at `opus.high`
+
+### Requirement: The main-run prompt names its model and effort
+
+`ptp-run-at-model` SHALL name the dispatched model and effort in every main-run prompt, so the run can copy them into its stage record.
+
+A Claude main run's prompt SHALL carry ``You are running at model `<model>`.`` beside the effort line.  A Codex main run's prompt SHALL carry ``You are running at Codex model `<model>`, reasoning effort `<effort>`.`` with the values resolved for that call, and `codex-default` for one ptp left unset.
+
+#### Scenario: A Claude main run is told its model
+
+- **WHEN** the main agent is `claude` and the target is `sonnet.medium`
+- **THEN** the prompt names model `sonnet` and carries `Work at **medium** effort.`, matching the `model` and `effort` parameters of the spawn
+
+#### Scenario: A Codex main run is told its Codex values
+
+- **WHEN** the main agent is `codex`, the caller's target is `opus.high`, and the call resolves to `gpt-6-astra` with effort `high`
+- **THEN** the work prompt names `gpt-6-astra` and `high`, and does not name `opus`

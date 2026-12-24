@@ -1,14 +1,14 @@
 # Final-pass fix check
 
-Loaded at step (g2) and step (i) of the last allowed pass, where `iteration == MAX_ITERATIONS`. The owning sections are `## Per-iteration steps` and `## Terminal states` in `SKILL.md`.
+Loaded at step (g2) and step (i) of the last allowed pass, where `iteration == MAX_ITERATIONS`, and of the extra review (`size-repair.md`). The owning sections are `## Per-iteration steps` and `## Terminal states` in `SKILL.md`.
 
 ## When it runs
 
-Once, on the last allowed pass, after step (g) and step (h), in place of step (i)'s return to step (a). Earlier passes loop exactly as before. It does not run when step (f) already exited to `DONE`, or when step (h)'s budget check ended the run in `ARTIFACT BUDGET EXCEEDED`. `review.maxIterations` still counts full review passes, and the check is not one.
+Once, on the last allowed pass and on the extra review, after step (g) and step (h), in place of step (i)'s return to step (a). Other passes loop exactly as before. It does not run when step (f) already exited to `DONE`, or when step (h) found a size breach on that pass, whether it halts the run or starts the size repair. `review.maxIterations` still counts full review passes, and the check is not one.
 
 ## The fix diff
 
-The fix diff is each edit's own before and after text. It is in-conversation state and is never persisted. The party that fixes at step (g2) records it. The running session records its own edits. Any other fixing party, the Codex main under `roles.main = codex` or a dispatched fix run, gets a fix prompt that requires it to list every edit as file, before text and after text. The fix diff is never taken from `git diff`, because the change is uncommitted and may be untracked. A fixed finding with no complete record or no verdict counts as unresolved, and so does every fixed finding when the check fails.
+The fix diff is each edit's own before and after text. It is in-conversation state and is never persisted. The party that fixes at step (g2) records it. The running session records its own edits. Any other fixing party, the Codex main under `roles.main = codex` or a dispatched fix run, gets a fix prompt that requires it to list every edit as file, before text and after text. The fix diff is never taken from `git diff`, because the change is uncommitted and may be untracked. A fixed finding with no complete record or no verdict counts as unresolved, and so does every fixed finding when the check fails. The trim record of a size repair (`size-repair.md`) uses this same form.
 
 ## Who checks
 
@@ -32,6 +32,8 @@ Also open:
 - a failed step (h) verify, listed as `verify failed: <result>`. It is not a finding and has no stable key. A `kind = brainstorm` or `kind = prompt` verify is `N/A` and never fails.
 
 ## Outcome
+
+On the extra review, the end state and the `DONE` line come from `size-repair.md`. On any other pass:
 
 - Nothing open: `DONE`, carrying `Fix check passed on the final round (N of N)`.
 - Anything open: `ITERATION CAP REACHED`, whose *Open findings* are the open items.

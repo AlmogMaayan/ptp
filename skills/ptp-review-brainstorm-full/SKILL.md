@@ -47,8 +47,8 @@ agent is Codex, so pass `reviewer = codex`. Invoke the **`ptp-review-loop`** ski
 - `change-id` = the resolved change id
 
 The loop drives the full iteration: review→confirm→fix-`brainstorm.md`→verify(N/A) until it terminates
-`DONE` (zero confirmed findings, or a passed final-pass fix check) or `ITERATION CAP REACHED` (the configured `review.maxIterations`,
-default 1). For each iteration's review pass the loop applies the existing **`ptp-review-brainstorm`**
+`DONE` (zero confirmed findings, or a passed final-pass fix check), `ITERATION CAP REACHED` (the configured `review.maxIterations`,
+default 1) or `ARTIFACT BUDGET EXCEEDED`. For each iteration's review pass the loop applies the existing **`ptp-review-brainstorm`**
 rubric inline over the located `brainstorm.md` — **defer** to that skill for the rubric; do **not**
 re-author it here, so the brainstorm-quality criteria live in exactly one place. Confirmed findings are
 fixed by minimal targeted edits to the **located** `brainstorm.md` — the change's own, or its epic
@@ -73,6 +73,14 @@ Phase 2 starts **only if Phase 1 terminates `DONE`** — the convergence-based g
 - **Phase 1 `ARTIFACT BUDGET EXCEEDED`** → **STOP** the same way, and recommend a **split**
   (`/ptp:plan-multiple`), never another review round. Neither halt is convergence and neither is a
   silent failure.
+
+**Size-halt outcome.** On `ARTIFACT BUDGET EXCEEDED` and `PHASE 2 ARTIFACT BUDGET EXCEEDED`, the report and the outcome returned to this skill's caller carry these items from the halted phase:
+
+- its halt reason and any documents that reason names, as its loop reports them;
+- its open findings (`openFindings`), as its loop returned them: `None` when the list is empty, `unknown` when no list was returned;
+- on `ARTIFACT BUDGET EXCEEDED` only, this fixed line, even when the reviewer gate would have skipped Phase 2: `Second reviewer never ran: Phase 1 halted on the artifact budget.`
+
+Both states recommend `/ptp:plan-multiple <change-id>` and never invoke it.
 
 **What "converges" means here.** A phase converges on findings **at or above the configured
 severity threshold**; findings below it are **reported**, not fixed, and do not block
@@ -108,8 +116,9 @@ Codex**; a Claude reviewer is never gated and always runs.
 - `kind = brainstorm`
 - `reviewer = <the dispatch of the agent playing reviewer>` (`codex` by default; `ptp` when `roles.main=codex`)
 - `change-id` = the resolved change id
+- `trimmedDocuments = <Phase 1's returned `trimmedDocuments`, or an empty list when none was returned>`
 
-Phase 2 starts with **fresh loop state**: Phase 1's `rejected_findings` do **not** carry over — the
+Phase 2 starts with **fresh loop state**, except the `trimmedDocuments` names above. The list is this change's and this run's only: it is held in the conversation and never written to a stage record. What it does is the loop's rule; this orchestrator measures, trims and halts nothing itself. Phase 1's `rejected_findings` do **not** carry over — the
 reviewer agent is an independent reviewer and its findings are evaluated on their own merits. When the
 reviewer is Codex, the loop drives the
 closed-book Codex review retargeted to the **located** `brainstorm.md` (Phase 1's file, per
@@ -118,7 +127,7 @@ reads that file + any cited context, builds one self-contained prompt carrying t
 rubric as the audit instructions, and pipes it to `codex exec -s read-only` over stdin (assembled per
 the `ptp-codex-mode` flag-append rule — `-m`/`-c` always sent before the trailing `-`, from the Codex
 lookup chain for family `brainstorm`); Codex runs no commands), and confirmed findings are fixed by editing that located file
-until it terminates `DONE` or `ITERATION CAP REACHED`.
+until it terminates `DONE`, `ITERATION CAP REACHED` or `ARTIFACT BUDGET EXCEEDED`.
 
 **Deliberate difference — NO `openspec validate`.** `codex-review-plan.md` inlines an authoritative
 `openspec validate --strict` result; this brainstorm loop **omits it**, because a brainstorm precedes
@@ -152,11 +161,12 @@ not a halt. The `Codex phase skipped (mode=…)` line is always reported (never 
      line in place of a Phase 2 table.
   3. The aggregate **review tally**, rendered in the shared tally format
      (`skills/ptp-review-loop/references/review-tally-table.md`) over the aggregate built by
-     `ptp-review-loop`'s **### Combined review tally** rule — cited, not restated here. **All four
+     `ptp-review-loop`'s **### Combined review tally** rule — cited, not restated here. **All six
      rows** of the combined-terminal-state table above print it (`BOTH PHASES DONE`,
-     `PHASE 1 DONE — CODEX SKIPPED (mode=…)`, `PHASE 2 ITERATION CAP REACHED`, and the Phase-1
-     `ITERATION CAP REACHED`).
-  4. The combined terminal state.
+     `PHASE 1 DONE — CODEX SKIPPED (mode=…)`, `PHASE 2 ITERATION CAP REACHED`, the Phase-1
+     `ITERATION CAP REACHED`, `PHASE 2 ARTIFACT BUDGET EXCEEDED`, and the Phase-1
+     `ARTIFACT BUDGET EXCEEDED`).
+  4. The combined terminal state. On `PHASE 2 ARTIFACT BUDGET EXCEEDED`, add Phase 2's halt reason and open findings per *Size-halt outcome*; on `ARTIFACT BUDGET EXCEEDED`, add Phase 1's and the fixed line.
   5. The **next step**:
      - `/ptp:plan <change-id>` on **either** green state — `BOTH PHASES DONE` or
        `PHASE 1 DONE — CODEX SKIPPED (mode=…)` (both mean the brainstorm is sound; proceed to author the
@@ -180,7 +190,7 @@ not a halt. The `Codex phase skipped (mode=…)` line is always reported (never 
 
 This orchestrator drives **both** phase loops with **`deferMarker = true`** (per `ptp-review-loop`'s
 **## Review-convergence marker** section), so **no phase writes the marker itself** — each phase instead
-returns its terminal outcome (`terminalState`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`) to this orchestrator. After the
+returns its terminal outcome (`terminalState`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`, `openFindings`, `trimmedDocuments`) to this orchestrator. After the
 run resolves (after Phase 2, or after Phase 1 if Phase 2 is gated off), the orchestrator performs
 **exactly ONE** combined `stages/brainstorm.json` write per the combined-outcome rule:
 
@@ -193,6 +203,7 @@ run resolves (after Phase 2, or after Phase 1 if Phase 2 is gated off), the orch
   `DONE`, else `cap-reached`).
 - `iterations` = the **last phase's** iteration count.
 - `minSeverity` = the **last phase that ran**'s severity threshold (lowercase canonical), the same last-phase rule as `iterations`. In the normal case both phases resolve the same value and the rule is a no-op.
+- `dispatch` = one entry per phase that ran, keyed as in `reviewers`, filled by this orchestrator itself per `skills/ptp-run-at-model/references/dispatch-record.md`.
 - `reviewTally` = **the same aggregate** the report's tally item renders, built by `ptp-review-loop`'s
   **### Combined review tally** rule — cited, not restated. Only its two marker-side consequences are
   stated here: it is **not** resolved last-phase-wins the way `iterations` / `minSeverity` above are,
@@ -235,7 +246,7 @@ this orchestrator only ever drives the brainstorm kind.
   `ARTIFACT BUDGET EXCEEDED` STOPs the run — Phase 2 does not start.
 - **Never treat `ARTIFACT BUDGET EXCEEDED` as convergence or as a silent stop.** Report it under its
   own name and recommend a split, never another review round.
-- **Phase 2 uses fresh loop state.** Phase 1 `rejected_findings` do not carry into Phase 2.
+- **Phase 2 uses fresh loop state**, except Phase 1's `trimmedDocuments` names. Phase 1 `rejected_findings` do not carry into Phase 2.
 - **Iteration cap per phase** is `review.maxIterations` from ptp config (default 1); each phase has its
   own independent cap.
 - **Don't re-author the rubric.** The brainstorm-quality rubric stays in `ptp-review-brainstorm`; only

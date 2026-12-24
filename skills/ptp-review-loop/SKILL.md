@@ -41,9 +41,10 @@ trigger rather than with this file:
 - `skills/ptp-review-loop/references/code-marker-skip-eligibility.md` — loaded when deciding whether an existing code marker permits skipping a review.
 - `skills/ptp-review-loop/references/review-tally-table.md` — loaded when printing a tally table.
 - `skills/ptp-review-loop/references/review-cycle-tally.md` — loaded when accumulating, finalizing, or returning `reviewTally`.
-- `skills/ptp-review-loop/references/bounded-review.md` — loaded when dispatching a review pass, rejecting a finding, carrying out a fix, or applying step (h)'s size-budget check.
+- `skills/ptp-review-loop/references/bounded-review.md` — loaded when dispatching a review pass, rejecting a finding, carrying out a fix, applying step (h)'s size-budget check, or returning `openFindings`.
 - `skills/ptp-review-loop/references/stable-finding-key.md` — loaded when computing or comparing a stable finding key.
-- `skills/ptp-review-loop/references/final-pass-fix-check.md` — loaded at step (g2) and step (i) of the last allowed pass.
+- `skills/ptp-review-loop/references/final-pass-fix-check.md` — loaded at step (g2) and step (i) of the last allowed pass and of the extra review.
+- `skills/ptp-review-loop/references/size-repair.md` — loaded when step (h) finds a size breach, and throughout the size repair and extra review.
 - `skills/ptp-review-loop/references/prompt-kind.md` — loaded when `kind = prompt`.
 
 ## Inputs
@@ -54,6 +55,7 @@ trigger rather than with this file:
 | `reviewer` | `ptp` \| `codex` | Supplied by the caller: names the review dispatch (`ptp`=in-session, `codex`=`codex exec`), not phase, derived from `{main,reviewer}` per `ptp-agent-roles`. |
 | `fixDispatch` | `dispatched` \| `inline` | Supplied by the calling command. **Defaults to `inline`** when the caller supplies no value. Only a caller running this loop in the **outer session** with its Agent-nesting level unspent may pass `dispatched`. Its full contract — the two modes, the fail-safe default, and what each mode may and may not do — is under **## Fix dispatch** below. |
 | `runningTarget` | a `{model}.{effort}` literal | Supplied by the calling command: the target the caller's own main run is executing at, passed so the fix pass can detect and report a model divergence under `fixDispatch = inline`. Absent or unparseable → record the running model as **unknown** and emit the divergence line naming the evaluated model and `unknown`; never throw, never stop, never report the target as fully honored. It influences reporting only — never which findings are fixed, how they are fixed, the step (f) exit check, or any terminal state. |
+| `trimmedDocuments` | list of document names | Optional: `references/size-repair.md`. |
 | `change-id` | string | Every kind but `prompt`, which takes none (`references/prompt-kind.md`). A single resolved change id passed through from the calling command. The caller resolves any selector (e.g. `epic:XXXX`) via `ptp-change-selector` and iterates this skill once per resolved change — this skill receives and processes exactly one change per invocation. |
 
 The calling command is responsible for precondition checks before invoking this skill:
@@ -192,7 +194,7 @@ same party.
 
 | `fixDispatch` | Who may pass it | Step (g2) behavior | Fidelity |
 |---|---|---|---|
-| `dispatched` | Only a caller running this loop (or an equivalent freeze-then-fix pass) **in the outer session** with its Agent-nesting level unspent | Invoke `ptp-run-at-model` **once per fix pass** at `fixTarget`, over the frozen CONFIRMED in-scope set, and relay its terminal result into the iteration record | **Full** at `roles.main = claude`. **Advisory** at `roles.main = codex` (see below) |
+| `dispatched` | Only a caller running this loop (or an equivalent freeze-then-fix pass) **in the outer session** with its Agent-nesting level unspent | Invoke `ptp-run-at-model` **once per fix pass** (a size trim is separate: `references/size-repair.md`) at `fixTarget`, over the frozen CONFIRMED in-scope set, and relay its terminal result into the iteration record | **Full** at `roles.main = claude`. **Advisory** at `roles.main = codex` (see below) |
 | `inline` (**default**) | Any caller | **Role-aware** (`roles.main`, see below): fix in the running Claude session at `claude`; at `codex` the Claude reviewer edits nothing and the Codex main fixes via the write-capable `codex exec` shell-out. **Never spawn an Agent/Workflow.** | **Partial** at `claude`; **Advisory** at `codex` |
 
 **`kind = prompt`** is always `inline`: a `dispatched` value runs, and is reported, as `inline`. At
@@ -274,6 +276,7 @@ All state lives in the current conversation context. **This state is NEVER persi
 | `promptText` | the caller's text (`kind = prompt` only, `references/prompt-kind.md`) | string |
 | `fixed_candidates` | `[]` | list of stable finding keys (beside `rejected_findings`) |
 | `artifact_sizes` | `[]` | one entry per completed iteration: `{ iteration, <artifact>: <words>, … }` (see step (h)) |
+| `trimmedDocuments` | `[]` | returned list (`references/size-repair.md`) |
 
 ## Review cycle tally
 
@@ -284,13 +287,13 @@ reconciling as `found = droppedManual + belowThreshold + rejected + accepted`. A
 carries exactly one key; the **key-wise** map shape lets a `-full` orchestrator merge two phase
 returns per the combined-aggregate subsection below.
 `fixed` and `capped`
-are terminal counters, finalized once at the terminal state from the retained `fixed_candidates` set;
+are terminal counters, finalized once at the terminal state (only `fixed` from `fixed_candidates`);
 the rest accumulate per iteration, at step (h) or at the step (f) converging-exit.
 
 `reviewTally` and `fixed_candidates` are **in-conversation state** (see the table below) and are
 covered unchanged by the never-persist rule; the tally reaches disk only as the marker's optional
 `reviewTally` field (see `## Review-convergence marker`), added by that marker's existing single write.
-The terminal outcome returns `reviewTally` at both `DONE` and `ITERATION CAP REACHED`, for every
+The terminal outcome returns `reviewTally` at every terminal state, for every
 loop kind, in both `deferMarker` modes — purely additive, no marker version bump. It **decides
 nothing** (see `## Hard rules`) and is the **primary source of truth** for review-cycle counts.
 
@@ -301,15 +304,16 @@ returning the tally.
 
 ## Review-convergence marker
 
-At each of its two terminal states the loop writes a small **durable** per-kind review-convergence
+At each terminal state the loop writes a small **durable** per-kind review-convergence
 marker — the only durable on-disk side effect beyond the artifact edits the loop already makes. This is
 distinct from the in-conversation loop control state above, which is NEVER persisted.
 
 **Stage-record family.** The three review kinds this skill writes (`brainstorm`, `plan`, `code`)
-are the **review** members of a six-kind **stage-record family**. The other three are the *lifecycle* kinds
+are the **review** members of an eight-kind **stage-record family**. The other five are the *lifecycle* kinds
 `apply` (`stages/apply.json`, written by the apply executor), `archive` (`stages/archive.json`, written
-by the archive flow after a successful archive) and `opus-recut` (`stages/opus-recut.json`, the outcome of
-`ptp-full`'s opus re-cut pass). The family's full contract — the folder, the record
+by the archive flow after a successful archive), `opus-recut` (`stages/opus-recut.json`, the outcome of
+`ptp-full`'s opus re-cut pass), and `brainstorm-run` and `plan-run` (`stages/brainstorm-run.json` and
+`stages/plan-run.json`, written by authoring runs per `skills/ptp-run-at-model/references/authoring-run-records.md`). The family's full contract — the folder, the record
 shape, the per-kind `terminalState` vocabularies, the tolerant read (an absent, unreadable, malformed, or
 kind-mismatched record resolves to **unknown**, never an error and never a block), and the non-deciding
 rule — lives in the `stage-records` capability, which remains deliberately silent about *this* skill's
@@ -318,7 +322,8 @@ contract are all unchanged by that membership, and this skill stays authoritativ
 
 Every lifecycle stage record is **non-deciding**: no lifecycle stage record is an input to the code-review
 skip predicate — that decision is made over `stages/code.json` alone — and no kind other than `code`
-carries a `fingerprint` or a `gateState` field. None of `stages/apply.json`, `stages/archive.json` and `stages/opus-recut.json` may
+carries a `fingerprint` or a `gateState` field. None of `stages/apply.json`, `stages/archive.json`, `stages/opus-recut.json`,
+`stages/brainstorm-run.json` and `stages/plan-run.json` may
 authorize, block, shorten, or otherwise steer any review step.
 
 **Which kinds write a marker.** `brainstorm`, `artifact`, and `code` each write one; `kind = prompt`
@@ -339,6 +344,10 @@ of any rendering.
   "iterations": 2,
   "minSeverity": "high",
   "timestamp": "2026-06-23T12:34:56Z",
+  "dispatch": {
+    "ptp":   { "model": "opus", "effort": "high" },
+    "codex": { "model": "gpt-6-astra", "effort": "high" }
+  },
   "reviewTally": {
     "ptp":   { "cycles": 2, "found": 7, "accepted": 5, "rejected": 1, "belowThreshold": 1, "droppedManual": 0, "fixed": 5, "capped": 0 },
     "codex": { "cycles": 1, "found": 2, "accepted": 2, "rejected": 0, "belowThreshold": 0, "droppedManual": 0, "fixed": 2, "capped": 0 }
@@ -373,13 +382,14 @@ its shape is exactly what it is today.
 | `iterations` | integer | The iteration count of the last phase that ran (≥ 1). |
 | `minSeverity` | string | The **effective resolved** severity threshold of the run that produced this marker: `"low"`, `"medium"`, `"high"`, or `"critical"` — always the lowercase canonical form, never the raw config text. Under a `-full` orchestrator's single combined write this is the threshold used by the **last phase that ran**, the same rule already applied to `iterations`. |
 | `timestamp` | string | ISO-8601 UTC instant the marker was written. |
+| `dispatch` | object | **Optional; all three kinds.** One `{model, effort}` entry per reviewer that ran, keyed as in `reviewers`. Shapes, sources and omit rule: `skills/ptp-run-at-model/references/dispatch-record.md`. Non-deciding. |
 | `reviewTally` | object | **Optional; all three kinds** — unlike `gateState`/`fingerprint`, not code-only; no lifecycle record carries it. Keyed by reviewer (`ptp`\|`codex`), one key per phase that ran (key set = `reviewers`); each value is `cycles` plus the seven counters of **## Review cycle tally**, persisted verbatim, non-negative integers, `capped` a count not a boolean. Purely additive — absent means **unknown**, never a fabricated zero; no migration, no version bump, and no rewrite or backfill of a stored record. Full field-shape rationale: `skills/ptp-review-loop/references/review-cycle-tally.md`. |
 
 **`minSeverity` is purely additive — absent means `low`.** Markers written before this field existed
 carry no `minSeverity`; **any** reader that consumes the field reads an absent value as `"low"`. No
 migration, no rewrite, no marker version bump. No reader is *required* to start consuming it: the
 sole marker reader today — the `/ptp:status` review columns — keys only on `kind` / `terminalState` /
-`reviewers` / `iterations`, and its existing optional-field tolerance already ignores fields it does
+`reviewers` / `iterations` / `dispatch`, and its existing optional-field tolerance already ignores fields it does
 not key on, so old and new markers both render exactly as they do today.
 
 **Per-kind file naming** (one file per review kind):
@@ -422,7 +432,8 @@ orchestrator and review-fix write the marker independently of the shared loop's 
   single-reviewer marker directly at its terminal state.
 - `deferMarker = true` (passed by a `-full` orchestrator) → the loop does **all** its normal work and
   produces its normal terminal report but **does NOT write the marker itself**. It instead returns its
-  terminal outcome (`terminalState`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`) to the
+  terminal outcome (`terminalState`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`, and
+  `openFindings` and `trimmedDocuments` for `artifact` and `brainstorm` only) to the
   orchestrator, which performs
   **exactly one** combined marker write after the whole `-full` run resolves (see
   `ptp-review-brainstorm-full` / `review-plan-full`). The combined write records the **last phase
@@ -467,7 +478,7 @@ Execute the following steps for each iteration:
 
 ### (a) Increment and cap check
 
-Increment `iteration`. If `iteration > MAX_ITERATIONS`, **abort** — go to the `ITERATION CAP REACHED` terminal state.
+Increment `iteration`. The extra review skips the cap check (`references/size-repair.md`). Otherwise, if `iteration > MAX_ITERATIONS`, **abort** — go to the `ITERATION CAP REACHED` terminal state.
 
 ### (b) Review pass
 
@@ -495,7 +506,7 @@ process**, re-inline the *current* text of that kind's required set — its **ef
 is defined, which today means the `artifact` fixed set plus `brainstorm.md` when the
 disputed-decision carve-out applies to that iteration — plus the compact open and rejected finding
 state this loop already tracks. Never inline an earlier version of an artifact, never an unchanged
-unrelated file, and never narrative iteration history.
+unrelated file, and never narrative iteration history. The extra review adds the trim record (`references/size-repair.md`).
 
 Collect the full list of findings (severity, location, description, suggested fix) from the review output.
 
@@ -634,7 +645,7 @@ A missing `brainstorm.md` Critical finding has nothing to edit and stays unfixed
 
 **Prefer removal, and pay for each addition by deleting** — `references/bounded-review.md`.
 
-On the last allowed pass, the party that fixes also records each edit's before and after text, per `references/final-pass-fix-check.md` § *The fix diff*.
+On the last allowed pass and the extra review, the party that fixes also records each edit's before and after text, per `references/final-pass-fix-check.md` § *The fix diff*. A size trim is its own call (`references/size-repair.md`).
 
 For each CONFIRMED finding fixed in this step, record its stable key in `fixed_candidates` as a
 *fixed candidate* (see **## Review cycle tally**). Whenever a step (b) review pass in a later
@@ -653,15 +664,15 @@ A failing verification is **reported in `per_iteration_summary`** but does NOT a
 
 Append a summary entry to `per_iteration_summary`: iteration number, findings-confirmed count, findings-rejected count, carry-over count, **below-threshold count** (the size of this iteration's `below_threshold` bucket from (c2) — `0` on every run at the default `low`), fixes applied, verification result, and — for an iteration that reached step (g) — the **evaluated `fixTarget`** (lowercase `{model}.{effort}`), whether it was **defaulted** to `opus.high` because the evaluation failed, the resolved **`fixDispatch`** mode, and whether the target was **fully honored**. An iteration that never reached step (g) records **no** fix target rather than a fabricated or carried-over one.
 
-**Size measurement and the budget check (mandatory; `kind` ∈ {`artifact`, `brainstorm`}).**
-Measure the artifacts this `kind` owns, append this iteration's `artifact_sizes` entry, and apply the
-two halt conditions in `references/bounded-review.md`; either ends the run in
-`ARTIFACT BUDGET EXCEEDED` in place of another iteration. `kind = code` and `kind = prompt` measure nothing.
-
 Alongside this `per_iteration_summary` append — the tally sits **beside** that list rather than
 replacing it — accumulate this iteration's cycle and its `found`, `droppedManual`,
 `belowThreshold`, `rejected`, and `accepted` counters into `reviewTally` for this run's `reviewer`
 (see **## Review cycle tally**).
+
+**Size measurement and the budget check (mandatory; `kind` ∈ {`artifact`, `brainstorm`}).**
+Measure the artifacts this `kind` owns, append this iteration's `artifact_sizes` entry, and apply the
+two conditions in `references/bounded-review.md`. A breach goes to `references/size-repair.md`, which starts
+the extra review or ends the run in `ARTIFACT BUDGET EXCEEDED`. `kind = code` and `kind = prompt` measure nothing.
 
 **Divergence rule (mandatory, never silent).** Under `fixDispatch = inline` at `roles.main = claude`,
 when `fixTarget`'s **model** differs from `runningTarget`'s model — or when `runningTarget` was absent
@@ -684,7 +695,7 @@ The target is recorded as **fully honored**, with no divergence line, in exactly
 
 ### (i) Loop
 
-On the last allowed pass (`iteration == MAX_ITERATIONS`), run the final-pass fix check in `references/final-pass-fix-check.md` and end at the terminal state it names. Otherwise go back to step (a).
+If step (h) started the extra review, go to step (a). Otherwise, on the last allowed pass (`iteration == MAX_ITERATIONS`) and on the extra review, run the final-pass fix check in `references/final-pass-fix-check.md` and end at the terminal state it names. Otherwise go back to step (a).
 
 ## Stable finding key
 
@@ -696,7 +707,7 @@ missing-file findings use — are in `skills/ptp-review-loop/references/stable-f
 
 ### DONE
 
-Reached when step (f) finds zero CONFIRMED **in-scope** findings for the current iteration, or when the final-pass fix check leaves nothing open.
+Reached when step (f) finds zero CONFIRMED **in-scope** findings for the current iteration, or when the final-pass fix check leaves nothing open, on the extra review too.
 
 Report:
 
@@ -732,35 +743,32 @@ Report:
 **## Review-convergence marker** section, with `terminalState: "converged"`, `reviewers` = the
 reviewer(s) that ran this loop run, `iterations` = the final `iteration` value, `minSeverity` = the
 effective resolved `MIN_SEVERITY` for this run (lowercase canonical), `timestamp` = now (UTC
-ISO-8601), and `reviewTally` = this run's tally (one key, this run's reviewer, with `fixed` and
+ISO-8601), `dispatch` (per the marker section's field table), and `reviewTally` = this run's tally (one key, this run's reviewer, with `fixed` and
 `capped` finalized as below) — omitted entirely, with the omission noted per the marker section's
 *omit, never fabricate* rule, if it cannot be produced. For `kind = code` additionally record `gateState: "LOOP_DONE"` (a standalone loop run has no
 two-phase gate) and the `fingerprint` computed per `skills/ptp-review-loop/references/code-marker-fingerprint.md` after the final fix
 edit and verification, immediately before the write — omitting the field entirely if it cannot be
 computed. Use the atomic write-temp-then-rename protocol. **Skip the write when invoked with
 `deferMarker = true`** (a `-full` phase) — instead return the terminal outcome
-(`terminalState = converged`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`) to the orchestrator, which performs the single
+(`terminalState = converged`, `reviewer`, `iterations`, `minSeverity`, `reviewTally`, `openFindings` and `trimmedDocuments` for `artifact`/`brainstorm`) to the orchestrator, which performs the single
 combined write. A marker-write failure is reported but does NOT change the terminal state (the review
 already happened).
 
-**`reviewTally` in the return.** Under `deferMarker = true` the terminal outcome returned to the
-orchestrator carries `reviewTally` alongside `terminalState`, `reviewer`, `iterations`, and
-`minSeverity` (see **## Review cycle tally**). The same outcome — including `reviewTally` — is
-returned identically in the standalone `deferMarker = false` mode, in addition to the marker write
-performed there. Set `fixed` to the retained `fixed_candidates` count and `capped` to `0` **before
+**`reviewTally` in the return.** The standalone `deferMarker = false` mode returns the same outcome,
+beside its marker write (see **## Review cycle tally**). Set `fixed` to the retained `fixed_candidates` count and `capped` to `0` **before
 item 1's table is rendered**, not merely before returning.
 
-**Final-round line.** A `DONE` reached on the last allowed pass carries `Converged on the final round (N of N)` after a clean review pass, or `Fix check passed on the final round (N of N)` after the final-pass fix check. Either line is informational, never a defect and never a reason to split the change.
+**Final-round line.** A `DONE` on the extra review carries `Converged on the extra review after a size trim`. Any other `DONE` reached on the last allowed pass carries `Converged on the final round (N of N)` after a clean review pass, or `Fix check passed on the final round (N of N)` after the final-pass fix check. Each line is informational, never a defect or a reason to split the change.
 
 ### ARTIFACT BUDGET EXCEEDED
 
-Reached when step (h)'s budget check fires, for `kind` ∈ {`artifact`, `brainstorm`} only. A
+Reached when step (h)'s size repair halts the run or the extra review does not converge, for `kind` ∈ {`artifact`, `brainstorm`} only. A
 **halt, not a round**: the remedy it recommends is a **split**, never a longer review. Its report,
-its marker write, and the two halt conditions are in `references/bounded-review.md`.
+its marker write, and the two breach conditions are in `references/bounded-review.md`.
 
 ### ITERATION CAP REACHED
 
-Reached when the final-pass fix check leaves anything open. Step (a)'s abort past `MAX_ITERATIONS` is only a backstop.
+Reached when the final-pass fix check leaves anything open, never on the extra review. Step (a)'s abort past `MAX_ITERATIONS` is only a backstop.
 
 It means items stayed open at the cap, never that the change is too large: at a low cap it can follow a single pass.
 
@@ -784,7 +792,7 @@ Report:
 **## Review-convergence marker** section, with `terminalState: "cap-reached"` and the same `kind` /
 `reviewers` (the reviewer that ran) / `iterations` (the cap value) / `minSeverity` (the effective
 resolved `MIN_SEVERITY` for this run, lowercase canonical) / `timestamp` (now, UTC ISO-8601) fields,
-plus `reviewTally` = this run's tally (one key, this run's reviewer, with `fixed` and `capped`
+plus `dispatch` (per the marker section's field table) and `reviewTally` = this run's tally (one key, this run's reviewer, with `fixed` and `capped`
 finalized as below) — omitted entirely, with the omission noted per the marker section's *omit, never
 fabricate* rule, if it cannot be produced. For
 `kind = code` additionally record `gateState: "LOOP_CAP"` and the `fingerprint` computed per
@@ -793,11 +801,10 @@ computed; such a marker authorizes no skip (condition 2 of `skills/ptp-review-lo
 it), it simply records the last review that ran and how it ended. Use the atomic write-temp-then-rename
 protocol. **Skip the write when invoked with `deferMarker = true`**
 (a `-full` phase) — instead return the terminal outcome (`terminalState = cap-reached`, `reviewer`,
-`iterations`, `minSeverity`, `reviewTally`) to the orchestrator, which performs the single combined write. A marker-write failure is
+`iterations`, `minSeverity`, `reviewTally`, `openFindings` and `trimmedDocuments` for `artifact`/`brainstorm`) to the orchestrator, which performs the single combined write. A marker-write failure is
 reported but does NOT change the terminal state.
 
-**`reviewTally` in the return.** As with `DONE`, the terminal outcome carries `reviewTally` in both
-`deferMarker = true` and `deferMarker = false` modes (see **## Review cycle tally**). Set `fixed` to
+**`reviewTally` in the return.** As with `DONE`, both modes return it. Set `fixed` to
 the retained `fixed_candidates` count and `capped` to the in-scope `CONFIRMED` findings still open
 (item 2's snapshot) **before item 1's table is rendered**, not merely before returning.
 
@@ -813,10 +820,10 @@ the retained `fixed_candidates` count and `capped` to the in-scope `CONFIRMED` f
 - **Never persist loop control state to disk.** `iteration`, `rejected_findings`, and `per_iteration_summary` live only in conversation context. This rule does NOT forbid the durable terminal review-convergence marker below — that marker is a deliberate exception and is the loop's only on-disk side effect beyond the artifact edits it already makes.
 - **Write the per-kind review-convergence marker on terminal states for `brainstorm`, `artifact` and `code`, and none for `prompt`** (`brainstorm`→`stages/brainstorm.json`, `artifact`→`stages/plan.json`, `code`→`stages/code.json`), per the **## Review-convergence marker** section, with a `kind = code` marker additionally carrying `gateState` and — when computable — the `fingerprint` from `skills/ptp-review-loop/references/code-marker-fingerprint.md`. **Never** write a marker when invoked with `deferMarker = true` (the `-full` orchestrator performs the single combined write). The marker is written via the atomic write-temp-then-rename protocol; a marker-write failure is reported but does not change the terminal state.
 - **Never skip a review on anything but an eligible marker.** The six conjunctive conditions in `skills/ptp-review-loop/references/code-marker-skip-eligibility.md` are the only basis for skipping an otherwise-mandatory code review, evaluating them never mutates a marker, and any ineligible outcome runs the review exactly as it would without a marker. Condition 6 in particular is resolved against `ptp-codex-mode`'s decision contract **at check time**, never against a mode carried by the marker.
-- **Iteration cap is resolved from `review.maxIterations` (layered config, default 1).** There is no `--max-iterations` CLI flag. The cap counts full review passes; a last allowed pass that reaches step (i) ends with the final-pass fix check, never with another review pass. If the cap is hit, report and stop — do not silently increment past it.
+- **Iteration cap is resolved from `review.maxIterations` (layered config, default 1).** There is no `--max-iterations` CLI flag. The cap counts full review passes, and only the extra review runs past it; any other last allowed pass that reaches step (i) without starting it ends with the final-pass fix check, then reports and stops. Never silently increment past the cap.
 - **Never dispatch a review pass without the acceptance bar**, and never reject a finding without stating the check behind it.
 - **Never resolve a finding by adding text where removing or tightening it would do**, and never let a round grow an artifact without deleting equivalent text in the same round.
-- **Never run another round past the budget check.** Measuring artifact sizes each round is mandatory for `kind` ∈ {`artifact`, `brainstorm`}; a breach ends the loop in `ARTIFACT BUDGET EXCEEDED` with a split recommendation. Omitting the measurement is a violation of this rule, not an optimization.
+- **Never run another round past the budget check, except the one extra review after a size trim.** Measuring artifact sizes each round is mandatory for `kind` ∈ {`artifact`, `brainstorm`}; a breach otherwise ends the loop in `ARTIFACT BUDGET EXCEEDED` with a split recommendation. Omitting the measurement is a violation of this rule, not an optimization.
 - **Codex variants** (`reviewer=codex`) must run `codex exec -s read-only` with the full prompt piped over stdin (`-`), assembled per the `ptp-codex-mode` flag-append rule (`-m`/`-c` always sent from the Codex lookup chain). Never pass `--full-auto`, `--sandbox workspace-write`, or `--dangerously-bypass-approvals-and-sandbox`.
 - **The caller runs `openspec validate` (for `kind=code` / `kind=artifact` only — never for `kind=brainstorm`, which precedes any proposal/spec, or for `kind=prompt`) and all file reads for Codex** — Codex executes no `npx`, no network, no install commands. The closed-book / inlined-diff protocol from `codex-review.md` / `codex-review-plan.md` applies.
 - **The `reviewTally` decides nothing.** No counter it holds is an input to convergence, the severity

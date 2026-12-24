@@ -13,6 +13,9 @@ the same number the run already reports as `iterations`, so this introduces no s
 `ITERATION CAP REACHED` this is the resolved cap. The final-pass fix check (`final-pass-fix-check.md`) is not a cycle, and neither is step
 (a)'s backstop increment past `MAX_ITERATIONS`.
 
+A completed extra review is one cycle, so the count may be one above the cap. One whose review call
+failed is none (`size-repair.md`).
+
 ## Dispositions
 
 Five review-finding dispositions map onto steps the loop already performs, plus two reconciling
@@ -24,7 +27,7 @@ counters, for seven counters total:
 | `accepted` | `CONFIRMED` findings (e) |
 | `rejected` | `REJECTED` (e) plus `REJECTED (carry-over)` (d) |
 | `fixed` | fixed candidates recorded at (g2), finalized at the terminal state |
-| `capped` | in-scope confirmed findings still open, computed at the terminal state |
+| `capped` | in-scope confirmed findings still open when the run ends in any state but `DONE` |
 | `belowThreshold` | the step (c2) below-threshold bucket |
 | `droppedManual` | findings dropped by the step (c1) manual-check / tests-required filter |
 
@@ -38,6 +41,10 @@ The counters reconcile **per iteration**, over finding **instances** rather than
 `fixed` and `capped` are the two **terminal** counters — computed once at the terminal state rather than
 accumulated per iteration — with `capped` always `0` at `DONE`. The other six counters (`cycles`,
 `found`, `droppedManual`, `belowThreshold`, `rejected`, `accepted`) accumulate per iteration.
+
+`capped` counts the confirmed findings the final-pass fix check left open, or those the last completed
+pass left open when no check ran. It is counted from those findings,
+never from `fixed_candidates` or the length of `openFindings`, and it does not count a failed verify.
 
 **The `fixed` lifecycle.** Step (g2) records a fixed finding's existing **stable key** as a *fixed
 candidate*. A later iteration's step (b) review pass raising a finding whose stable key matches a
@@ -64,8 +71,9 @@ path.
 
 ## Return contract
 
-The terminal outcome returns `reviewTally` at both terminal states — `DONE` and
-`ITERATION CAP REACHED` — for every loop kind (`code`, `artifact`, `brainstorm`, and `kind = prompt`), in both
+The terminal outcome returns `reviewTally`
+at every terminal state, `ARTIFACT BUDGET EXCEEDED` included,
+for every loop kind (`code`, `artifact`, `brainstorm`, and `kind = prompt`), in both
 the standalone `deferMarker = false` mode and the `deferMarker = true` mode a `-full` orchestrator
 drives. The addition is purely additive: no marker version bump, no existing consumer keys on the
 field. A terminal outcome that carries no `reviewTally` means **not reported**, never a tally of

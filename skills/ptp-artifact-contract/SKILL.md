@@ -185,8 +185,8 @@ The contract version is the pair **(schema name, schema `version` integer)** —
 An epic container is the folder `XXXX_00_<slug>` that `ptp-change-selector` §1 defines: story path
 exactly `00`, recognized by its name alone, and never an active change.
 
-It MAY hold only epic-level files: `prompt.md`, `brainstorm.md`, `analysis.md`, and review markers
-under `stages/`.
+It MAY hold only epic-level files: `prompt.md`, `brainstorm.md`, `analysis.md`, and, under `stages/`,
+review markers and the `brainstorm-run` record.
 
 It MUST NOT hold `proposal.md`, `design.md`, `tasks.md`, `specs/`, `effort.md`, or `.openspec.yaml`.
 Planning artifacts always land in a story folder `XXXX_NN_<desc>` with `NN` of `01` or above.

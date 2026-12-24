@@ -26,8 +26,9 @@ spawn.
 
 The `scout:on|off` token parse (`skills/ptp-run-at-model/references/scout-prestep.md` § *The scout gate*) is identical to `/ptp:plan-multiple`'s.
 
-This command parses **no `fast:` token** and gains **no `model:` override token** — members run at
-the `brainstorm` family default target (beat 3 below; `opus.high` built in) (or the `codex.model`/`codex.reasoningEffort` equivalent under
+This command parses **no `fast:` token** and gains **no `model:` override token** — each member runs
+at its own target, per *Scored target* in `skills/ptp-run-at-model/references/family-default-target.md`
+(beat 3 below) (or the `codex.model`/`codex.reasoningEffort` equivalent under
 `roles.main=codex`).
 
 Epic allocation (beat 1): allocate one fresh epic for all slices per the `ptp-change-selector`
@@ -52,8 +53,9 @@ slices into its epic per `ptp-change-selector` §4c ("Decomposing with a contain
 
 Beat 1 runs entirely in the outer session, in this exact order: (1) parse and strip the
 `parallel:` and `scout:` tokens, (2) allocate the fresh epic per `ptp-change-selector` §4 — or, for a container id,
-allocate **no** epic, the guard's leaf being the container id per `ptp-branch-guard` case 1, (3) run the
-**`ptp-branch-guard`** preamble once, (4) gather read-only input (see Beat 1 below). No main run of
+allocate **no** epic, the guard's leaf being the container id per `ptp-branch-guard` case 1, (3) resolve
+`roles.main` and read the `models.brainstorm` entry, (4) run the
+**`ptp-branch-guard`** preamble once, (5) gather read-only input (see Beat 1 below). No main run of
 any kind starts before beat 1 has completed. The branch guard's full rule (naming, the
 `ptp-branch-prep` workflow contract, the hard rules) lives in the **`ptp-branch-guard`** skill — do
 not restate it here.
@@ -62,8 +64,8 @@ not restate it here.
 
 This command runs as **three beats**, mirroring `/ptp:plan-multiple`:
 
-- **Beat 1 — outer session.** Token parse → epic allocation → branch guard → gather read-only
-  input. Spawns nothing, deletes nothing.
+- **Beat 1 — outer session.** Token parse → epic allocation → role and `models.brainstorm` read →
+  branch guard → gather read-only input. Spawns nothing, deletes nothing.
 - **Beat 2 — one `ptp-run-at-model` main run at the `opus.high` target.** An autonomous decompose
   brainstorm via `ptp-brainstorming`, then a split-or-fall-back decision, ending in the structured
   return below. Beat 2 performs **no** per-slice work and deletes nothing.
@@ -88,7 +90,8 @@ rule, same "compilability is not a cut constraint" rule as `/ptp:plan-multiple` 
 not restate it), then the split-or-fall-back decision, ending in the structured return below. Every
 slice id is allocated here, before any beat-3 member starts, exactly as `/ptp:plan-multiple`'s Beat 2
 does. Beat 2 must not attempt to launch `ptp-branch-prep` (its own branch-guard check is a no-op) and
-must start no further main run.
+must start no further main run. Right before it starts, print its target line by *Scored target*'s
+*Printing the target* rule. Beat 2 is never scored, so the source is `built-in` under `roles.main=claude`.
 
 **Scout map.** Exactly `/ptp:plan-multiple`'s Beat 2 *Scout map* paragraph, with `/ptp:brainstorm` as the fallback and the members; restate none.
 
@@ -96,13 +99,15 @@ must start no further main run.
 epic's container `XXXX_00_<desc>` — `<desc>` the input folder's desc, or the ≤5-word summary of the
 request — and writes its decompose capsule there as the container's `brainstorm.md`, in the
 `ptp-brainstorming` shape and holding **no slice list**, before any member starts. It copies nothing
-from the input (§4c). That is beat 2's one write. A fallback, or a container-id input, creates and
+from the input (§4c). Right after it, beat 2 saves the container's `stages/brainstorm-run.json` per
+`skills/ptp-run-at-model/references/authoring-run-records.md`. Those two files are beat 2's one write. A fallback, or a container-id input, creates and
 writes no container.
 
 **Codex work-prompt delivery.** Under `main=codex`, beat 2 delivers the PTP-owned `ptp-brainstorming`
 skill, per `ptp-run-at-model`'s *The `main=codex` direction* and `ptp-skill-contract` §
 *Agent neutrality*, by one of that section's two delivery modes — not by naming the skill for a Skill
-tool the shelled-out Codex run does not have.
+tool the shelled-out Codex run does not have. The work prompt also names
+`skills/ptp-run-at-model/references/authoring-run-records.md`, which a fresh split applies.
 
 **Beat 2's return.** One of two forms, whose grammar is otherwise **identical to
 `/ptp:plan-multiple`'s Beat-2 return contract** — cite it, restate none of it. Only the sentinels
@@ -163,9 +168,9 @@ no part (f) input applies.
 **Learned insights (part (j)).** Before starting the first member, the outer session runs `node scripts/ptp-learn.js [--workspace <root>] --list-insights` once (named relative to the ptp checkout; `--workspace <root>` only when this command resolved a workspace root) per `ptp-learn` § *Read-back*. Non-empty output is the same block for every member, under either `roles.main`: unlike part (f), no member write makes it stale, because members never write learnings. Empty output gives no member part (j) and adds no line. A non-zero exit gives no member part (j), prints the single line `learned insights omitted: <reason>`, and never stops the command. Beat 2 receives no part (j).
 
 1. **Assert the four `ptp-parallel-fanout` safety conditions** exactly as `/ptp:plan-multiple` does:
-   write sets provably disjoint (each member writes only its own pre-allocated
-   `openspec/changes/<slice-id>/brainstorm.md`; the epic container is written at most once, by
-   beat 2's fresh-split capsule, before any member starts, and never by a member), no git state change in members (branch guard already ran, no-op for members),
+   write sets provably disjoint (each member writes only `brainstorm.md` and its `brainstorm-run` record in its
+   own pre-allocated `openspec/changes/<slice-id>/`; the epic container is written at most once, by
+   beat 2's fresh-split capsule and its record, before any member starts, and never by a member), no git state change in members (branch guard already ran, no-op for members),
    order-independent aggregation (sorted by ascending change id before reporting), join-then-gate
    (the report runs only after every member has returned).
 
@@ -174,8 +179,13 @@ no part (f) input applies.
    all four conditions established → fan out. Otherwise → run the members **serially, in ascending
    story order**. Failure handling is join-then-gate on both paths.
 
-3. **Run the members.** One member per slice, started by the outer session: under `roles.main=claude`
-   one foreground Agent-tool subagent at the `brainstorm` family default target (`skills/ptp-run-at-model/references/family-default-target.md`; `opus.high` built in); under `roles.main=codex` one write-capable
+3. **Run the members.** First settle every member's target per *Scored target*, before the first member
+   starts. Under `roles.main=claude`, a valid `models.brainstorm` entry from beat 1 sets them all, else
+   score each member on its own, from the scope and dependency notes of its slice line. Under
+   `roles.main=codex`, score nothing. Right before each member starts, print its target line by
+   the same section's *Printing the target* rule, starting with the slice id. One member per slice,
+   started by the outer session: under `roles.main=claude`
+   one foreground Agent-tool subagent at that member's target; under `roles.main=codex` one write-capable
    `codex exec` run at the resolved `codex.model`/`codex.reasoningEffort`. Each member runs
    `/ptp:brainstorm`'s steps **inline** in its own context. The member prompt MUST carry:
    - the slice's fully-formed **id** (so `/ptp:brainstorm` preserves it verbatim), its **scope
@@ -203,7 +213,11 @@ no part (f) input applies.
    dependencies, every unsuccessful member (with its reason and, for `needs-human-action`, its
    follow-up command), and whether a monolithic input change existed (naming it, never claiming it
    was deleted — it was not), and the epic container — a container input named as untouched, or the
-   fresh-split container holding beat 2's capsule. **Only when every member completed successfully:** the next command
+   fresh-split container holding beat 2's capsule. Pass on every record notice a member reported. After a
+   fresh split, check the container's `stages/brainstorm-run.json`: when it is missing or has no `dispatch`,
+   name that in one record notice line, per
+   `skills/ptp-run-at-model/references/authoring-run-records.md`.
+   The check never stops the members. **Only when every member completed successfully:** the next command
    `/ptp:plan <first-slice-id>`. This command never invokes or chains `/ptp:plan` or `/ptp:apply`.
 
 If the user invoked this command and you are the outer session, the `ptp-learn` size line ends your report.
@@ -222,7 +236,8 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 - Do **not** write any slice's `brainstorm.md` content yourself from the raw request — it must come
   from that slice's own `/ptp:brainstorm` run.
 - Do **not** create an umbrella decomposition doc. The fresh-split capsule is not an umbrella doc: it
-  holds no slice list, and it is the container's only write, made by beat 2 before any member starts.
+  holds no slice list, and with its `brainstorm-run` record it is the container's only write, made by beat 2
+  before any member starts.
 - **No member writes the epic container.** It is read-only context in every member prompt.
 - Do **not** ask the user clarifying questions mid-flow — this command is autonomous end to end.
 - **No member may start a further main run.** Each beat-3 member is exactly one `ptp-run-at-model`

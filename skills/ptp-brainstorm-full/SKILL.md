@@ -16,7 +16,7 @@ review phase, so the review phase skips any scope-confirmation stop. "Run brains
 without stopping to review-brainstorm-full."
 
 The `/ptp:brainstorm-full` command is the thin front door; this skill holds the substance. The command
-has already resolved `codex.mode`, allocated the change id, and run the branch guard before invoking
+has already resolved `codex.mode`, allocated the change id, resolved both targets, and run the branch guard before invoking
 this skill — the skill receives these as inputs and does **not** redo them.
 
 ---
@@ -28,12 +28,16 @@ this skill — the skill receives these as inputs and does **not** redo them.
 | `request` | the original change request text (free-text path), or empty for the re-run-with-bare-id path | `$ARGUMENTS` from the command; threaded through to the Phase A brainstorm subagent so it brainstorms the actual request, not the lossy id slug. In the bare-id re-run path there is no request text — Phase A brainstorms from the change context (the id's `<desc>` and any existing `openspec/changes/<id>/` artifacts), exactly as `/ptp:brainstorm <id>` does. |
 | `change-id` | fully-formed `XXXX_NN_<desc>` change id, or an epic container id `XXXX_00_<desc>` | Allocated/preserved by the outer session per `ptp-change-selector` §4 *Container writers*: free text allocates a fresh epic and yields its container id `XXXX_00_<desc>` (no story folder); a fully-formed id in `$ARGUMENTS`, story or container, is preserved verbatim; a `_00` id that names no folder STOPs, before any write, when its epic already has another container (the second-container STOP). |
 | `codex.mode` decision | already-resolved mode decision from `ptp-codex-mode` | Resolved once in the outer session; threaded through to Phase B so the review subagent does not re-resolve it. |
-| `target` | A `<model>.<effort>` literal — the `brainstorm` family default target (`skills/ptp-run-at-model/references/family-default-target.md`; `opus.high` built in) by default, or the caller's resolved `model:` override | Resolved once by `commands/brainstorm-full.md`'s outer session. |
+| `target` | The Phase A target: a `<model>.<effort>` literal with its source | Resolved once by the caller's outer session: a valid `model:` override, else a valid `models.brainstorm` entry, else the score, per *Scored target* in `skills/ptp-run-at-model/references/family-default-target.md`. It has no built-in value. |
+| `review-target` | The Phase B target: a `<model>.<effort>` literal with its source | Resolved once by the caller's outer session: the same override, else the same entry, else the built-in `opus.high`. It is never scored. |
 | `scout` | `on` \| `off` | Resolved once by the command's outer session per the gate section (token, else `brainstorm.scout`). |
 
-Both phases run at the resolved `target` (default: the family default target per `family-default-target.md`) via `ptp-run-at-model`. This skill
-consumes the already-resolved target and does **not** re-parse a `model:` token — the command's outer
-session parsed and stripped it (see the "Optional caller-side `model:` override token" section of
+Phase A runs at `target` and Phase B at `review-target`, each via `ptp-run-at-model`. Right before each
+of the two runs, print its target line by *Scored target*'s *Printing the target* rule. Under `main=codex`
+neither is scored: both runs are `brainstorm` family runs, whoever calls this skill, and both inputs are
+that family's Codex model and effort, with the sources that rule names. This skill
+consumes both already-resolved inputs: it never scores, never reads `models.brainstorm` and does **not**
+re-parse a `model:` token — the command's outer session parsed and stripped it (see the "Optional caller-side `model:` override token" section of
 `ptp-run-at-model` for the token's grammar, validation, and refusal contract). This skill does not restate that grammar.
 
 ---
@@ -95,6 +99,8 @@ change context — the id's `<desc>` and any existing `openspec/changes/<id>/` a
    `openspec/changes/<change-id>/brainstorm.md` (create the directory if absent). Nothing else:
    no full design document, no implementation plan, no deliberation history. Write current truth
    only: replace a superseded capsule in place rather than appending to it.
+   Then save `stages/brainstorm-run.json` beside it per
+   `skills/ptp-run-at-model/references/authoring-run-records.md`.
 
    Prose in every markdown artifact this step writes follows skills/ptp-artifact-contract/SKILL.md §4 "Prose readability".
 
@@ -107,11 +113,12 @@ on the feature branch from the outer guard); the subagent MUST NOT attempt to la
 call — no nesting concern.
 
 Relay the Phase A result: the absolute path of the written `brainstorm.md` (or the failure description
-if the subagent did not write it).
+if the subagent did not write it), plus any record notice of that file.
 
 **Codex work-prompt delivery (Phase A).** Under `main=codex`, the PTP-owned `ptp-brainstorming` skill
 plus its closure must reach this Codex main run, per `ptp-run-at-model`'s *The `main=codex` direction*
-and `ptp-skill-contract` § *Agent neutrality*, by one of that section's two delivery modes.
+and `ptp-skill-contract` § *Agent neutrality*, by one of that section's two delivery modes. The work prompt also names
+`skills/ptp-run-at-model/references/authoring-run-records.md`, which item 5 applies.
 
 ---
 
@@ -129,7 +136,7 @@ After Phase A returns, read `openspec/changes/<change-id>/brainstorm.md`:
 
 ## Phase B — review (the `/ptp:review-brainstorm-full` flow)
 
-**Only if the brainstorm-gate passed**, invoke **`ptp-run-at-model`** at the resolved `target` with the work
+**Only if the brainstorm-gate passed**, invoke **`ptp-run-at-model`** at the resolved `review-target` with the work
 being "run the `ptp-review-brainstorm-full` skill over `<change-id>` with the pre-resolved
 `codex.mode`." Pass the already-resolved `codex.mode` decision so the review subagent does not
 re-resolve it.
@@ -163,21 +170,26 @@ Report at whichever terminal point is reached:
 | `PHASE 1 DONE — CODEX SKIPPED (mode=…)` | Phase A wrote brainstorm.md; Phase 1 converged; a Codex reviewer skipped per `codex.mode` | `/ptp:plan <change-id>` |
 | `ITERATION CAP REACHED` | Phase A wrote brainstorm.md; Phase 1 hit the iteration cap before converging; Phase 2 not started | Fix remaining Phase 1 findings → re-run `/ptp:review-brainstorm-full <change-id>` |
 | `PHASE 2 ITERATION CAP REACHED` | Phase A wrote brainstorm.md; Phase 1 converged; Phase 2 hit the cap | Fix remaining Phase 2 findings → re-run `/ptp:review-brainstorm-full <change-id>` |
+| `ARTIFACT BUDGET EXCEEDED` | Phase A wrote brainstorm.md; Phase 1 halted on the artifact budget; Phase 2 not started | Split the change: `/ptp:plan-multiple <change-id>` |
+| `PHASE 2 ARTIFACT BUDGET EXCEEDED` | Phase A wrote brainstorm.md; Phase 1 converged; Phase 2 halted on the artifact budget | Split the change: `/ptp:plan-multiple <change-id>` |
 | Brainstorm-gate STOP | Phase A completed but `brainstorm.md` is absent | Debug Phase A → run `/ptp:brainstorm <change-id>`, then re-run `/ptp:review-brainstorm-full <change-id>` |
 
 Report format:
-1. Phase A result — absolute path of `brainstorm.md` written (or gate-stop reason if missing).
+1. Phase A result — absolute path of `brainstorm.md` written (or gate-stop reason if missing), with any
+   record notice Phase A returned.
 2. Brainstorm-gate status.
 3. Phase B combined terminal state and loop summary (per `ptp-review-brainstorm-full`'s report shape)
    — or omitted (with the gate-stop note) if the brainstorm-gate fired.
 4. The relayed **review tally** — the aggregate Phase B's `ptp-review-brainstorm-full` returned,
    rendered in the shared tally format (`skills/ptp-review-loop/references/review-tally-table.md`) —
    cited, not restated here. Printed at **every** terminal state in the table above, the two caps
-   (`ITERATION CAP REACHED`, `PHASE 2 ITERATION CAP REACHED`) included: a capped run is exactly when
+   (`ITERATION CAP REACHED`, `PHASE 2 ITERATION CAP REACHED`) and the two size halts
+   (`ARTIFACT BUDGET EXCEEDED`, `PHASE 2 ARTIFACT BUDGET EXCEEDED`) included: a capped run is exactly when
    the counts matter most, so the tally is never dropped for not being green. On the
    **Brainstorm-gate STOP** row Phase B never ran and returned no tally, so this item is the
    non-table line `Review tally: unknown` — no caption, no header, no rows, no zero counts.
-5. The next-step recommendation (one of the five rows above).
+5. On either size halt only, the relayed **open findings** of the halted phase, `None` when the returned list is empty and `unknown` when none was returned, and on `ARTIFACT BUDGET EXCEEDED` the line `Second reviewer never ran: Phase 1 halted on the artifact budget.` Neither size halt starts the split it recommends.
+6. The next-step recommendation (one of the seven rows above).
 
 ---
 

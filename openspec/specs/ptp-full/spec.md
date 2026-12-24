@@ -59,7 +59,7 @@ For a legacy story id holding `prompt.md`, the check SHALL behave as before.
 
 Under `/ptp:full`, `ptp-full` SHALL run a Phase 0 before Phase A.  Phase 0 SHALL run the `ptp-brainstorm-full` flow once for the whole change, never once per slice.
 
-`ptp-full`'s outer session SHALL supply that flow's inputs.  The `request` SHALL be the stripped free text, or empty when the argument is an id.  The change id SHALL be the given id, or a fresh container id allocated per `ptp-change-selector`.  The `codex.mode` decision SHALL be the one up-front resolution.  The target SHALL be the `brainstorm` family default target, and `/ptp:full` SHALL NOT parse a `model:` token.
+`ptp-full`'s outer session SHALL supply that flow's inputs.  The `request` SHALL be the stripped free text, or empty for an id.  The change id SHALL be the given id, or a fresh container id allocated per `ptp-change-selector`.  `codex.mode` SHALL be the one up-front resolution.  `target` and `review-target` SHALL be resolved as for `/ptp:brainstorm-full`, and `/ptp:full` SHALL NOT parse a `model:` token.
 
 A fresh container id SHALL be allocated before the branch guard runs.  When Phase 0 ran, Phase A SHALL hand `ptp:plan-multiple` Phase 0's change id instead of the free text.
 
@@ -74,12 +74,17 @@ A fresh container id SHALL be allocated before the branch guard runs.  When Phas
 #### Scenario: The configured brainstorm model is honored
 
 - **WHEN** `models.brainstorm` resolves to `sonnet.high`
-- **THEN** Phase 0 runs at `sonnet.high`
+- **THEN** both Phase 0 runs use `sonnet.high`
 
 #### Scenario: full-plan runs no brainstorm phase
 
 - **WHEN** `/ptp:full-plan "add export"` runs
 - **THEN** no Phase 0 runs and Phase A behaves as before this change
+
+#### Scenario: An unset entry scores only the brainstorm run
+
+- **WHEN** no valid `models.brainstorm` entry is set and the request scores `sonnet.high`
+- **THEN** Phase 0 brainstorms at `sonnet.high` and reviews at `opus.high`
 
 ### Requirement: Phase 0 is skipped when a planning artifact already exists
 
@@ -98,7 +103,9 @@ Phase 0 SHALL be skipped when the resolved folder or its epic container already 
 
 ### Requirement: A brainstorm-convergence gate blocks the plan phase
 
-After Phase 0, `ptp-full` SHALL enter Phase A only when Phase 0 ended in `BOTH PHASES DONE` or `PHASE 1 DONE — CODEX SKIPPED (mode=…)`.  Any other outcome SHALL STOP the run before Phase A, and Phase B SHALL NOT be entered.  That includes `ITERATION CAP REACHED`, `PHASE 2 ITERATION CAP REACHED`, `ARTIFACT BUDGET EXCEEDED`, `PHASE 2 ARTIFACT BUDGET EXCEEDED`, the brainstorm-gate STOP, and a refused or failed run.
+After Phase 0, `ptp-full` SHALL enter Phase A only when Phase 0 ended in `BOTH PHASES DONE`, `PHASE 1 DONE — CODEX SKIPPED (mode=…)`, or a size halt: `ARTIFACT BUDGET EXCEEDED` or `PHASE 2 ARTIFACT BUDGET EXCEEDED`.  This gate SHALL read no configuration key.
+
+Any other outcome SHALL STOP the run before Phase A, and Phase B SHALL NOT be entered.  That includes `ITERATION CAP REACHED`, `PHASE 2 ITERATION CAP REACHED`, the brainstorm-gate STOP, and a refused or failed run.
 
 #### Scenario: A capped brainstorm review stops the run
 
@@ -109,6 +116,16 @@ After Phase 0, `ptp-full` SHALL enter Phase A only when Phase 0 ended in `BOTH P
 
 - **WHEN** Phase 0 ends in `PHASE 1 DONE — CODEX SKIPPED (mode=off)`
 - **THEN** the gate passes and Phase A starts
+
+#### Scenario: A size halt continues whatever the re-cut key says
+
+- **WHEN** Phase 0 ends in `ARTIFACT BUDGET EXCEEDED` and `review.autoRecutOnBudgetExceeded` is `false`
+- **THEN** Phase A starts
+
+#### Scenario: Continuing does not open the apply phase
+
+- **WHEN** Phase 0 ended in a size halt and a slice's plan review ends in `ITERATION CAP REACHED`
+- **THEN** the plan-convergence gate STOPs the run and no code is applied
 
 ### Requirement: `/ptp:full` forwards the scout token
 
@@ -129,7 +146,7 @@ The resolved value SHALL go to Phase 0.  A given token SHALL be re-appended to t
 
 ### Requirement: The terminal report carries a Phase 0 section
 
-Every terminal report after the Phase 0 decision SHALL render a Phase 0 section before the plan-phase summary.  It SHALL name the brainstorm path, the gate status (`passed`, `STOP` or `skipped`), and Phase 0's terminal state verbatim.  It SHALL render Phase 0's review tally in the shared tally format, cited not restated.
+Every terminal report after the Phase 0 decision SHALL render a Phase 0 section before the plan-phase summary.  It SHALL name the brainstorm path, the gate status (`passed`, `continued`, `STOP` or `skipped`), and Phase 0's terminal state verbatim.  It SHALL render Phase 0's review tally in the shared tally format.
 
 On the brainstorm-gate STOP the tally SHALL be the line `Review tally: unknown`.  A skipped Phase 0 SHALL render no tally.
 
@@ -140,3 +157,44 @@ A brainstorm-convergence STOP report SHALL state that Phases A and B were not en
 - **WHEN** Phase 0 ends in `ITERATION CAP REACHED` for `0091_00_add-export`
 - **THEN** the report shows the Phase 0 section with its tally
 - **AND** it recommends `/ptp:review-brainstorm-full 0091_00_add-export` before re-running `/ptp:full`
+
+### Requirement: A size-halted brainstorm hands its open findings to Phase A
+
+When Phase 0 ended in a size halt, Phase A SHALL invoke `ptp:plan-multiple` with the change id it passes after a green Phase 0, and SHALL pass Phase 0's open findings through that command's open-findings input.
+
+Every slice of the first decomposition SHALL start with those findings as its kept findings.
+
+An empty or missing findings list SHALL pass no such input and SHALL NOT stop the run.
+
+#### Scenario: The brainstorm is split with its findings
+
+- **WHEN** Phase 0 ends in `PHASE 2 ARTIFACT BUDGET EXCEEDED` for `0091_00_add-export` with two open findings
+- **THEN** `ptp:plan-multiple` receives `0091_00_add-export` and both findings
+
+#### Scenario: One unit of work is planned as one change
+
+- **WHEN** Phase 0 ends in a size halt and `ptp:plan-multiple` falls back to one change
+- **THEN** that one change is plan-reviewed like any other slice
+
+#### Scenario: A later re-cut still gets the findings
+
+- **WHEN** Phase 0 ended in a size halt with open findings, and a slice is re-cut in the same run
+- **THEN** the re-cut receives the brainstorm's open findings, and its report entry names Phase 0's change id as their source
+
+### Requirement: The Phase 0 section explains a size halt
+
+When a size halt let the run continue, the Phase 0 section SHALL show the gate status `continued` and list Phase 0's open findings.  An empty list SHALL render `Open findings: none`, and a missing one `Open findings: unknown`.
+
+On `ARTIFACT BUDGET EXCEEDED` the section SHALL print `Second reviewer never ran: Phase 1 halted on the artifact budget.`
+
+On `continued` the report SHALL NOT relay brainstorm-full's next-step recommendation.
+
+#### Scenario: The main reviewer halted on size
+
+- **WHEN** Phase 0 ends in `ARTIFACT BUDGET EXCEEDED` with one open finding and the run then completes
+- **THEN** the report shows `continued`, that finding, and the second-reviewer line
+
+#### Scenario: No findings list came back
+
+- **WHEN** Phase 0 ends in a size halt and its outcome carries no findings list
+- **THEN** Phase A starts and the section shows `Open findings: unknown`

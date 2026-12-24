@@ -114,23 +114,26 @@ each artifact that kind owns — the spec deltas counted as their sum, words cou
 state. Round count and finding count SHALL NOT be relied on as size instruments, neither being able to
 observe a growing document.
 
-The loop SHALL then halt, in place of running another iteration, when either condition holds:
+Two conditions SHALL count as a breach:
 
 1. an artifact is over its **keyed** budget; or
 2. an artifact is strictly larger than in each of the previous two entries (three consecutive growing
    rounds).
 
+A breach that the size repair does not settle SHALL halt the loop.
+
 The halt SHALL be the distinct terminal state **`ARTIFACT BUDGET EXCEEDED`**, whose recommendation
 SHALL be a **split** rather than a longer review. `kind = code` SHALL measure nothing and SHALL never
-reach this terminal state, editing source rather than budgeted artifacts.
+reach this terminal state.
 
 The marker written at this terminal state SHALL record `terminalState: "cap-reached"`, the marker's
-two-value domain being unchanged; the state's distinctness SHALL be preserved in the report and in the
+two-value domain being unchanged; the report SHALL name the state, and so SHALL the
 terminal outcome returned to an orchestrator, which SHALL carry `terminalState = budget-exceeded`.
 
 #### Scenario: An over-budget artifact halts the loop
 
 - **WHEN** a fix round leaves `design.md` at 842 words against a resolved budget of 800
+  and the trim leaves it over 800
 - **THEN** the loop halts at `ARTIFACT BUDGET EXCEEDED` recommending a split, and does not run a
   further iteration
 
@@ -138,6 +141,7 @@ terminal outcome returned to an orchestrator, which SHALL carry `terminalState =
 
 - **WHEN** an artifact's recorded word counts rise across three consecutive rounds while staying under
   its budget
+- **AND** `trimmedDocuments` names it
 - **THEN** the loop halts at `ARTIFACT BUDGET EXCEEDED`
 
 #### Scenario: A code review never reaches the state
@@ -145,6 +149,16 @@ terminal outcome returned to an orchestrator, which SHALL carry `terminalState =
 - **WHEN** a `kind = code` loop runs to its cap
 - **THEN** it records no artifact sizes and terminates at `ITERATION CAP REACHED`, never at
   `ARTIFACT BUDGET EXCEEDED`
+
+#### Scenario: Growth alone starts the extra review
+
+- **WHEN** passes 1 to 3 leave `design.md` at 500, 520 and 540 words, every artifact is within its budget, and the trim passes its checks
+- **THEN** the loop starts the extra review as pass 4, and pass 3 runs no final-pass fix check
+
+#### Scenario: Growth beside an over-budget artifact halts directly
+
+- **WHEN** `design.md` grew for three rounds within its budget, `tasks.md` is over its budget, and `trimmedDocuments` names only `tasks.md`
+- **THEN** the loop halts at `ARTIFACT BUDGET EXCEEDED`, trims neither, and runs no extra review
 
 ### Requirement: Review-loop writes a per-kind review-convergence marker at its terminal states
 
@@ -169,10 +183,9 @@ marker SHALL additionally record `gateState` and, when it can be computed, `fing
 by the code-marker fingerprint requirement below and neither written for any other kind. The
 `minSeverity` field SHALL be purely additive: **any** reader that consumes it SHALL read an absent field
 as `"low"`, so pre-existing markers remain valid and require no migration. No reader is required to
-*start* consuming the field: the `/ptp:status` review columns key only on `kind`, `terminalState`,
-`reviewers`, and `iterations`, and SHALL continue to work unchanged against markers both with and
-without `minSeverity` — their existing optional-field tolerance already ignores fields they do not key
-on, and their existing rule that a marker's `kind` must match the row being read means a
+*start* consuming the field: the `/ptp:status` review columns read only `kind`, `terminalState`,
+`reviewers`, `iterations` and `dispatch`, and SHALL work unchanged with or without `minSeverity` —
+their optional-field tolerance ignores every other field, and their existing rule that a marker's `kind` must match the row being read means a
 `kind: "code"` marker SHALL NOT be rendered by any existing `/ptp:status` row. A re-review SHALL, on a
 successful write, overwrite the same per-kind file (last-write-wins); if a re-review's write fails the
 prior marker SHALL remain intact (the accepted staleness case). To guarantee that intact-on-failure
@@ -1721,11 +1734,10 @@ SHALL abort the run or change its terminal state.
 
 Each of the three dual-reviewer orchestrators SHALL print the rendered aggregate in its terminal
 report at **every** terminal state it can reach: `BOTH PHASES DONE`,
-`PHASE 1 DONE — CODEX SKIPPED (mode=…)`, `PHASE 2 ITERATION CAP REACHED`, and the Phase-1
-`ITERATION CAP REACHED`. The table SHALL be placed after the two phase summaries and before the
+`PHASE 1 DONE — CODEX SKIPPED (mode=…)`, and an iteration cap or artifact budget halt in either phase. The table SHALL be placed after the two phase summaries and before the
 overall verdict.
 
-For `/ptp:review-full` and `/ptp:review-plan-full`, whose Phase-1 cap **STOPs at the gate** and so
+For `/ptp:review-full` and `/ptp:review-plan-full`, whose Phase-1 halt **STOPs at the gate** and so
 never reaches the combined summary, that STOP path SHALL print the table as well — the same carve-out
 those commands already make for the combined marker write.
 
@@ -1941,29 +1953,29 @@ and the artifact budget SHALL be unchanged.
 
 ### Requirement: The last allowed pass ends with a fix check limited to the fix
 
-On the pass where `iteration` equals the resolved cap, after the fix step and the verify step, the loop SHALL run a final-pass fix check in place of looping back.  Earlier passes SHALL loop exactly as before.  The check SHALL NOT run when that pass confirmed zero in-scope findings, or when the artifact budget check ended the run.
+On the pass numbered by the resolved cap, and on the extra review, after the fix and verify steps, the loop SHALL run a final-pass fix check in place of looping back.  Other passes SHALL loop as before.  The check SHALL NOT run when that pass confirmed zero in-scope findings, or its size check found a breach.
 
 The reviewer that raised the findings SHALL perform the check: in session for `reviewer = ptp`, and as a second `codex exec -s read-only` call for `reviewer = codex`.  The Codex payload SHALL be only the fixed confirmed findings and the fix diff, not the review pass's required set.  The fix diff SHALL be each edit's own before and after text, recorded by the party that made the edit, and SHALL NOT be taken from `git diff`.  A fixed finding with no complete record or no verdict, and every fixed finding of a failed check, SHALL count as unresolved.
 
 The check SHALL return one verdict per fixed finding, `resolved` or `unresolved`, plus any defect inside the fix's own hunks.  Each unresolved verdict and each new defect SHALL pass the loop's filter, carry-over and confirm steps before it counts.  A finding the fix step could not fix, and a failed verify, SHALL count as open.  A `kind = brainstorm` verify is `N/A` and SHALL never count as failed.
 
-The loop SHALL terminate at `DONE` when nothing is open, and at `ITERATION CAP REACHED` with the open items reported otherwise.  A fixed finding left open SHALL lose its fixed-candidate key.  The check SHALL fix nothing, SHALL start no further pass, and SHALL NOT count as a review cycle.  This SHALL hold for every kind and for both reviewers, and each `-full` phase SHALL keep its own cap.
+With nothing open the loop SHALL end at `DONE`.  Otherwise it SHALL report the open items at `ITERATION CAP REACHED`, or at `ARTIFACT BUDGET EXCEEDED` after the extra review.  A fixed finding left open SHALL lose its fixed-candidate key.  The check SHALL fix nothing, start no further pass and count as no review cycle.  Every kind and reviewer SHALL use it.  Each `-full` phase SHALL keep its own cap.
 
-Neither terminal state SHALL be reported as a sign that the change is too large.
+Only `ARTIFACT BUDGET EXCEEDED` SHALL be reported as a sign that the change is too large.
 
 #### Scenario: A passed fix check ends in DONE
 
-- **WHEN** the last allowed pass fixes two confirmed findings, its verify passes, and the fix check returns `resolved` for both with no new defect
+- **WHEN** a regular last allowed pass fixes two confirmed findings, its verify passes, and the fix check returns `resolved` for both with no new defect
 - **THEN** the run terminates at `DONE` carrying `Fix check passed on the final round (N of N)`, and recommends no split
 
 #### Scenario: A failed fix check ends in ITERATION CAP REACHED
 
-- **WHEN** the fix check returns `unresolved` for one fixed finding and the confirm step confirms it
+- **WHEN** a regular pass's fix check returns `unresolved` for one fixed finding and the confirm step confirms it
 - **THEN** the run terminates at `ITERATION CAP REACHED` with that finding open, its fixed-candidate key removed, and no statement that the change is too large
 
 #### Scenario: A failed verify keeps the run open
 
-- **WHEN** the fix check resolves every fixed finding but the last pass's verify step failed
+- **WHEN** a regular pass's fix check resolves every fixed finding but its verify step failed
 - **THEN** the run terminates at `ITERATION CAP REACHED` and lists the failed verify as an open item
 
 #### Scenario: Earlier passes are unchanged
@@ -1978,7 +1990,7 @@ Neither terminal state SHALL be reported as a sign that the change is too large.
 
 #### Scenario: A clean final round is not a split signal
 
-- **WHEN** a change's review returns clean on round 5 of 5
+- **WHEN** a regular pass returns clean on round 5 of 5
 - **THEN** the run terminates at `DONE` carrying `Converged on the final round (5 of 5)`, runs no fix check, and recommends no split
 
 ### Requirement: Review-loop iteration cap is resolved from layered config over a built-in default
@@ -1995,7 +2007,7 @@ the default `1` only when no layer supplies a valid value. Resolution SHALL NOT 
 stop the command over a configuration typo. The cap SHALL be resolved once at the start of a loop run and
 held fixed for the duration of that run.
 
-The cap SHALL count full review passes, and the loop SHALL NOT run a review pass past it.  A pass numbered by the resolved cap that reaches its loop-back step SHALL instead run the final-pass fix check, terminating at `DONE` when that check leaves nothing open and otherwise reporting and stopping at the `ITERATION CAP REACHED` terminal state.
+The cap SHALL count full review passes, and only the extra review SHALL run past it.  Any other pass numbered by the resolved cap that reaches its loop-back step SHALL run the final-pass fix check, terminating at `DONE` when that check leaves nothing open and otherwise reporting and stopping at the `ITERATION CAP REACHED` terminal state.
 
 #### Scenario: The built-in default applies when no config is present
 
@@ -2032,8 +2044,13 @@ The cap SHALL count full review passes, and the loop SHALL NOT run a review pass
 
 #### Scenario: Reaching the cap reports and stops
 
-- **WHEN** the last allowed pass fixes confirmed findings and its final-pass fix check leaves a finding open
+- **WHEN** a regular last allowed pass fixes confirmed findings and its final-pass fix check leaves a finding open
 - **THEN** the loop terminates at `ITERATION CAP REACHED`, reports the open findings, and runs no review pass past the resolved cap
+
+#### Scenario: The extra review runs when the cap is used up
+
+- **WHEN** the resolved cap is `3` and pass 3 breaches the size check by growth alone
+- **THEN** a completed extra review is pass 4, the resolved cap stays `3`, and the run reports 4 iterations
 
 ### Requirement: Review-loop supports a prompt kind
 
@@ -2111,3 +2128,177 @@ The loop SHALL write no marker and no other file in either `deferMarker` mode.  
 
 - **WHEN** a `kind = prompt` run with `deferMarker = false` reaches `DONE`
 - **THEN** no `stages/` file is written and the report names no next command
+
+### Requirement: The terminal outcome lists the open findings
+
+For `kind ∈ {artifact, brainstorm}` every terminal outcome SHALL carry `openFindings`: severity, location, description and suggested fix of each finding still open, or an empty list at `DONE`.  A failed verify of the last completed pass SHALL be listed with only the description `verify failed: <result>`.  A halt without a final-pass fix check SHALL also list that pass's fixes, marked `(fixed, not checked)`.  Both `deferMarker` modes SHALL return it, and it SHALL NOT enter the stage marker.
+
+#### Scenario: A direct halt lists the unchecked fixes
+
+- **WHEN** a size breach halts the run after a pass that fixed two findings and left none unfixed
+- **THEN** `openFindings` lists both, each marked `(fixed, not checked)`
+- **AND** the tally counts them as `fixed`, with `capped` at `0`
+
+#### Scenario: A failed fix check lists only what it left open
+
+- **WHEN** the last allowed pass fixes two findings and the fix check leaves one open
+- **THEN** `openFindings` lists that one finding, without the mark
+
+#### Scenario: A converged run lists nothing
+
+- **WHEN** a run ends in `DONE`
+- **THEN** `openFindings` is an empty list, even when the run fixed findings
+
+#### Scenario: A failed verify is an open item
+
+- **WHEN** a size halt ends a pass whose verify step failed
+- **THEN** `openFindings` lists `verify failed: <result>`
+
+#### Scenario: The marker keeps its format
+
+- **WHEN** a standalone run halts with open findings and writes its stage marker
+- **THEN** the run returns `openFindings`, and the marker has no such field
+
+### Requirement: The extra review ends the run
+
+The extra review SHALL be one more full iteration, exempt from the iteration cap, and always the last pass of its loop run.  It SHALL end at `DONE` when it confirms no in-scope finding, or when its fixes cause no size breach and the final-pass fix check leaves nothing open.  Every other result SHALL end at `ARTIFACT BUDGET EXCEEDED`, never at `ITERATION CAP REACHED`.
+
+#### Scenario: A clean extra review converges
+
+- **WHEN** the cap is 5, pass 3 starts the extra review, and that review confirms no in-scope finding
+- **THEN** the run ends at `DONE` after pass 4, carrying `Converged on the extra review` in place of any final-round line
+
+#### Scenario: The extra review's own fixes are checked
+
+- **WHEN** the extra review fixes one finding, no artifact breaches, and the fix check reads the fix diff and leaves nothing open
+- **THEN** the run ends at `DONE` carrying `Converged on the extra review`
+
+#### Scenario: An open item halts the run, whatever the pass number
+
+- **WHEN** the extra review runs as pass 5 of 5, and its fix check leaves a finding or a failed verify open
+- **THEN** the run ends at `ARTIFACT BUDGET EXCEEDED`, and the report names the extra review and its open items as the reason
+- **AND** it recommends a split and starts none
+
+#### Scenario: A second breach halts at once
+
+- **WHEN** the extra review's fixes breach either size condition
+- **THEN** the run ends at `ARTIFACT BUDGET EXCEEDED` with no fix check and no second extra review
+
+#### Scenario: A failed review call is not a pass
+
+- **WHEN** pass 3 starts the extra review and its review call fails
+- **THEN** the run ends at `ARTIFACT BUDGET EXCEEDED`, lists `review failed: <result>` in `openFindings`, and reports 3 iterations and 3 cycles
+
+### Requirement: A size breach is repaired once before it halts the loop
+
+On a size breach the loop SHALL trim every breaching document, at most once per run, and run the extra review if and only if the trim passes its checks.  It SHALL halt with no trim when the breach is on the extra review, or when the optional input `trimmedDocuments` names a breaching document.  An absent input SHALL count as empty.  All spec deltas SHALL count as one document, named `specs`.
+
+#### Scenario: A growing brainstorm is trimmed and reviewed
+
+- **WHEN** `brainstorm.md` grows for three rounds and its trim passes the checks
+- **THEN** the extra review runs
+
+#### Scenario: A breach on the extra review halts
+
+- **WHEN** a fix on the extra review leaves a document breaching
+- **THEN** the loop halts at `ARTIFACT BUDGET EXCEEDED` and keeps the trimmed text
+
+#### Scenario: A breach at a cap of one can still converge
+
+- **WHEN** the cap is 1, pass 1 breaches, the trim passes its checks, and the extra review is clean
+- **THEN** the loop ends `DONE` with 2 iterations and 2 cycles, carrying `Converged on the extra review after a size trim`
+
+### Requirement: A size trim cuts only repeats and rationale, and records each edit
+
+The party that carries out fixes SHALL trim only the breaching documents, in one separate call, and SHALL never remove a required fact.  The trim record SHALL hold each edit's file, before text and after text, in the conversation only.  It SHALL be incomplete when its edits do not turn the pre-trim text into the current text.  The extra review's reviewer SHALL receive it, and SHALL report a required fact the trim removed as a finding.
+
+#### Scenario: A lost required fact is a finding
+
+- **WHEN** the extra review's trim record shows a required fact cut from `design.md`
+- **THEN** the review reports it as a finding
+
+#### Scenario: Nothing could be cut
+
+- **WHEN** a trim caused only by growth finds nothing to cut
+- **THEN** the empty record is complete and the extra review still runs
+
+### Requirement: A trim that misses the keyed budget is undone
+
+When a trimmed document is still over its keyed budget, the trim failed or edited another document, or the record is incomplete, the loop SHALL write the pre-trim text back to every document, name any not restored, and halt at `ARTIFACT BUDGET EXCEEDED`.
+
+#### Scenario: A trim that stays over budget is restored
+
+- **WHEN** the trim takes `design.md` from 950 to 860 words against a budget of 800
+- **THEN** the 950-word text is restored, no extra review runs, and `trimmedDocuments` is empty
+
+#### Scenario: A failed restore is named
+
+- **WHEN** one spec file still differs after the undo
+- **THEN** the report names `specs` as not restored, and the halt stands
+
+### Requirement: Growth on the extra review is compared with pre-trim sizes
+
+The growth condition SHALL NOT read the sizes measured after a trim.
+
+#### Scenario: A small fix after the trim is not growth
+
+- **WHEN** a brainstorm measured 380, 400 and 430 words, was trimmed to 390, and a later fix makes it 395
+- **THEN** it does not breach
+
+### Requirement: The loop returns the documents it trimmed
+
+For kinds `artifact` and `brainstorm`, every terminal outcome SHALL carry `trimmedDocuments`, in both `deferMarker` modes and never in the marker.  It SHALL name each document of this run's repair that was not restored, even when nothing was cut.  After a repair, the report SHALL give each document's word counts before and after, or say `restored` or `not restored`.
+
+#### Scenario: A trimmed document is returned
+
+- **WHEN** `design.md` was trimmed and the run ends without an undo
+- **THEN** `trimmedDocuments` holds `design.md`
+
+### Requirement: Dual-reviewer runs trim each document at most once
+
+`/ptp:review-plan-full` and `ptp-review-brainstorm-full` SHALL pass the document names that Phase 1's loop returned as trimmed into the Phase 2 loop, as its already-trimmed input.  A missing list SHALL be passed as an empty one.  All other Phase 2 loop state SHALL start fresh.
+
+#### Scenario: A document trimmed in Phase 1 breaches again in Phase 2
+
+- **WHEN** Phase 1 trims `design.md` and ends `DONE`, and `design.md` then breaks the size check in Phase 2
+- **THEN** Phase 2 does not trim it and runs no extra review for it
+- **AND** the run ends in `PHASE 2 ARTIFACT BUDGET EXCEEDED`
+
+#### Scenario: Another document can still be trimmed in Phase 2
+
+- **WHEN** Phase 1 trimmed only `design.md`, and `tasks.md` breaks the size check in Phase 2
+- **THEN** the Phase 2 loop may trim `tasks.md` under its own rules
+
+#### Scenario: Rejected findings do not cross the gate
+
+- **WHEN** Phase 1 rejected a finding and trimmed a document
+- **THEN** Phase 2 receives the document name and not the rejected finding
+
+#### Scenario: The names last for one run of one change
+
+- **WHEN** one invocation reviews two changes, or a change is reviewed again later
+- **THEN** each review run starts with no already-trimmed documents
+
+### Requirement: A dual-reviewer budget halt carries its open findings
+
+On `ARTIFACT BUDGET EXCEEDED` and `PHASE 2 ARTIFACT BUDGET EXCEEDED`, both orchestrators SHALL put the halted phase's halt reason, any documents it names, and its open findings in the report and the returned outcome.  An empty list SHALL show `None`, and a list the loop did not return SHALL show `unknown`.  When Phase 1 halted, both SHALL also carry `Second reviewer never ran: Phase 1 halted on the artifact budget.`
+
+#### Scenario: Phase 1 halts with open findings
+
+- **WHEN** Phase 1 ends in `ARTIFACT BUDGET EXCEEDED` with two open findings
+- **THEN** the report and the returned outcome list both findings and carry the second-reviewer line
+
+#### Scenario: Phase 2 halts with open findings
+
+- **WHEN** Phase 2 ends in `ARTIFACT BUDGET EXCEEDED` with one open finding
+- **THEN** the report and the returned outcome list that finding under `PHASE 2 ARTIFACT BUDGET EXCEEDED`, without the second-reviewer line
+
+#### Scenario: The halt recommends a split and starts none
+
+- **WHEN** either budget halt ends a run
+- **THEN** the report recommends `/ptp:plan-multiple <change-id>`, and the run does not invoke it
+
+#### Scenario: The stage marker keeps its format
+
+- **WHEN** either budget halt ends a run
+- **THEN** the one combined marker records `cap-reached`, with no field for trimmed names or open findings

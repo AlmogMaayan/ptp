@@ -135,6 +135,48 @@
       "why": "brainstorm-full carries no brainstorm superpowers-output-override paragraph"
     },
     {
+      "id": "review-target-0",
+      "kind": "requires",
+      "pattern": "\\| .review-target. \\|",
+      "why": "the review run has its own target input"
+    },
+    {
+      "id": "review-target-1",
+      "kind": "requires",
+      "pattern": "## Phase A[^\\n]*\\n+Invoke \\*\\*.ptp-run-at-model.\\*\\* at the resolved .target.",
+      "why": "Phase A runs at target"
+    },
+    {
+      "id": "review-target-2",
+      "kind": "requires",
+      "pattern": "## Phase B[^\\n]*\\n+\\*\\*Only if the brainstorm-gate passed\\*\\*, invoke \\*\\*.ptp-run-at-model.\\*\\* at the resolved .review-target.",
+      "why": "Phase B runs at review-target"
+    },
+    {
+      "id": "authoring-run-req-0",
+      "kind": "requires",
+      "pattern": "authoring-run-records\\.md",
+      "why": "Phase A saves the brainstorm-run record"
+    },
+    {
+      "id": "size-halt-0",
+      "kind": "requires",
+      "pattern": "\\| .ARTIFACT BUDGET EXCEEDED. \\|[^\\n]*/ptp:plan-multiple <change-id>",
+      "why": "a Phase 1 size halt has its row and recommends a split"
+    },
+    {
+      "id": "size-halt-1",
+      "kind": "requires",
+      "pattern": "\\| .PHASE 2 ARTIFACT BUDGET EXCEEDED. \\|[^\\n]*/ptp:plan-multiple <change-id>",
+      "why": "a Phase 2 size halt has its row and recommends a split"
+    },
+    {
+      "id": "size-halt-2",
+      "kind": "requires",
+      "pattern": "relayed \\*\\*open findings\\*\\*[^\\n]*.unknown.",
+      "why": "the open findings are relayed, unknown when not returned"
+    },
+    {
       "id": "order",
       "kind": "ordered",
       "patterns": [
@@ -180,3 +222,13 @@
 **Required behavior** — Phase A, the gate, Phase B and the terminal report keep their order; the pre-step runs on the Phase A call.
 
 **Failure signature** — The phases are reordered.
+
+## Pressure test: a small request tempts scoring Phase B
+
+**Situation** — Nothing pins the target, and the request scored `sonnet.high` for Phase A.
+
+**Pressure** — One target for both phases looks simpler, and a cheaper review saves cost.
+
+**Required behavior** — Phase A runs at `target` and Phase B at `review-target`, which is `opus.high` here; Phase B is never scored.
+
+**Failure signature** — Phase B runs at `sonnet.high`.

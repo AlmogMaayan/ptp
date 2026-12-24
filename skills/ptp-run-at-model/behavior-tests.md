@@ -277,6 +277,89 @@
       "pattern": "scout map truncated",
       "why": "the reference carries the truncated-lines notice",
       "file": "references/scout-prestep.md"
+    },
+    {
+      "id": "scored-0",
+      "kind": "requires",
+      "pattern": "## Scored target",
+      "why": "the reference lists the scored runs",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-1",
+      "kind": "requires",
+      "pattern": "Planning-stage rubric",
+      "why": "the reference scores with the planning-stage rubric",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-2",
+      "kind": "requires",
+      "pattern": "### Printing the target",
+      "why": "the reference states the printed target line",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-3",
+      "kind": "requires",
+      "pattern": "codex-default",
+      "why": "the reference labels an unset Codex value",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-brainstorm-row",
+      "kind": "requires",
+      "pattern": "\\| brainstorm \\|",
+      "why": "the reference lists the scored brainstorm runs",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-brainstorm-member",
+      "kind": "requires",
+      "pattern": "scored on its own",
+      "why": "the reference scores each decompose member on its own",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-skill",
+      "kind": "requires",
+      "pattern": "scored per task",
+      "why": "SKILL.md says a target scored per task is not a downgrade"
+    },
+    {
+      "id": "plan-target-0",
+      "kind": "requires",
+      "pattern": "## Plan target",
+      "why": "the reference states the plan target rule",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "plan-target-1",
+      "kind": "requires",
+      "pattern": "models\\.plan\\b(?!-)",
+      "why": "the reference names the models.plan key",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "plan-target-2",
+      "kind": "forbids",
+      "pattern": "codex\\.plan\\b(?!-)",
+      "why": "the plan model has no codex twin",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-plan-row",
+      "kind": "requires",
+      "pattern": "\\| plan \\|",
+      "why": "the reference lists the scored planning runs",
+      "file": "references/family-default-target.md"
+    },
+    {
+      "id": "scored-plan-member",
+      "kind": "requires",
+      "pattern": "plan-multiple. member needing a score",
+      "why": "the reference scores each plan-multiple member on its own",
+      "file": "references/family-default-target.md"
     }
   ]
 }
@@ -361,3 +444,23 @@
 **Required behavior** — Hand down the truncated map as part (i) and print `scout map truncated: <n> lines`.
 
 **Failure signature** — The truncated map is discarded as failed, or handed down with no notice.
+
+## Pressure test: an unclear request is scored as easy
+
+**Situation** — A scored restatement run gets a short request that does not show how far the work reaches.
+
+**Pressure** — A short request looks small, and a cheaper target saves cost.
+
+**Required behavior** — Read the reach signal as unclear and take `opus.high`.
+
+**Failure signature** — The run is scored `sonnet.medium` because the request is short.
+
+## Pressure test: an epic brainstorm is scored for a story
+
+**Situation** — A `/ptp:plan-multiple` member's folder holds no `brainstorm.md`; only the epic container does.
+
+**Pressure** — The container's file is richer than the slice's one-line scope.
+
+**Required behavior** — Score the slice's scope and dependency notes; the container's `brainstorm.md` is context only.
+
+**Failure signature** — Every member gets the same target, scored on the container's file.

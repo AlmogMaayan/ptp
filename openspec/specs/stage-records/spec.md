@@ -10,7 +10,8 @@ TBD - created by archiving change 0054_04_stages-record-apply-and-archive. Updat
 A change's durable stage records SHALL live in `openspec/changes/<change-id>/stages/`, a subfolder
 sibling to `specs/`, with **at most one JSON file per stage kind** and, when present, the file basename
 equal to the kind: `stages/brainstorm.json`, `stages/plan.json`, `stages/code.json`,
-`stages/apply.json`, `stages/archive.json`, `stages/opus-recut.json`. A kind whose stage has not run SHALL have no file, that
+`stages/apply.json`, `stages/archive.json`, `stages/opus-recut.json`, `stages/brainstorm-run.json`,
+`stages/plan-run.json`. A kind whose stage has not run SHALL have no file, that
 absence being the tolerant-read **unknown** below rather than a defect. There SHALL be no index file and
 no file containing more than one stage's record, so no writer of one kind ever rewrites another kind's
 record.
@@ -22,7 +23,7 @@ Every stage record SHALL be a JSON object carrying at minimum `kind` (equal to t
 `stages/` SHALL NOT be an OpenSpec artifact: its presence SHALL NOT affect
 `npx -y openspec validate <change-id> --strict`, and `openspec archive` SHALL carry the entire `stages/`
 folder and every file in it along with the archived change rather than dropping or rejecting them as
-unrecognized artifacts — the same carry-along the `reviews/` folder had before it was renamed.
+unrecognized artifacts.
 
 Every writer of a stage record SHALL use the atomic write-temp-then-rename protocol already established
 for the review markers: serialize to a uniquely named temporary file **in the same `stages/` directory**,
@@ -54,7 +55,7 @@ failure SHALL be reported and SHALL NOT change the terminal state the writer alr
 
 ### Requirement: Stage vocabulary and per-kind terminal states
 
-The stage vocabulary SHALL be exactly six kinds in two families, each with a closed `terminalState`
+The stage vocabulary SHALL be exactly eight kinds in two families, each with a closed `terminalState`
 vocabulary:
 
 | Kind | Family | `terminalState` values |
@@ -65,18 +66,17 @@ vocabulary:
 | `apply` | lifecycle | `completed` \| `blocked` \| `failed` |
 | `archive` | lifecycle | `archived` |
 | `opus-recut` | lifecycle | `split` \| `declined` \| `fallback` \| `failed` \| `not-needed` |
+| `brainstorm-run` | lifecycle | `completed` |
+| `plan-run` | lifecycle | `completed` |
 
 The three **review** kinds, their terminal states, and their per-kind fields (`reviewers`,
 `iterations`, `minSeverity`, the optional `reviewTally`, and — for `code` only — `gateState` and
-`fingerprint`) SHALL be unchanged by this requirement; they are listed here only to define the family
-membership and to enumerate which fields belong to the review kinds.
+`fingerprint`) SHALL be unchanged by this requirement.
 
 The `apply` kind's `terminalState` vocabulary SHALL be exactly the `completed` / `blocked` / `failed` enum
-the apply executor already returns as `stageReached`, so the record persists an existing verdict rather
-than introducing a second vocabulary. An `apply` record MAY additionally carry the optional fields
-`tasksChecked`, `tasksTotal`, `validationPassed`, `writer`, and the **apply-only** `tests` array whose
-shape and semantics are defined in the requirement *The optional `tests` array on the apply stage
-record* below.
+the apply executor already returns as `stageReached`. An `apply` record MAY additionally carry the optional fields
+`tasksChecked`, `tasksTotal`, `validationPassed`, `writer`, and the **apply-only** `tests` array defined
+in *The optional `tests` array on the apply stage record* below.
 
 The `archive` kind's `terminalState` SHALL have exactly one value, `archived`, because a record is written
 only after an archive succeeds; a refused or failed archive SHALL write no record at all. An `archive`
@@ -96,6 +96,8 @@ The `opus-recut` kind records the outcome of `ptp-full`'s opus re-cut pass for o
 
 An `opus-recut` record MAY additionally carry three optional string fields: `reason` (the cause, in words), `effortLine` (line 1 of `effort.md` as the pass saw it), and `opusParent` (the change id of the original opus-rated parent, for a `split` record).
 
+`brainstorm-run` records the run that wrote the folder's `brainstorm.md`, and `plan-run` the run that wrote its plan.
+
 No kind other than `code` SHALL carry a `fingerprint` field, and no kind other than `code` SHALL carry a
 `gateState` field. No lifecycle kind SHALL carry a `reviewTally` field. No kind other than `apply` SHALL
 carry a `tests` array.
@@ -113,7 +115,7 @@ carry a `tests` array.
 
 #### Scenario: Lifecycle kinds carry no fingerprint, gateState, or reviewTally
 
-- **WHEN** an `apply`, `archive`, or `opus-recut` stage record is written
+- **WHEN** an `apply`, `archive`, `opus-recut`, `brainstorm-run`, or `plan-run` stage record is written
 - **THEN** it carries neither a `fingerprint` nor a `gateState` nor a `reviewTally` field, those fields
   remaining exclusive to the review kinds, and only an `apply` record ever carries a `tests` array
 
@@ -253,15 +255,16 @@ predicate defined by the review-loop capability, SHALL ever authorize skipping a
 `/ptp:review-full`. No other stage entry — of any kind, in any terminal state, including unknown — SHALL
 authorize, block, shorten, or otherwise steer any ptp step.
 
-Concretely: no gate, guard, precondition, halt rule, or skip predicate SHALL read `stages/apply.json`,
-`stages/archive.json`, or `stages/opus-recut.json`; adding a stage kind SHALL NOT create a gate keyed on it; and the six-condition
+Concretely: no gate, guard, precondition, halt rule, or skip predicate SHALL read a lifecycle
+record; adding a stage kind SHALL NOT create a gate keyed on it; and the six-condition
 code-review skip predicate, review convergence, and review eligibility SHALL be entirely unchanged by the
 existence of the lifecycle kinds.
 
 #### Scenario: Adding lifecycle kinds changes no gate
 
 - **WHEN** a change folder contains `stages/apply.json` with `terminalState: "completed"`,
-  `stages/archive.json`, and `stages/opus-recut.json` in any terminal state
+  `stages/archive.json`, `stages/brainstorm-run.json`, `stages/plan-run.json`, and
+  `stages/opus-recut.json` in any terminal state
 - **THEN** no ptp step skips, shortens, or refuses any work on account of them, and the code-review skip
   decision continues to depend solely on `stages/code.json` through its existing six-condition predicate
 
@@ -272,7 +275,7 @@ existence of the lifecycle kinds.
 
 #### Scenario: A future kind inherits the constraint
 
-- **WHEN** a seventh stage kind is added to the family
+- **WHEN** a further stage kind is added to the family
 - **THEN** it is non-deciding by default — it may authorize no skip and gate nothing — unless a separate
   change explicitly specifies otherwise
 
@@ -283,13 +286,13 @@ It SHALL be a JSON object whose keys are
 reviewer identities drawn from the closed set `ptp` | `codex`, and whose every value is an object
 carrying `cycles`, `found`, `accepted`, `rejected`, `belowThreshold`, `droppedManual`, `fixed` and
 `capped` — **each a non-negative integer**, `capped` being the count of in-scope accepted findings
-still open at `ITERATION CAP REACHED` (and `0` on convergence), never a boolean flag. The counter set
+still open at a non-converged terminal state (and `0` on convergence), never a boolean flag. The counter set
 SHALL be exactly the one the producing run returns, so the record SHALL NOT drop, rename, or derive a
 counter. `reviewTally` SHALL apply to all three review kinds; it SHALL NOT
 be a `code`-only field, and it SHALL NOT be written to a lifecycle (`apply` / `archive`) record.
 
 **Every writer of a review stage record SHALL write `reviewTally`** — the standalone `ptp-review-loop`
-run at both of its terminal states, each `-full` orchestrator's single combined write, the
+run at every terminal state, each `-full` orchestrator's single combined write, the
 `ptp-review` workflow agent, and `/ptp:review-fix` for the kinds for which it stamps a marker at all.
 The field SHALL be a member of the same record object written by the **unchanged** atomic
 write-temp-then-rename protocol: no writer SHALL gain a second write, a second file, or a second
@@ -332,6 +335,11 @@ shorten, or otherwise steer any ptp step.
 - **WHEN** a `stages/code.json` record carries a `reviewTally`
 - **THEN** the six-condition code-review skip predicate, the code fingerprint, review convergence, and
   review eligibility are all evaluated exactly as they would be without the field
+
+#### Scenario: A standalone size halt persists its tally
+
+- **WHEN** a standalone `ptp-review-loop` run halts at `ARTIFACT BUDGET EXCEEDED` with one accepted finding still open
+- **THEN** its marker records `terminalState: "cap-reached"` and a `reviewTally` whose `capped` is `1`
 
 ### Requirement: The optional `tests` array on the apply stage record
 
@@ -408,3 +416,129 @@ in the returned JSON, so `ptp-full-apply`'s halt gate keeps reading the returned
 - **THEN** no gate, guard, predicate, or skip rule reads it, the apply return contract
   `{ stageReached, tasksChecked, tasksTotal, validationPassed, notes }` is unchanged, and
   `ptp-full-apply`'s halt gate continues to key on the returned `stageReached`
+
+### Requirement: The optional `dispatch` field records the model and effort a run used
+
+A stage record of any kind except `opus-recut` SHALL be permitted to carry the optional field `dispatch`.  On a lifecycle record it SHALL be one object `{"model": <string>, "effort": <string>}` for the run that did the work.
+
+The writers of `stages/apply.json` and `stages/archive.json` SHALL write it in the record's existing single atomic write.  It SHALL be non-deciding, and no gate, skip rule or fingerprint SHALL read it.
+
+#### Scenario: Both apply writers record their run
+
+- **WHEN** `/ptp:apply` or the `ptp-apply` workflow agent runs at `sonnet.high` and writes `stages/apply.json` at any terminal state
+- **THEN** the record carries `"dispatch": {"model": "sonnet", "effort": "high"}`, and the agent's returned JSON is unchanged
+
+#### Scenario: Archive and force-archive record their run
+
+- **WHEN** `/ptp:archive` or `/ptp:archive-force` runs at `sonnet.medium` and the archive succeeds
+- **THEN** `stages/archive.json` in the archived folder carries `"dispatch": {"model": "sonnet", "effort": "medium"}`
+
+#### Scenario: An old record stays valid
+
+- **WHEN** a reader resolves a record with no `dispatch`, or with a malformed one
+- **THEN** the record still resolves to its `terminalState`, nothing errors or blocks, and the file is not rewritten
+
+#### Scenario: The code-review skip rule ignores the field
+
+- **WHEN** two `stages/code.json` records differ only in `dispatch`
+- **THEN** the six-condition skip predicate and the fingerprint comparison give the same answer for both
+
+### Requirement: Review records key `dispatch` by reviewer
+
+On `stages/brainstorm.json`, `stages/plan.json` and `stages/code.json`, `dispatch` SHALL be an object with one `{"model", "effort"}` entry per reviewer that ran, keyed as in `reviewers`.  Every writer of these records SHALL write it: the standalone loops, the `-full` orchestrators and the `ptp-review` agent.
+
+`/ptp:review-fix` runs no reviewer, so it SHALL write its own run under the single key `fix`.
+
+#### Scenario: A dual-reviewer run records both reviewers
+
+- **WHEN** a `-full` review or the `ptp-review` agent runs its `ptp` pass at `opus.high` and its `codex` pass with model `gpt-6-astra` and effort `high`
+- **THEN** the record carries `"dispatch": {"ptp": {"model": "opus", "effort": "high"}, "codex": {"model": "gpt-6-astra", "effort": "high"}}`
+
+#### Scenario: A phase that did not run has no entry
+
+- **WHEN** Phase 1 hits its cap, or `codex.mode` skips the Codex phase
+- **THEN** `dispatch` holds only the key of the phase that ran
+
+#### Scenario: A standalone Codex loop records the Codex values
+
+- **WHEN** `/ptp:codex-review-loop` writes `stages/code.json`
+- **THEN** `dispatch` holds the single key `codex` with the model and effort sent to `codex exec`, not those of the run driving the loop
+
+#### Scenario: review-fix records its own run
+
+- **WHEN** `/ptp:review-fix` fixes a frozen Codex artifact review at `sonnet.high`
+- **THEN** `stages/plan.json` carries `reviewers: ["codex"]` and `"dispatch": {"fix": {"model": "sonnet", "effort": "high"}}`
+
+### Requirement: `dispatch` values are copied, never self-reported
+
+A writer SHALL copy `dispatch` values from the prompt that started the run or, for a `codex exec` call the run started, from the model and effort it sent.  It SHALL NOT report a model or effort from its own knowledge.
+
+A Codex value ptp left unset SHALL be recorded as `codex-default`.  An entry missing either value SHALL be omitted whole, and `dispatch` SHALL be omitted when no entry remains.  An omission SHALL NOT change the terminal state or stop the write.
+
+#### Scenario: A Codex run with an unset model
+
+- **WHEN** an apply runs under `roles.main=codex` with effort `high` sent and no model sent
+- **THEN** `stages/apply.json` carries `"dispatch": {"model": "codex-default", "effort": "high"}`
+
+#### Scenario: A run that was given no values
+
+- **WHEN** a writer reaches its terminal state and its prompt named no model
+- **THEN** it writes the record without that entry, guesses nothing, and its report says the values were left out
+
+### Requirement: A run that authors a brainstorm records itself beside it
+
+The steps of `/ptp:brainstorm`, `/ptp:brainstorm-full` Phase A and `/ptp:plan`, and the decompose run of `/ptp:brainstorm-decompose`, SHALL save `stages/brainstorm-run.json` right after writing their own `brainstorm.md` into an `openspec/changes/<id>/` folder, an epic container included.  It SHALL carry `dispatch` under that field's copy and omit rules.
+
+A rule that limits a run to writing `brainstorm.md` SHALL allow this record.
+
+#### Scenario: Every authoring path leaves the record
+
+- **WHEN** `/ptp:brainstorm`, `/ptp:brainstorm-full` Phase A, a `/ptp:brainstorm-decompose` member, `/ptp:plan` or a `/ptp:plan-multiple` member writes its own `brainstorm.md`
+- **THEN** `openspec/changes/<id>/stages/brainstorm-run.json` is `completed` and carries the `dispatch` named in that run's prompt
+
+#### Scenario: A container capsule is recorded
+
+- **WHEN** the decompose run of `/ptp:brainstorm-decompose` writes its capsule into the new container `0092_00_big`
+- **THEN** that run saves `0092_00_big/stages/brainstorm-run.json` before any member starts
+
+#### Scenario: A capsule without its record is reported
+
+- **WHEN** that decompose run returns its slices, and the container's record is missing or has no `dispatch`
+- **THEN** the members still run, and the final report of `/ptp:brainstorm-decompose` names the problem
+
+#### Scenario: A later planning failure keeps the brainstorm record
+
+- **WHEN** `/ptp:plan` writes `brainstorm.md` inline and the run then fails validation
+- **THEN** `stages/brainstorm-run.json` exists and that run writes no `stages/plan-run.json`
+
+### Requirement: A brainstorm that no run authored in place gets no record
+
+A copied or materialized `brainstorm.md`, a review fix, and a file under `openspec/brainstorms/` SHALL get no `brainstorm-run` record.
+
+#### Scenario: A copied brainstorm gets no record
+
+- **WHEN** `/ptp:plan` copies a general brainstorm into the change folder, or `/ptp:full` materializes `brainstorm.md` from `prompt.md`
+- **THEN** no `stages/brainstorm-run.json` is written
+
+#### Scenario: A review fix is not an author
+
+- **WHEN** a brainstorm review edits `brainstorm.md`
+- **THEN** `stages/brainstorm-run.json` stays as it was, absent or present
+
+### Requirement: A successful plan run records itself last
+
+A run of `/ptp:plan`'s planning steps, a `/ptp:plan-multiple` member included, SHALL save `stages/plan-run.json` as its last write.  It SHALL carry `dispatch` under that field's copy and omit rules.
+
+It SHALL do so only when every planning artifact is written and `openspec validate <id> --strict` passed on the final text.
+
+A refused or failed run, or one that returns `NEEDS SPLIT`, SHALL write no `plan-run` record and SHALL leave an earlier one as it is.
+
+#### Scenario: A validated plan is recorded
+
+- **WHEN** a plan run has written `effort.md`, validation passed and the linter has reported
+- **THEN** it saves `stages/plan-run.json` as `completed` with its `dispatch`, and writes nothing after it
+
+#### Scenario: A run that needs a split leaves no record
+
+- **WHEN** `/ptp:plan` returns `NEEDS SPLIT` for a change that was never planned
+- **THEN** the folder holds no `stages/plan-run.json`

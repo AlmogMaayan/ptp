@@ -69,7 +69,8 @@ If the CLI exits non-zero (rejects the change — e.g. a legacy name not startin
 
 On success — either route — write the same post-success `archive` stage record `/ptp:archive` writes:
 `<archive-location>/stages/archive.json` with `kind: "archive"`, `terminalState: "archived"`, an ISO-8601
-UTC `timestamp`, and — when known — `archivedTo` and `specsSynced`, via the atomic
+UTC `timestamp`, `dispatch` (filled per `skills/ptp-run-at-model/references/dispatch-record.md`),
+and — when known — `archivedTo` and `specsSynced`, via the atomic
 write-temp-then-rename protocol, into the **archived** folder only and never into the pre-move change
 folder. The record carries **no** force-archive marker: nothing in it distinguishes a force-archive from a
 gated one. A failed resolution or write is reported and does not change the archive's outcome.

@@ -205,8 +205,8 @@ and `/ptp:full-plan`, which delegate to plan-multiple and do not restate the del
 1. **Beat 1 — outer session**, in this order: parse and strip the per-invocation `parallel:on|off`
    token **unless an orchestrating command supplied a pre-resolved parallel posture, in which case
    this parse SHALL be skipped** (the orchestrator already stripped the token, so there is none to
-   find); allocate the epic via `ptp-change-selector`; run the `ptp-branch-guard` preamble once; run
-   step 1's gather-and-gate including the guaranteed-abort "implementation already started" STOP.
+   find); allocate the epic via `ptp-change-selector`; read `models.plan`;
+   run the `ptp-branch-guard` preamble once; run step 1's gather-and-gate including the guaranteed-abort "implementation already started" STOP.
    Epic allocation SHALL precede the guard because the guard derives a fresh-request branch name
    from the allocated epic — the leaf `epic-XXXX`, under the branch-name shape `ptp-workspace` owns.
    No main run of any kind SHALL be started before this beat completes.
@@ -228,9 +228,9 @@ Agent-tool subagent at the target model with the effort directive injected; when
 `codex`, one write-capable `codex exec` main run. In either direction the member SHALL run
 `/ptp:plan`'s steps 2-6 **inline in its own context**, and SHALL NOT invoke `ptp-run-at-model` and
 SHALL NOT start any further main run — no Agent, no Workflow, no nested `codex exec` — so a `claude`
-member consumes exactly one Agent nesting level. Members SHALL run at the `opus.high` target (or its
-`codex.model`/`codex.reasoningEffort` equivalent in the `codex` direction), because a slice's
-`effort.md` does not exist at planning time.
+member consumes exactly one Agent nesting level. Each SHALL run at its *plan target* (or its
+`codex.model`/`codex.reasoningEffort` equivalent under `codex`): a slice's `effort.md` does not exist
+at planning time.
 
 The member prompt SHALL carry the slice id, its scope paragraph, its dependency notes, the
 cross-reference line to record, the run-inline / start-no-further-main-run directives above, a
@@ -261,6 +261,11 @@ statement that the member's `ptp-branch-guard` check is a no-op and it must not 
   pre-resolved parallel posture
 - **THEN** beat 1 performs no `parallel:` parse or strip, and the rest of its ordering — epic
   allocation, branch guard, step 1's gather-and-gate — is unchanged
+
+#### Scenario: A pinned split runs every member at the entry
+
+- **WHEN** `models.plan` is `sonnet.high` and beat 2 returns two slices
+- **THEN** both members run at `sonnet.high`, each member's target line starts with its slice id, and beat 2 ran at `opus.high`
 
 ### Requirement: Beat 2 returns a parseable slice list or a fallback sentinel
 
@@ -419,14 +424,14 @@ slice as unverified and preserve its failure outcome rather than creating a `pro
 attempting an undefined read; and
 (3) emit the step-6 report sorted by **ascending change id**, listing every slice's scope,
 dependency, validation result, and recommended apply model/effort, plus every member failure. The
-report SHALL continue to carry the two non-member fields the pre-change command's step 6 required:
+report SHALL also carry two non-member fields:
 whether a monolithic plan was deleted (and which id), and — **only when every member succeeded** —
 the exact next command `/ptp:apply <first-slice-id>`. When any member failed or was left
 cross-reference-unverified, the report SHALL name those slices and SHALL offer **no** apply command,
 so a failed run never recommends applying an unplanned slice.
 
-The report's content SHALL be a function of the joined member results plus beat-2's deterministic
-terminal metadata (the slice list and the monolith-deletion outcome) alone, and SHALL NOT vary with
+The report's content SHALL be a function of the joined member results, beat-2's deterministic
+terminal metadata (the slice list and the monolith-deletion outcome) and the pre-member record check alone, and SHALL NOT vary with
 member completion order, so that a parallel run and a serial run over the same joined results produce
 the same report content. When any member failed, the command
 SHALL NOT report the overall run as successful. The command SHALL NOT invoke or chain `/ptp:apply`
@@ -450,6 +455,11 @@ under any circumstance.
 - **THEN** the joined report includes that member's failure, that slice is recorded as
   cross-reference-unverified rather than having a `proposal.md` created for it, the report offers no
   `/ptp:apply` next command, and the overall run is not reported as successful
+
+#### Scenario: A record gap does not depend on completion order
+
+- **WHEN** the record check found no capsule record, and the same member results arrive in two different orders
+- **THEN** both reports name the missing record in the same place, with the same content
 
 ### Requirement: plan-multiple's report exposes the slice set to an orchestrating caller
 
@@ -554,9 +564,9 @@ In every other case the decide step SHALL return `PLAN-MULTIPLE-FALLBACK` and SH
 
 ### Requirement: A split parent's stage records are dropped with it
 
-When `/ptp:plan-multiple` step 4 splits a parent that has an `openspec/changes/<id>/` folder, the parent's `stages/` folder SHALL be deleted with that folder.  This SHALL hold on both split paths: a re-cut and a fresh decomposition.
+When `/ptp:plan-multiple` step 4 splits a parent that has an `openspec/changes/<id>/` folder, the parent's `stages/` folder SHALL be deleted with it on either split path.
 
-The command SHALL NOT move `stages/`, or any file inside it, into a child, a slice, the epic container, or `openspec/brainstorms/`.  On a fresh decomposition, `stages/` SHALL NOT count as one of the "other files" that move into the first slice's folder.
+When step 4 moves `brainstorm.md` into another change folder, it SHALL first move `stages/brainstorm-run.json`, if present, unchanged into that folder's `stages/`.  A failed record move SHALL NOT stop the split.  No other `stages/` file SHALL move, and none SHALL move to `openspec/brainstorms/`.
 
 On a path that moves nothing — container mode, a folderless re-cut, or a `PLAN-MULTIPLE-FALLBACK` under the opus re-cut input — the command SHALL leave `stages/` as it is.
 
@@ -574,3 +584,110 @@ On a path that moves nothing — container mode, a folderless re-cut, or a `PLAN
 
 - **WHEN** beat 2 returns `PLAN-MULTIPLE-FALLBACK` under the opus re-cut input for `0001_03_bulk-load-seam`, whose folder holds `stages/plan.json`
 - **THEN** `openspec/changes/0001_03_bulk-load-seam/stages/plan.json` is still there afterward
+
+#### Scenario: A moved brainstorm takes its run record along
+
+- **WHEN** a fresh split of `0090_01_big` moves its `brainstorm.md` into `0092_00_big/`, and `0090_01_big/stages/` holds `brainstorm-run.json`, `brainstorm.json` and `plan-run.json`
+- **THEN** `0092_00_big/stages/` holds only `brainstorm-run.json`, unchanged
+
+#### Scenario: A brainstorm moved out of the change folders loses its record
+
+- **WHEN** an opus re-cut moves the parent's `brainstorm.md` to `openspec/brainstorms/`
+- **THEN** the parent's `stages/brainstorm-run.json` is deleted with the parent
+
+### Requirement: Beat 2 records the capsule it writes
+
+When beat 2 of `/ptp:plan-multiple` writes its decompose capsule into the new epic container, it SHALL save `stages/brainstorm-run.json` in that container right after it, before any member starts.  The record SHALL carry `dispatch` under that field's copy and omit rules.
+
+A failed record write or a left-out `dispatch` SHALL NOT change beat 2's return or add a line to it.
+
+#### Scenario: A container capsule is recorded
+
+- **WHEN** a fresh split of a free-text request writes its capsule into `0092_00_big/` in a Claude run at `opus.high`
+- **THEN** `0092_00_big/stages/brainstorm-run.json` is `completed` with `dispatch` `opus` / `high` before any member starts
+
+#### Scenario: A failed record write keeps the slice list valid
+
+- **WHEN** beat 2 cannot write the capsule's record
+- **THEN** it still returns only the `PLAN-MULTIPLE-SLICES` block, and the members run
+
+### Requirement: The report names missing brainstorm records
+
+Before any member starts, the outer session SHALL run a record check: when beat 2 put `brainstorm.md` into a change folder, it SHALL read `stages/brainstorm-run.json` there.
+
+Step 6 SHALL report a capsule whose record is missing, unreadable or without a usable `dispatch`, SHALL name a record that moved with its brainstorm, and SHALL relay every record notice a member returned.  None of these SHALL block a step or make the run unsuccessful.
+
+#### Scenario: A missing capsule record is reported
+
+- **WHEN** beat 2 wrote a capsule into `0092_00_big/` and no `stages/brainstorm-run.json` is there
+- **THEN** every member still runs, and the report says that the record for `0092_00_big` is missing
+
+#### Scenario: An older parent without a record is not a gap
+
+- **WHEN** a split moves a `brainstorm.md` whose parent holds no `stages/brainstorm-run.json`
+- **THEN** the report names the moved file and reports no missing record
+
+#### Scenario: A member's notice is relayed
+
+- **WHEN** a successful member reports that its record has no `dispatch`
+- **THEN** the report repeats that notice for its slice, and the slice still counts as a success
+
+### Requirement: plan-multiple accepts an open-findings input
+
+An orchestrating command MAY supply `/ptp:plan-multiple` an explicit list of open review findings beside the request, carried like the pre-resolved parallel posture.  The command SHALL NOT parse the list from the request text, scan it for tokens, or save it as a file.  An absent or empty list SHALL leave every prompt, decision and report as it is without this input.
+
+#### Scenario: No list
+
+- **WHEN** a user types `/ptp:plan-multiple <request>`
+- **THEN** no prompt mentions findings, and the report has no findings section
+
+#### Scenario: A finding quotes a token
+
+- **WHEN** a supplied finding contains the text `parallel:on`
+- **THEN** the parallel decision does not change, and the text reaches the planners unchanged
+
+### Requirement: The open findings reach every planning run
+
+In every mode, the decompose prompt, every member prompt and the single `/ptp:plan` call on the fallback path SHALL carry the whole list unchanged, under either `roles.main` value.  Each member prompt SHALL require its planner to settle and report the findings as `/ptp:plan` does.
+
+#### Scenario: A re-cut passes the list on
+
+- **WHEN** a re-cut with two findings splits into three children
+- **THEN** the decompose prompt and all three member prompts carry both findings
+
+#### Scenario: The fallback passes the list on
+
+- **WHEN** the decompose run returns `PLAN-MULTIPLE-FALLBACK`, without the opus re-cut input
+- **THEN** the single `/ptp:plan` call gets the list as an explicit input, and the payload is still one line
+
+### Requirement: The decompose run gives every finding a slice
+
+The decompose run SHALL settle no finding and SHALL add nothing about findings to its return outside the scope text.  On a split, it SHALL place every finding in the scope of each slice it affects, or of the first slice when it affects none.  Each of those scopes SHALL carry the parent text needed to check it.  Findings SHALL NOT change the rules that decide whether to split.
+
+#### Scenario: The parent folder is gone
+
+- **WHEN** a finding is about a decision in the parent's `design.md`, and the split deletes the parent
+- **THEN** the scope of each slice the finding affects carries that decision
+
+### Requirement: The report shows every finding's result
+
+With a supplied list, step 6 SHALL list every finding in list order with each slice's result.  A finding is open when no slice resolved or rejected it, or when a slice marks it open or reports no line for it.  While a finding is open, the report SHALL name it and SHALL offer no `/ptp:apply`.  An opus fallback that starts no planner SHALL report every finding open.
+
+#### Scenario: All findings are settled
+
+- **WHEN** every slice gets planned, one slice resolves finding 1, another rejects finding 2, and other results are out of scope
+- **THEN** the report shows both results, and offers `/ptp:apply <first-slice-id>`
+
+#### Scenario: Nobody settles a finding
+
+- **WHEN** every member reports finding 2 as out of scope
+- **THEN** the report names finding 2 as open, and offers no `/ptp:apply`
+
+### Requirement: The findings list is a report input
+
+As the one exception to the closed input list in "Fan-out results are joined, verified, and reported deterministically", the step-6 report SHALL also depend on a supplied findings list.  It SHALL still not depend on the order in which members finish.
+
+#### Scenario: Member order does not change the findings section
+
+- **WHEN** the same member results arrive in two different orders
+- **THEN** both reports list the same findings with the same results, in list order

@@ -1,0 +1,8 @@
+{
+  "kind": "archive",
+  "terminalState": "archived",
+  "timestamp": "2026-12-24T10:32:04Z",
+  "archivedTo": "openspec/changes/archive/2026-12-24-0114_02_full-review-trim-handoff",
+  "specsSynced": true,
+  "dispatch": { "model": "sonnet", "effort": "medium" }
+}

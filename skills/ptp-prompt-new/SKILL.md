@@ -31,10 +31,10 @@ The outer session runs these steps in order.
 3. **Empty text forgets only.** If the token-stripped text is empty or whitespace only, report state
    `nothing held` and name `/ptp:prompt` as next. No read-back and no main run start.
 4. **Restate.** Run `/ptp:prompt` steps 2 to 4 of `skills/ptp-prompt-draft/SKILL.md` on the
-   token-stripped text. The read-back, the main run at the `prompt` family target of
-   `skills/ptp-run-at-model/references/family-default-target.md` (or the valid override), the relay
-   and the confirm-or-correct ask are `/ptp:prompt`'s, cited and not restated. The report state is
-   `restated`.
+   token-stripped text. The read-back, the main run, the relay and the confirm-or-correct ask are
+   `/ptp:prompt`'s, cited and not restated. The main run's target (or the valid override) and the
+   target line printed before it follow § *Scored target* of
+   `skills/ptp-run-at-model/references/family-default-target.md`. The report state is `restated`.
 
 When nothing was held before this turn, the command behaves exactly as `/ptp:prompt` and never
 refuses.

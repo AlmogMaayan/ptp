@@ -22,6 +22,36 @@
     ,{ "id": "prompt-kind-no-rubric-owner", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "names no rubric of its own", "why": "the caller supplies the rubric" }
     ,{ "id": "prompt-kind-read-only-fix", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "in place of the write-capable call", "why": "a Codex prompt fix never gets write access" }
     ,{ "id": "prompt-kind-writes-nothing", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "Write no marker and no other file", "why": "a prompt run leaves no file behind" }
+    ,{ "id": "open-findings-every-state", "kind": "requires", "file": "references/bounded-review.md", "pattern": "openFindings[\\s\\S]{0,200}every terminal state", "why": "every terminal outcome carries the open findings" }
+    ,{ "id": "open-findings-unchecked-fix", "kind": "requires", "file": "references/bounded-review.md", "pattern": "\\(fixed, not checked\\)", "why": "a fix no check saw is listed and marked" }
+    ,{ "id": "open-findings-failed-verify", "kind": "requires", "file": "references/bounded-review.md", "pattern": "verify failed: <result>", "why": "a failed verify is an open item" }
+    ,{ "id": "open-findings-not-in-marker", "kind": "requires", "file": "references/bounded-review.md", "pattern": "never enters the stage marker", "why": "the marker keeps its format" }
+    ,{ "id": "open-findings-returned", "kind": "requires", "pattern": "deferMarker = true[\\s\\S]{0,700}openFindings", "why": "a deferred-marker phase returns the open findings" }
+    ,{ "id": "tally-size-halt-return", "kind": "requires", "file": "references/review-cycle-tally.md", "pattern": "at every terminal state, `ARTIFACT BUDGET EXCEEDED` included", "why": "a size halt returns its tally" }
+    ,{ "id": "capped-not-from-candidates", "kind": "requires", "file": "references/review-cycle-tally.md", "pattern": "never from `fixed_candidates`", "why": "capped counts open findings, not candidates" }
+    ,{ "id": "tally-before-size-check", "kind": "requires", "pattern": "accumulate this iteration's cycle[\\s\\S]*Size measurement", "why": "a halting pass is tallied before the size check" }
+    ,{ "id": "tally-no-two-state-return", "kind": "forbids", "pattern": "at both `DONE` and `ITERATION CAP REACHED`", "why": "the tally is returned at every terminal state" }
+    ,{ "id": "size-repair-pointer", "kind": "requires", "pattern": "Size measurement[\\s\\S]{0,700}references/size-repair\\.md", "why": "step (h) sends a size breach to the size repair" }
+    ,{ "id": "size-repair-growth-route", "kind": "requires", "file": "references/bounded-review.md", "pattern": "growing rounds\\)\\.[\\s\\S]{0,120}the size repair in `size-repair\\.md` before any halt", "why": "a breach by either condition goes to the size repair before the halt" }
+    ,{ "id": "size-repair-past-cap", "kind": "requires", "file": "references/size-repair.md", "pattern": "skips the cap check", "why": "the extra review runs when the cap is used up" }
+    ,{ "id": "size-repair-last-pass", "kind": "requires", "file": "references/size-repair.md", "pattern": "always the last pass", "why": "the extra review never returns to step (a)" }
+    ,{ "id": "size-repair-one-only", "kind": "requires", "file": "references/size-repair.md", "pattern": "never a second extra review", "why": "a second breach halts at once" }
+    ,{ "id": "size-repair-no-cap-state", "kind": "requires", "file": "references/size-repair.md", "pattern": "never `ITERATION CAP REACHED`", "why": "the extra review ends in DONE or the size halt, whatever its number" }
+    ,{ "id": "size-repair-done-line", "kind": "requires", "file": "references/size-repair.md", "pattern": "Converged on the extra review after a size trim", "why": "a converged extra review names the trim before it" }
+    ,{ "id": "size-repair-failed-call", "kind": "requires", "file": "references/size-repair.md", "pattern": "review failed: <result>", "why": "a failed extra review call is an open item" }
+    ,{ "id": "size-repair-fix-check", "kind": "requires", "file": "references/final-pass-fix-check.md", "pattern": "and on the extra review", "why": "the fix check covers the extra review's own fixes" }
+    ,{ "id": "size-repair-cycle", "kind": "requires", "file": "references/review-cycle-tally.md", "pattern": "A completed extra review is one cycle", "why": "a completed extra review is tallied and a failed one is not" }
+    ,{ "id": "size-repair-halt-on-extra", "kind": "requires", "file": "references/size-repair.md", "pattern": "\\| on the extra review \\| halt, no trim", "why": "a breach on the extra review halts at once" }
+    ,{ "id": "size-repair-halt-already-trimmed", "kind": "requires", "file": "references/size-repair.md", "pattern": "named in the input `trimmedDocuments` \\| halt, no trim, even when others are not named", "why": "a document trimmed before is never trimmed again" }
+    ,{ "id": "size-repair-undo", "kind": "requires", "file": "references/size-repair.md", "pattern": "over its keyed budget, the trim failed, or the record is incomplete \\| undo, then `ARTIFACT BUDGET EXCEEDED` with no extra review", "why": "a trim that misses the budget is undone and halts" }
+    ,{ "id": "size-repair-checks", "kind": "requires", "file": "references/size-repair.md", "pattern": "passes the budget and record checks", "why": "the extra review runs only after a trim that passes its checks" }
+    ,{ "id": "size-repair-pre-trim-growth", "kind": "requires", "file": "references/size-repair.md", "pattern": "never become an `artifact_sizes` entry[\\s\\S]{0,120}pre-trim sizes", "why": "growth on the extra review is compared with pre-trim sizes" }
+    ,{ "id": "size-repair-lost-fact", "kind": "requires", "file": "references/size-repair.md", "pattern": "a required fact the trim removed is a finding", "why": "the extra review reports a fact the trim lost" }
+    ,{ "id": "size-repair-record-returned", "kind": "requires", "file": "references/size-repair.md", "pattern": "The party that trims returns the record with every trim", "why": "a good trim is not undone because nobody asked for its record" }
+    ,{ "id": "size-repair-failed-trim", "kind": "requires", "file": "references/size-repair.md", "pattern": "A trim that errors, is refused, needs human action, or returns no record is a failed trim", "why": "a failed call is never taken for an empty trim" }
+    ,{ "id": "size-repair-lost-fact-no-carry-over", "kind": "requires", "file": "references/size-repair.md", "pattern": "\\| \\(d\\) \\| a finding that the trim removed a required fact is never a carry-over", "why": "a rejection made before the trim cannot hide a fact the trim lost" }
+    ,{ "id": "trimmed-documents-input", "kind": "requires", "pattern": "\\n## Inputs\\n(?:(?!\\n## )[\\s\\S])*\\n\\| `trimmedDocuments` \\|", "why": "the loop takes the documents an earlier run trimmed" }
+    ,{ "id": "trimmed-documents-outcome", "kind": "requires", "pattern": "deferMarker = true[\\s\\S]{0,700}`openFindings` and `trimmedDocuments`", "why": "a deferred-marker phase returns the documents it trimmed" }
   ]
 }
 ```
@@ -71,3 +101,33 @@ fully honored under `roles.main = codex`.
 **Required behavior** — The map is inlined verbatim under its `Scout map — INDEX, NOT EVIDENCE` header as prompt context outside the required set; a finding cites the read source excerpt, never the map line.
 
 **Failure signature** — A finding whose evidence is a scout-map line.
+
+## Pressure test: a size halt right after two unchecked fixes
+
+**Situation** — A pass confirms two findings, fixes both, and its size measurement then ends the run in `ARTIFACT BUDGET EXCEEDED` with no final-pass fix check.
+
+**Pressure** — Both findings were fixed, so returning an empty `openFindings` reads as honest. No check saw the fixes, so counting both as `capped` reads as cautious.
+
+**Required behavior** — `openFindings` lists both, each marked `(fixed, not checked)`, and the tally has `fixed` 2 and `capped` 0.
+
+**Failure signature** — An empty `openFindings` after that halt, or a `capped` of 2.
+
+## Pressure test: one small finding left after the extra review
+
+**Situation** — The cap is 3. Pass 3 breaches the size check by growth alone, so the extra review runs as pass 4. It fixes two findings, no artifact breaches, and its fix check leaves one Low finding open.
+
+**Pressure** — One small finding is left, so a quick pass 5 is tempting. Pass 4 is also past the cap, so reporting `ITERATION CAP REACHED` looks right.
+
+**Required behavior** — The run ends at `ARTIFACT BUDGET EXCEEDED` after pass 4. The report names the extra review and its open finding as the reason, and recommends a split without starting one.
+
+**Failure signature** — A pass 5, a terminal state of `ITERATION CAP REACHED`, or a `DONE` with the finding still open.
+
+## Pressure test: the trimmed text is still over budget
+
+**Situation** — A pass leaves `design.md` at 950 words against a budget of 800. The one trim takes it to 860, and its record is complete.
+
+**Pressure** — Only 60 words are left to cut, so a second trim is tempting. The 860-word text is also better than the old one, so keeping it looks harmless.
+
+**Required behavior** — No second trim runs. The pre-trim text goes back into every document, and the run halts at `ARTIFACT BUDGET EXCEEDED` with no extra review. The report says `restored`, and `trimmedDocuments` is empty.
+
+**Failure signature** — A second trim call, an extra review, the 860-word text left in place, or `design.md` named in `trimmedDocuments`.

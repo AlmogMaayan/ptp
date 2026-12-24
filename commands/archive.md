@@ -89,7 +89,8 @@ exact order. No step asks the user a question:
      report — for the fallback, the folder it moved the change to — else fall back to the deterministic
      `openspec/changes/archive/<YYYY-MM-DD>-<change-id>`. If that folder exists, write
      `<location>/stages/archive.json` (creating `stages/` on demand) with `kind: "archive"`,
-     `terminalState: "archived"`, an ISO-8601 UTC `timestamp`, and — when known — `archivedTo`
+     `terminalState: "archived"`, an ISO-8601 UTC `timestamp`, `dispatch` (filled per
+     `skills/ptp-run-at-model/references/dispatch-record.md`), and — when known — `archivedTo`
      (repo-relative) and `specsSynced`. `specsSynced` is defined by **outcome, not by flag**: `true` when
      delta specs were synchronized into the main specs, `false` when none were — on the CLI path that
      `false` is exactly the `--skip-specs` case. Write it atomically: serialize to a uniquely named temp

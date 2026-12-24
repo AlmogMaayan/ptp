@@ -13,22 +13,28 @@ Topic: $ARGUMENTS
 
 ## Branch safety (first step)
 
+The scout token parse and "Resolve the target" (both in **Steps** below) are read-only and run before this guard.
+
 Before creating or updating **any** file, run the **`ptp-branch-guard`** preamble: check `git rev-parse --abbrev-ref HEAD`; if it is the base branch (`master`/`main`), derive a feature-branch name from a ≤5-kebab-word summary of the topic (that summary is the leaf; shape per `ptp-workspace`) and launch the minimal `ptp-branch-prep` workflow (stash → checkout the base branch → pull → cut the branch) **before** writing anything; if you are already on a feature branch it is a **no-op** — proceed as-is. The full rule (branch naming, the workflow contract, the hard rules) lives in the **`ptp-branch-guard`** skill — do not restate it here.
 
 ## Steps
 
 **Scout gate (outer session, a read-only token parse before the branch guard).** Parse and strip `scout:on|off` from the topic and resolve the gate per `ptp-run-at-model`'s `references/scout-prestep.md` § *The scout gate*; when it resolves on, invoke `ptp-run-at-model` below with its *Brainstorm scout pre-step* requested. Gate off adds nothing.
 
+**Resolve the target (outer session, right before the branch guard).** Resolve the main run's target per
+*Scored target* in `skills/ptp-run-at-model/references/family-default-target.md`. Right before the
+`ptp-run-at-model` call below, print the target line by that section's *Printing the target* rule.
+
 **Learned insights read-back (outer session).** After the branch guard, right before the `ptp-run-at-model` call below, run `node scripts/ptp-learn.js [--workspace <root>] --list-insights` (named relative to the ptp checkout; `--workspace <root>` only when this command resolved a workspace root) per `ptp-learn` § *Read-back*. Pass non-empty output verbatim as `ptp-run-at-model` part (j) (`references/learnings-readback.md`); empty output passes no part (j) and adds no line. A non-zero exit passes no part (j), prints the single line `learned insights omitted: <reason>`, and never stops the command.
 
 The "Branch safety (first step)" preamble above runs **in the outer session** and is this command's
 **only** outer-session write precondition — `/ptp:brainstorm-only` is epic-less (it allocates no change id, so
 there is no step-1 id allocation to keep outer). The actual brainstorm work — steps 1–7 — **runs at a
-deterministic model** via the **`ptp-run-at-model`** skill at the `brainstorm` family default target (`skills/ptp-run-at-model/references/family-default-target.md`; `opus.high` built in): brainstorming is high-judgment
+deterministic model** via the **`ptp-run-at-model`** skill at the resolved target: brainstorming is high-judgment
 creative work and must not depend on whatever model the session happens to be on.
 
-**Run steps 1–7 via `ptp-run-at-model` at the family default target.** Only after the branch guard has run in the outer
-session, invoke the **`ptp-run-at-model`** skill with the target resolved per `family-default-target.md` and the work being **steps 1–7
+**Run steps 1–7 via `ptp-run-at-model` at the resolved target.** Only after the branch guard has run in the outer
+session, invoke the **`ptp-run-at-model`** skill with that target and the work being **steps 1–7
 below** — load context, invoke `ptp-brainstorming` in autonomous mode,
 compare material alternatives, decide, persist the decision capsule to
 `openspec/brainstorms/YYYY-MM-DD-<topic>-brainstorm.md`, then STOP and report. It

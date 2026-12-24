@@ -1,0 +1,20 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T10:13:02Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "1.1", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: the four new 0114_06 cases", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "ptp-full outer session" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "ptp-full outer session" },
+    { "task": "2.3", "exempt": "prose contract", "reader": "ptp-full outer session" },
+    { "task": "2.4", "exempt": "prose contract", "reader": "ptp-full outer session" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "ptp-full outer session" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "ptp-full outer session" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "README readers" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "installer and changelog readers" }
+  ]
+}

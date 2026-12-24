@@ -53,7 +53,7 @@ shared machinery rather than restating it:
 3. **Beat 3 — outer session:** one `/ptp:brainstorm` main run per slice, joined, then the report.
 
 Each beat-3 member SHALL be exactly one `ptp-run-at-model` main run started by the outer session, at
-the `opus.high` target (or the `codex.model`/`codex.reasoningEffort` equivalent), running
+its own target (or the `codex.model`/`codex.reasoningEffort` equivalent), running
 `/ptp:brainstorm`'s steps **inline** in its own context. The member prompt SHALL carry the slice id
 (fully-formed, so `/ptp:brainstorm` preserves it), its scope paragraph, its dependency notes, the
 epic container id as read-only context when one exists, and the directives to run inline, invoke
@@ -73,6 +73,11 @@ step, and **no** guaranteed-abort STOP.
 - **WHEN** `/ptp:brainstorm-decompose` is given an existing change id whose folder holds artifacts
 - **THEN** that folder is read as decompose input only and is neither modified nor deleted, and the
   slices are written into freshly allocated `XXXX_NN_` folders
+
+#### Scenario: Each member runs at its own target
+
+- **WHEN** no `models.brainstorm` entry is set and two slices score `sonnet.high` and `opus.high`
+- **THEN** their members run at those two targets, and each target line starts with its slice id
 
 ### Requirement: Beat 2 returns a parseable slice list or a fallback sentinel
 

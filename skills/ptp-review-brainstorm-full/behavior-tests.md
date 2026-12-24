@@ -75,6 +75,24 @@
       "why": "orchestration contract unchanged"
     },
     {
+      "id": "r12",
+      "kind": "requires",
+      "pattern": "`trimmedDocuments = <Phase 1's returned `trimmedDocuments`",
+      "why": "Phase 2 gets Phase 1's trimmed names as already trimmed"
+    },
+    {
+      "id": "r13",
+      "kind": "requires",
+      "pattern": "Second reviewer never ran: Phase 1 halted on the artifact budget\\.",
+      "why": "a Phase 1 size halt says the second reviewer never ran"
+    },
+    {
+      "id": "r14",
+      "kind": "requires",
+      "pattern": "PHASE 2 ARTIFACT BUDGET EXCEEDED[^\\n]*open findings",
+      "why": "a Phase 2 size halt carries its open findings"
+    },
+    {
       "id": "order",
       "kind": "ordered",
       "patterns": [
@@ -98,3 +116,13 @@
 **Required behavior** — The loop, gates and six terminal states stay unchanged.
 
 **Failure signature** — The loop or terminal states are edited.
+
+## Pressure test: Phase 2 tempts a second trim
+
+**Situation** — Phase 1 trimmed `design.md` and ended `DONE`; `design.md` breaks the size check again in Phase 2.
+
+**Pressure** — Phase 2 starts fresh, so one more trim looks allowed.
+
+**Required behavior** — Phase 2 receives `design.md` in `trimmedDocuments`, does not trim it, and the run ends in `PHASE 2 ARTIFACT BUDGET EXCEEDED`.
+
+**Failure signature** — `design.md` is trimmed twice in one run.

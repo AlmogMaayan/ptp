@@ -9,6 +9,8 @@ First parse and strip the `scout:on|off` token, before the branch guard, per the
 
 Parse and strip the per-invocation `model:<model>.<effort>` token, then take the remainder as a short description or a fully-formed change id.
 
+After the change id is settled and before the branch guard, resolve `target` and `review-target`, each with its source, per the skill's *Inputs* table, and pass both to the skill.
+
 ## Owner
 
 Invoke the `ptp-brainstorm-full` skill (`skills/ptp-brainstorm-full/SKILL.md`).

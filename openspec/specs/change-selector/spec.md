@@ -68,10 +68,9 @@ Three rules SHALL hold:
    artifact it holds that the children do not re-author has been moved into the **first child** —
    `analysis.md`. `brainstorm.md` SHALL instead be preserved to
    `openspec/brainstorms/<parent-id>-brainstorm.md` and SHALL NOT be written to a child's own
-   `brainstorm.md` path, which that child's planning run writes for itself and would overwrite, and
-   which in any case describes the parent's whole pre-split scope. Only the regenerable
-   planning artifacts and the parent's `stages/` folder SHALL be discarded, and `stages/` SHALL NOT
-   be moved anywhere. Parent and children SHALL never coexist.
+   `brainstorm.md` path, which that child's planning run writes for itself and would overwrite. Only the regenerable
+   planning artifacts and the parent's `stages/` folder SHALL be discarded. No `stages/` file SHALL
+   move, except as the `plan-multiple` capability allows. Parent and children SHALL never coexist.
 2. **Dependency references are rewritten at the re-cut.** Every active sibling declaring a dependency
    on the parent id SHALL be repointed at the split's **last** child, a dependency from outside the
    split targeting the chain's completion rather than a mid-chain child unless the re-cut states
@@ -401,7 +400,7 @@ On the split path, a fresh decomposition SHALL create its new epic's container `
 
 `/ptp:plan-multiple` SHALL move the input folder's `prompt.md`, `brainstorm.md` and `analysis.md` into it.  When no `brainstorm.md` was moved, it SHALL write its decompose capsule there.  `/ptp:brainstorm-decompose` SHALL write its capsule there and copy nothing from its input.
 
-When `/ptp:plan-multiple` deletes the input folder, that folder's `stages/` SHALL be deleted with it and SHALL NOT be moved into the container or into any slice.
+`/ptp:plan-multiple` SHALL delete the input folder's `stages/`, moving only what the `plan-multiple` capability allows.
 
 The capsule SHALL carry no slice list.  No member SHALL write into the container.  A fallback SHALL create no container.
 

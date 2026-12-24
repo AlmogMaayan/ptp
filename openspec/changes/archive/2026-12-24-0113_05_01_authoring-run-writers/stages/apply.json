@@ -1,0 +1,68 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-23T14:52:22Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "authoring runs"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "review loop readers"
+    },
+    {
+      "task": "1.3",
+      "exempt": "prose contract",
+      "reader": "container writers"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "brainstorm runs"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: authoring-run-req-0",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.3",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: authoring-run-req-0",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.4",
+      "exempt": "prose contract",
+      "reader": "decompose runs"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "plan runs"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "plan runs"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "ptp-full"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "installers"
+    }
+  ]
+}

@@ -274,6 +274,7 @@ for (let i = 0; i < stories.length; i++) {
     `Implement the OpenSpec change \`${s.id}\` end-to-end, following the apply protocol in your system prompt.`,
     `Change folder: ${changeFolderPrefix}openspec/changes/${s.id}/`,
     ...(workspaceRoot ? [`Workspace root: ${workspaceRoot} — every openspec path in this prompt is relative to it, and an openspec CLI call runs as cd <that root> && npx -y openspec … in one shell invocation. Take it verbatim and resolve no root of your own.`] : []),
+    `You are running at model \`${mdl}\`.`,
     effortDirective(eff),
     tddPluginDirective(tddPlugin),
     ...((codexApplyModel || codexApplyEffort) ? [codexDispatchDirective(codexApplyModel, codexApplyEffort)] : []),

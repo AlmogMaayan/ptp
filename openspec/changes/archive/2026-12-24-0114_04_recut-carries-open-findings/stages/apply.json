@@ -1,0 +1,13 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T10:03:17Z",
+  "tasksChecked": 8,
+  "tasksTotal": 8,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "2.2", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: open review findings input and copy of the parent's list missing", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "3.1", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: Open findings unknown and second-reviewer lines missing", "green": "node scripts/ptp-apply-role-tests.js -> passed" }
+  ]
+}

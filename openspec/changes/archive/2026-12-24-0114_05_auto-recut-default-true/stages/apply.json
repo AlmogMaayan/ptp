@@ -1,0 +1,1 @@
+{"kind":"apply","terminalState":"completed","timestamp":"2026-12-24T10:08:29Z","tasksChecked":8,"tasksTotal":8,"validationPassed":true,"writer":"ptp-apply-agent","tests":[{"task":"2.1","test":"node scripts/ptp-apply-role-tests.js","red":"node scripts/ptp-apply-role-tests.js -> failed: 5 new default assertions","green":"node scripts/ptp-apply-role-tests.js -> passed"}]}

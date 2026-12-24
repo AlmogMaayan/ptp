@@ -1,0 +1,16 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-24T09:06:43Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    { "task": "2.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: four open-findings assertions on bounded-review.md", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "2.3", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: open-findings-returned", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "3.1", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: tally-size-halt-return, capped-not-from-candidates", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "3.2", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: tally-no-two-state-return", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "3.3", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: tally-before-size-check", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" }
+  ]
+}

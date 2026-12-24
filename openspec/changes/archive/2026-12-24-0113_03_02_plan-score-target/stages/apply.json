@@ -1,0 +1,62 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-23T13:12:15Z",
+  "tasksChecked": 11,
+  "tasksTotal": 11,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "tests": [
+    {
+      "task": "1.1",
+      "exempt": "prose contract",
+      "reader": "OpenSpec archive"
+    },
+    {
+      "task": "1.2",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "1.3",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "scorers"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: scored-plan-row and scored-plan-member",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "model-dispatch readers"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "outer session"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "config editor"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "README readers"
+    }
+  ]
+}
