@@ -109,8 +109,8 @@ on: a removal that loses a normative fact SHALL be a new defect rather than a fi
 ### Requirement: The loop measures artifact size each round and halts on a budget breach
 
 For `kind ∈ {artifact, brainstorm}` the loop SHALL, after each fix pass, record the word count of
-each artifact that kind owns — the spec deltas counted as their sum, words counted as the
-`compact-artifact-contract` capability defines them — as one per-iteration entry of in-conversation
+each artifact that kind owns — the spec deltas as their sum, words as `compact-artifact-contract`
+defines them, from `scripts/ptp-check.js` — as one per-iteration entry of in-conversation
 state. Round count and finding count SHALL NOT be relied on as size instruments, neither being able to
 observe a growing document.
 
@@ -159,6 +159,31 @@ terminal outcome returned to an orchestrator, which SHALL carry `terminalState =
 
 - **WHEN** `design.md` grew for three rounds within its budget, `tasks.md` is over its budget, and `trimmedDocuments` names only `tasks.md`
 - **THEN** the loop halts at `ARTIFACT BUDGET EXCEEDED`, trims neither, and runs no extra review
+
+#### Scenario: One call verifies an artifact round and measures it
+
+- **WHEN** step (h) runs for `kind = artifact`
+- **THEN** one `scripts/ptp-check.js --change <id>` run gives both the verification result and the sizes
+
+#### Scenario: A brainstorm is measured without validation
+
+- **WHEN** step (h) runs for `kind = brainstorm`
+- **THEN** the loop reads the size from a `--sizes-only` run, and only the growth condition can fire for `brainstorm.md`
+
+#### Scenario: A trim is measured in the sizes-only mode
+
+- **WHEN** a size trim of either kind ends
+- **THEN** the loop measures again with `--sizes-only`, which validates and lints nothing
+
+#### Scenario: Missing sizes are counted by the loop
+
+- **WHEN** the output has no row, or an `unreadable` row, for an artifact that the kind owns and that exists
+- **THEN** the loop counts its words itself and applies the same two conditions
+
+#### Scenario: The summary file is never measured
+
+- **WHEN** the output has a row for `tldr.md`
+- **THEN** the loop does not record it, and it can cause no breach
 
 ### Requirement: Review-loop writes a per-kind review-convergence marker at its terminal states
 
@@ -1633,10 +1658,10 @@ requirement.
 
 ### Requirement: The compactness lint runs before the model review pass and findings return in one structured pass
 
-Each artifact-review pass SHALL run, in order: (1) `npx -y openspec validate <change-id> --strict`;
-(2) the deterministic compactness lint defined by
-`0057_02_compact-artifact-contract-and-schema`; and (3) exactly **one** model review pass, which
-receives the validation result and the lint report as inputs and SHALL return **all** findings for
+Each artifact-review pass SHALL run, in order: (1) one `scripts/ptp-check.js` run, which gives the
+`npx -y openspec validate <change-id> --strict` result, the deterministic `compactness-linter` report and
+the word-count rows; and (2) exactly **one** model review pass, which
+receives that output as input and SHALL return **all** findings for
 that iteration in a single structured emission. An iteration SHALL NOT run a second model review pass
 over the same artifact state.
 
@@ -1648,8 +1673,8 @@ When the lint is unavailable, errors, or cannot be run, the pass SHALL record a 
 continue. A lint failure SHALL NOT STOP the review, SHALL NOT change the verdict, and SHALL NOT
 change the terminal state the loop reaches.
 
-For the closed-book Codex readers the lint SHALL be run **caller-side**, exactly as `openspec
-validate` already is, and its report inlined into the prompt as authoritative text; Codex SHALL still
+For the closed-book Codex readers the check SHALL be run **caller-side**,
+and its output inlined into the prompt as authoritative text; Codex SHALL still
 run no commands.
 
 #### Scenario: Lint precedes the model pass
@@ -1673,8 +1698,18 @@ run no commands.
 #### Scenario: Codex receives the lint report inlined
 
 - **WHEN** a closed-book Codex artifact review is built
-- **THEN** the caller runs the lint and inlines its report as authoritative text alongside the
-  `openspec validate` result, and Codex is instructed to run no commands
+- **THEN** the caller runs the check once and inlines its whole output as authoritative text, the
+  `openspec validate` result included, and Codex is instructed to run no commands
+
+#### Scenario: A missing validation result is fetched directly
+
+- **WHEN** the check output has no validation result
+- **THEN** the caller runs `npx -y openspec validate <change-id> --strict` itself before the model review pass, and never treats the gap as a pass
+
+#### Scenario: A word-count row is not a finding
+
+- **WHEN** a row shows `design.md` over its budget on a legacy change
+- **THEN** the review pass raises no finding for that row, and the loop's own size measurement decides
 
 ### Requirement: Artifact readers tolerate legacy change folders
 

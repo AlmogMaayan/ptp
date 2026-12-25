@@ -184,6 +184,10 @@ the ptp checkout — `node scripts/ptp-compact-lint.js` — so a directory chang
 subdirectory would make that path unresolvable. A ptp script receives the resolved root as an
 **argument** instead, such as `--workspace <resolved workspace root>`.
 
+A ptp script that runs the openspec CLI itself, such as `scripts/ptp-check.js`, sets the child
+process's working directory to the root it was given. That satisfies this rule, with no directory
+change in the calling shell.
+
 ### A spawned run never resolves a root of its own
 
 A spawned agent, subagent, or workflow **never resolves a workspace root of its own**. The parent

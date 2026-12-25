@@ -23,7 +23,7 @@ A size repair replaces both the halt and, on the last allowed pass, the final-pa
 1. The loop copies the full text of every document the kind owns, with specs kept file by file.  This is the undo copy.  It is held in the conversation only and never enters a prompt to the reviewer.
 2. The party that fixes at step (g2) trims each breaching document once, in one separate call, under the same `fixDispatch` and `fixTarget`.  Step (g1) does not run again.  Under `roles.main = codex` the Claude reviewer still edits nothing.  The rules in `bounded-review.md` § *Fixing (step (g2))* apply: cut repeats and rationale, never a required fact, and keep each `MODIFIED` spec block complete.
 3. The loop checks the trim record against the undo copy and the current text.
-4. The loop measures again and reads the result table.
+4. The loop measures again with the `--sizes-only` form of the call in `bounded-review.md`, for either kind, and reads the result table.  It does not validate or lint here.  A missing row is counted as that file says.
 
 The trim, and an undo that needs a call, are each one more fixing call.  They are the exception to "once per fix pass" in the `dispatched` row of `SKILL.md` § *Fix dispatch*.
 

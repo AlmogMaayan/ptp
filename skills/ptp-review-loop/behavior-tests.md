@@ -52,6 +52,12 @@
     ,{ "id": "size-repair-lost-fact-no-carry-over", "kind": "requires", "file": "references/size-repair.md", "pattern": "\\| \\(d\\) \\| a finding that the trim removed a required fact is never a carry-over", "why": "a rejection made before the trim cannot hide a fact the trim lost" }
     ,{ "id": "trimmed-documents-input", "kind": "requires", "pattern": "\\n## Inputs\\n(?:(?!\\n## )[\\s\\S])*\\n\\| `trimmedDocuments` \\|", "why": "the loop takes the documents an earlier run trimmed" }
     ,{ "id": "trimmed-documents-outcome", "kind": "requires", "pattern": "deferMarker = true[\\s\\S]{0,700}`openFindings` and `trimmedDocuments`", "why": "a deferred-marker phase returns the documents it trimmed" }
+    ,{ "id": "check-call-main-pass", "kind": "requires", "pattern": "\\n- `ptp` / `artifact`[^\\n]*ptp-check\\.js", "why": "the main artifact pass runs the check script" }
+    ,{ "id": "check-call-codex-pass", "kind": "requires", "pattern": "\\n- `codex` / `artifact`[^\\n]*ptp-check\\.js", "why": "the caller runs the check script for a Codex artifact pass" }
+    ,{ "id": "check-call-verify", "kind": "requires", "pattern": "\\n- `kind=artifact`[^\\n]*ptp-check\\.js", "why": "step (h) verifies an artifact round with the check script" }
+    ,{ "id": "check-sizes-from-rows", "kind": "requires", "file": "references/bounded-review.md", "pattern": "ptp-check\\.js[\\s\\S]*counts\\s+the\\s+words\\s+itself", "why": "sizes come from the rows, and the loop counts a missing one" }
+    ,{ "id": "check-sizes-only-brainstorm", "kind": "requires", "file": "references/bounded-review.md", "pattern": "--sizes-only", "why": "a brainstorm is measured without validation" }
+    ,{ "id": "check-sizes-only-trim", "kind": "requires", "file": "references/size-repair.md", "pattern": "measures again[^\\n]*--sizes-only", "why": "a trim is measured without validation" }
   ]
 }
 ```

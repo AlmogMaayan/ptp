@@ -1,0 +1,15 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-25T14:04:53Z",
+  "tasksChecked": 10,
+  "tasksTotal": 10,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "dispatch": { "model": "sonnet", "effort": "medium" },
+  "tests": [
+    { "task": "1.1", "test": "node -e \"require('./scripts/ptp-compact-lint.js')\"", "red": "node -e require -> failed: printed usage and exited 2", "green": "node -e require -> passed" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "ptp steps that call the openspec CLI" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "installer and changelog readers" }
+  ]
+}

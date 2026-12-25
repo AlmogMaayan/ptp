@@ -62,9 +62,9 @@ A failed record write or move changes nothing else: step 4 goes on, and beat 2 r
 
 ## `plan-run`: who writes it, and when
 
-A run of `/ptp:plan`'s planning steps, a `/ptp:plan-multiple` member included, saves it as its **last write**.  The order is: artifacts, validation, `effort.md`, linter, `plan-run.json`, report.
+A run of `/ptp:plan`'s planning steps, a `/ptp:plan-multiple` member included, saves it as its **last write**.  The order is: artifacts, `effort.md`, check, `plan-run.json`, report.  The check is step 5 of `commands/plan.md`: validation, lint and sizes in one run.
 
-Save it only when every planning artifact is written and `npx -y openspec validate <id> --strict` passed on the final text.  Linter findings do not block it.  A keyed budget overrun is either trimmed, and validation then passes again on the trimmed text, or ends in `NEEDS SPLIT`.
+Save it only when every planning artifact is written and `npx -y openspec validate <id> --strict` passed on the final text.  Linter findings do not block it.  A keyed budget overrun that the linter reports is either trimmed, and validation then passes again on the trimmed text, or ends in `NEEDS SPLIT`.
 
 A refused or failed run, or one that returns `NEEDS SPLIT`, writes no `plan-run` record and leaves an earlier one as it is.
 

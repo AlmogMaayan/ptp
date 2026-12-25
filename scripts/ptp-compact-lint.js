@@ -17,6 +17,11 @@
  * deterministic and reporting-only: it creates, modifies, and deletes no file, spawns no
  * subprocess of any kind, and issues no version-control command.
  *
+ * Loaded as a module (`require`), it runs nothing and prints nothing: it exports its counting, budget
+ * and lint functions, which `scripts/ptp-check.js` uses. A linter function reports an error by
+ * throwing `LintError` and never ends the process; only `main()`, which runs when the file is started
+ * directly, turns that error into a stderr message and exit 2.
+ *
  * Invocation:
  *   node scripts/ptp-compact-lint.js --change <change-id> [--repo <root> | --workspace <root>]
  *                                    [--format=text|json] [--assume-contract=ptp-compact]
@@ -104,6 +109,10 @@ const KEYED_BUDGETS = [
 
 const SOFT_BUDGETS = { 'tldr.md': 150 };
 
+// The soft brainstorm.md budget, for size reporting only. It is deliberately not in SOFT_BUDGETS,
+// which would turn a long brainstorm into a finding.
+const BRAINSTORM_BUDGET = 400;
+
 // A RED declaration must name what breaks and the change that closes it: the contiguous-group rule
 // the contract owner states is unenforceable when the closing change is not identified.
 const BUILD_STATE_RE = /^(GREEN|RED\s*[\u2014\u2013-]\s*\S.*\s+until\s+\S+)$/;
@@ -164,9 +173,10 @@ const SEVERITY = {
   BUDGET_OVERRUN: 'low',
 };
 
+class LintError extends Error {}
+
 function usageError(message) {
-  process.stderr.write(message + '\n');
-  process.exit(2);
+  throw new LintError(message);
 }
 
 function parseArgs(argv) {
@@ -217,8 +227,7 @@ function readFileIfExists(dir, name) {
   try {
     return normalizeLineEndings(fs.readFileSync(full, 'utf8'));
   } catch (err) {
-    usageError('Unable to read artifact: ' + full + ' (' + err.message + ')');
-    return null;
+    return usageError('Unable to read artifact: ' + full + ' (' + err.message + ')');
   }
 }
 
@@ -321,6 +330,35 @@ function countSpecDeltaWords(text, currentSpecText) {
 function deltaCapability(relPath) {
   const m = relPath.match(/^specs\/([^/]+)\//);
   return m ? m[1] : null;
+}
+
+/**
+ * The summed word count of the spec deltas. `texts` maps each delta's path relative to the change
+ * directory (`specs/<capability>/....md`) to its line-ending-normalized text. Returns the total, the
+ * number of files, and the count per capability (a delta outside a capability directory counts under
+ * its own path).
+ */
+function sumSpecDeltas(texts, repoRoot) {
+  const files = Object.keys(texts).filter((rel) => rel.startsWith('specs/') && rel.endsWith('.md')).sort();
+  const byCapability = Object.create(null); // a capability may be named like an Object.prototype member
+  let total = 0;
+  for (const rel of files) {
+    const capability = deltaCapability(rel);
+    let currentSpec = null;
+    if (capability !== null && repoRoot) {
+      const specPath = path.join(repoRoot, 'openspec', 'specs', capability, 'spec.md');
+      try {
+        if (fs.existsSync(specPath)) currentSpec = normalizeLineEndings(fs.readFileSync(specPath, 'utf8'));
+      } catch (err) {
+        currentSpec = null; // unreadable current spec excludes nothing — the conservative direction
+      }
+    }
+    const words = countSpecDeltaWords(texts[rel], currentSpec);
+    const name = capability === null ? rel : capability;
+    byCapability[name] = (byCapability[name] || 0) + words;
+    total += words;
+  }
+  return { total, files: files.length, byCapability };
 }
 
 function findBudgetException(text) {
@@ -439,7 +477,6 @@ function lintChange(dir, changeLabel, assumeContract, budgets, repoRoot) {
       raw = normalizeLineEndings(fs.readFileSync(openspecYamlPath, 'utf8'));
     } catch (err) {
       usageError('Unable to read .openspec.yaml: ' + err.message);
-      return null;
     }
     const m = raw.match(/^schema:\s*(\S+)\s*$/m);
     schemaName = m ? m[1] : null;
@@ -462,7 +499,6 @@ function lintChange(dir, changeLabel, assumeContract, budgets, repoRoot) {
     skipped = true;
   } else {
     usageError('Unsupported schema recorded in .openspec.yaml: ' + schemaName);
-    return null;
   }
 
   if (skipped) {
@@ -498,7 +534,6 @@ function lintChange(dir, changeLabel, assumeContract, budgets, repoRoot) {
       artifactTexts[rel] = normalizeLineEndings(fs.readFileSync(full, 'utf8'));
     } catch (err) {
       usageError('Unable to read artifact: ' + full + ' (' + err.message + ')');
-      return null;
     }
   }
 
@@ -696,31 +731,15 @@ function lintChange(dir, changeLabel, assumeContract, budgets, repoRoot) {
     }
   }
   {
-    const deltaFiles = Object.keys(artifactTexts).filter((rel) => rel.startsWith('specs/') && rel.endsWith('.md')).sort();
-    if (deltaFiles.length > 0) {
-      const budget = budgets.keyed['specs/**/spec.md'];
-      let total = 0;
-      for (const rel of deltaFiles) {
-        const capability = deltaCapability(rel);
-        let currentSpec = null;
-        if (capability !== null && repoRoot) {
-          const specPath = path.join(repoRoot, 'openspec', 'specs', capability, 'spec.md');
-          try {
-            if (fs.existsSync(specPath)) currentSpec = normalizeLineEndings(fs.readFileSync(specPath, 'utf8'));
-          } catch (err) {
-            currentSpec = null; // unreadable current spec excludes nothing — the conservative direction
-          }
-        }
-        total += countSpecDeltaWords(artifactTexts[rel], currentSpec);
-      }
-      if (total > budget) {
-        findings.push(makeFinding(
-          'BUDGET_EXCEEDED',
-          'specs/**/spec.md',
-          null,
-          'The spec deltas total ' + total + ' words across ' + deltaFiles.length + ' file(s) (verbatim MODIFIED blocks excluded), over the ' + budget + '-word summed budget. Remove text, or split the change.'
-        ));
-      }
+    const delta = sumSpecDeltas(artifactTexts, repoRoot);
+    const budget = budgets.keyed['specs/**/spec.md'];
+    if (delta.files > 0 && delta.total > budget) {
+      findings.push(makeFinding(
+        'BUDGET_EXCEEDED',
+        'specs/**/spec.md',
+        null,
+        'The spec deltas total ' + delta.total + ' words across ' + delta.files + ' file(s) (verbatim MODIFIED blocks excluded), over the ' + budget + '-word summed budget. Remove text, or split the change.'
+      ));
     }
   }
   if (tasks !== null) {
@@ -778,6 +797,23 @@ function lintChange(dir, changeLabel, assumeContract, budgets, repoRoot) {
   };
 }
 
+/** One text line per finding, then one per note, in report order. */
+function findingLines(report) {
+  const lines = [];
+  for (const f of report.findings) {
+    const loc = f.artifact + (f.line !== null ? ':' + f.line : '');
+    lines.push(f.severity + ' ' + f.code + ' ' + loc + ' — ' + f.message);
+  }
+  for (const n of report.notes) {
+    lines.push('note ' + n.artifact + ' — budget exception: ' + n.reason);
+  }
+  return lines;
+}
+
+function summaryCounts(summary) {
+  return 'high=' + summary.high + ' medium=' + summary.medium + ' low=' + summary.low;
+}
+
 function printText(report) {
   const lines = [];
   if (report.skipped && report.contract === 'container') {
@@ -785,16 +821,8 @@ function printText(report) {
   } else if (report.skipped) {
     lines.push('Change is legacy (contract: ' + report.contract + '); linter skipped — no findings reported.');
   } else {
-    for (const f of report.findings) {
-      const loc = f.artifact + (f.line !== null ? ':' + f.line : '');
-      lines.push(f.severity + ' ' + f.code + ' ' + loc + ' — ' + f.message);
-    }
-    for (const n of report.notes) {
-      lines.push('note ' + n.artifact + ' — budget exception: ' + n.reason);
-    }
-    lines.push(
-      'summary: high=' + report.summary.high + ' medium=' + report.summary.medium + ' low=' + report.summary.low
-    );
+    lines.push(...findingLines(report));
+    lines.push('summary: ' + summaryCounts(report.summary));
   }
   process.stdout.write(lines.join('\n') + '\n');
 }
@@ -803,12 +831,11 @@ function printJson(report) {
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
 }
 
-function main() {
+function run() {
   const args = parseArgs(process.argv.slice(2));
 
   if (!args.change && !args.path) {
     usageError('Usage: ptp-compact-lint.js (--change <id> | --path <dir>) [--repo <root> | --workspace <root>] [--format=text|json] [--assume-contract=ptp-compact]');
-    return;
   }
 
   let dir;
@@ -823,17 +850,14 @@ function main() {
 
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
     usageError('Change directory not found: ' + dir);
-    return;
   }
 
   const format = args.format || 'text';
   if (format !== 'text' && format !== 'json') {
     usageError('Unsupported --format: ' + format);
-    return;
   }
 
   const report = lintChange(dir, label, args.assumeContract, resolveBudgets(args.repo), args.repo);
-  if (report === null) return; // usageError already exited
 
   if (format === 'json') {
     printJson(report);
@@ -843,4 +867,32 @@ function main() {
   process.exit(0);
 }
 
-main();
+function main() {
+  try {
+    run();
+  } catch (err) {
+    if (!(err instanceof LintError)) throw err;
+    process.stderr.write(err.message + '\n');
+    process.exit(2);
+  }
+}
+
+if (require.main === module) main();
+
+module.exports = {
+  LintError,
+  BRAINSTORM_BUDGET,
+  SOFT_BUDGETS,
+  normalizeLineEndings,
+  walkFiles,
+  findTldrName,
+  countWords,
+  countSpecDeltaWords,
+  sumSpecDeltas,
+  extractCheckboxes,
+  checkboxWordCount,
+  resolveBudgets,
+  lintChange,
+  findingLines,
+  summaryCounts,
+};
