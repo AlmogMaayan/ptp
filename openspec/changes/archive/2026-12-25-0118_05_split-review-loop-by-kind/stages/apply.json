@@ -1,0 +1,72 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-25T18:57:12Z",
+  "tasksChecked": 15,
+  "tasksTotal": 15,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "dispatch": {
+    "model": "opus",
+    "effort": "medium"
+  },
+  "tests": [
+    {
+      "task": "1.2",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: the 19 moved and new ptp-review-loop ids",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "1.3",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: the 10 new kind-file rows",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "2.1",
+      "exempt": "prose contract",
+      "reader": "code review runs"
+    },
+    {
+      "task": "2.2",
+      "exempt": "prose contract",
+      "reader": "plan review runs"
+    },
+    {
+      "task": "2.3",
+      "exempt": "prose contract",
+      "reader": "brainstorm review runs"
+    },
+    {
+      "task": "2.4",
+      "exempt": "prose contract",
+      "reader": "prompt review runs"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "every review run"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "the ptp-review agent"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "review commands"
+    },
+    {
+      "task": "4.3",
+      "exempt": "prose contract",
+      "reader": "review skill authors"
+    },
+    {
+      "task": "5.1",
+      "exempt": "prose contract",
+      "reader": "changelog readers"
+    }
+  ]
+}

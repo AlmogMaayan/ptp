@@ -12,7 +12,7 @@ following hold, evaluated **at the moment the review would have been invoked**:
    Whether its single reviewer is *enough* is not asked here — reviewer sufficiency is decided solely by
    **condition 6**.
 3. It carries a **well-formed** `fingerprint` whose `version` and `algorithm` the reader
-   **recognizes** — well-formed meaning the whole object this skill defines is present: `version`,
+   **recognizes** — well-formed meaning the whole object of condition 4's spec requirement is present: `version`,
    `algorithm`, `value`, a `footprint` object carrying all three lists by name (`codeTracked`,
    `codeUntracked`, `contract` — **any of which may be empty**), and an `inputs` object carrying all six
    component entries by name (`baseBranch` and `mergeBase`, which are a branch name and a commit id
@@ -29,9 +29,9 @@ following hold, evaluated **at the moment the review would have been invoked**:
    **unrecognized version**, and the *Fail-closed* rule makes such a marker ineligible with **no error,
    refusal, or halt**: the review simply runs, exactly as it would without any marker. No v1 marker is
    migrated, rewritten, or recomputed.
-4. The fingerprint **recomputed at check time**, per **## Code-marker fingerprint**, equals the recorded
-   `value`. The recomputation uses the marker's **recorded** `footprint` as its path set — never one
-   re-derived at check time — and enumerates the contract set **by rule**.
+4. The fingerprint **recomputed at check time**, per the `review-loop` spec requirement "The code
+   review-convergence marker carries a content fingerprint", equals the recorded `value`. The
+   recomputation uses the marker's **recorded** `footprint` as its path set — never one re-derived at check time — and enumerates the contract set **by rule**.
 5. `rank(marker.minSeverity, an absent field read as "low") <= rank(the currently resolved
    review.minSeverity)` — a run that converged at a stricter floor proves the looser requirement; the
    converse does not hold.
@@ -72,7 +72,8 @@ following hold, evaluated **at the moment the review would have been invoked**:
    **The role-resolution step above is a narrowing refinement of the `review-loop` capability's
    condition-6 wording, recorded here rather than left silent** — and, with the marker-directory
    exclusion carried by the capability **as change `0054_01` amends it**, the **only** such divergence
-   left in this skill; **## Code-marker fingerprint** restates the capability rather than refining it.
+   left in this skill; the fingerprint is defined by the `review-loop` spec requirement "The code
+   review-convergence marker carries a content fingerprint" alone.
    The condition-6 requirement enumerates the one-phase case as
    `codex.mode = off` and `auto`-with-`codex`-absent without qualifying the `roles.main` direction;
    taken literally it would admit a single-reviewer marker under `roles.main = codex`, where

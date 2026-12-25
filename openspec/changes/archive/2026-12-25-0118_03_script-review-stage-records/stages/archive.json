@@ -1,0 +1,8 @@
+{
+  "kind": "archive",
+  "terminalState": "archived",
+  "timestamp": "2026-12-25T19:13:09Z",
+  "dispatch": { "model": "sonnet", "effort": "medium" },
+  "archivedTo": "openspec/changes/archive/2026-12-25-0118_03_script-review-stage-records",
+  "specsSynced": true
+}

@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change 0057_07_superpowers-migration-and-ptp-skill-contract. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: One PTP reference owns every rule shared by the replacement skills
 
 The plugin SHALL carry a single reference skill, `skills/ptp-skill-contract/SKILL.md`, that is the sole
@@ -43,11 +45,11 @@ section list, or word target that contract owns.
 
 The contract SHALL define the structured-finding emission format used by every PTP-owned skill that
 emits review findings, as a closed set of exactly six fields, named literally: **`key`**, **`severity`**,
-**`location`**, **`defect`**, **`evidence`**, and **`remedy`**. The `key` field carries the stable
-finding key; `key` is its one canonical field name, not `stable key`.
+**`location`**, **`defect`**, **`evidence`**, and **`remedy`**. `key` is the one canonical field
+name, not `stable key`.
 
-The `key` field SHALL be the stable finding key computed per `skills/ptp-review-loop/SKILL.md` for the
-review kind in play, and the contract SHALL NOT restate that computation. The `severity` field SHALL
+The `key` field SHALL be the stable finding key computed per
+`skills/ptp-review-loop/references/<kind>-kind.md` for the review kind in play, and the contract SHALL NOT restate that computation. The `severity` field SHALL
 take a value from the `review-severity` capability's four-label domain and ordering, which the contract
 SHALL NOT redefine.
 
@@ -67,7 +69,7 @@ fingerprints.
 
 #### Scenario: The contract defers to the existing owners
 
-- **WHEN** the finding format is compared with `skills/ptp-review-loop/SKILL.md` and the
+- **WHEN** the finding format is compared with the kind files of `ptp-review-loop` and the
   `review-severity` capability
 - **THEN** the contract cites both as authoritative for key computation and for the severity domain, and
   restates neither
@@ -206,4 +208,3 @@ entry point, and hosting it SHALL NOT be treated as a duplication defect.
 
 - **WHEN** `skills/ptp-skill-contract/SKILL.md` exceeds 500 words
 - **THEN** that is permitted, and the file still contains nothing owned by another capability or skill
-

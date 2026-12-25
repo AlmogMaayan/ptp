@@ -32,6 +32,53 @@ function readFile(rel) {
   return fs.readFileSync(path.join(REPO_ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 }
 
+// The patterns every lifecycle writer of a stage record must meet. A writer that may run as Codex
+// also has to hand the script's absolute path to the Codex work prompt.
+function stageRecordAssertions(file, codexWriter) {
+  const requires = [
+    "node\\s+scripts/ptp-stage-record\\.js\\s+write\\s+--folder",
+    "never\\s+write\\s+a\\s+script\\s+of\\s+your\\s+own",
+    "script\\s+adds\\s+`kind`\\s+and\\s+`timestamp`",
+  ];
+  if (codexWriter) requires.push("script's\\s+absolute\\s+path");
+  return requires
+    .map((pattern) => ({
+      file,
+      kind: "requires",
+      pattern,
+      why: "a lifecycle record is written by scripts/ptp-stage-record.js",
+    }))
+    .concat({
+      file,
+      kind: "forbids",
+      pattern:
+        "replace-if-exists|write-temp-then-rename|uniquely\\s+named\\s+temp|temporary\\s+file\\s+in\\s+the\\s+same",
+      why: "the script owns the atomic write",
+    });
+}
+
+// The patterns every review writer of a stage record must meet. `forbids` lists the leftovers of the
+// hand-written record that this file held before.
+function reviewRecordAssertions(file, codexWriter, forbids) {
+  const requires = ["ptp-stage-record\\.js write", "Never\\s+write\\s+your\\s+own\\s+script\\s+for\\s+a\\s+record"];
+  if (codexWriter) requires.push("script's\\s+absolute\\s+path");
+  return requires
+    .map((pattern) => ({
+      file,
+      kind: "requires",
+      pattern,
+      why: "a review record is written by scripts/ptp-stage-record.js",
+    }))
+    .concat(
+      forbids.map((pattern) => ({
+        file,
+        kind: "forbids",
+        pattern,
+        why: "the script owns the write and the fingerprint",
+      }))
+    );
+}
+
 // Each assertion: { file, kind: "requires" | "forbids", pattern, why }. A "requires" fails when the
 // pattern is absent; a "forbids" fails when it is present. Patterns are matched case-insensitively.
 const ASSERTIONS = [
@@ -571,6 +618,104 @@ const ASSERTIONS = [
     kind: "requires",
     pattern: "artifacts,\\s+`effort\\.md`,\\s+check,\\s+`plan-run\\.json`,\\s+report",
     why: "the record order must match the plan steps",
+  },
+  // --- lifecycle writers call the stage-record script (0118_01) --------------------------------
+  ...stageRecordAssertions("agents/ptp-apply.md", false),
+  ...stageRecordAssertions("commands/apply.md", true),
+  ...stageRecordAssertions("commands/archive.md", true),
+  ...stageRecordAssertions("skills/ptp-archive-force/SKILL.md", true),
+  ...stageRecordAssertions("skills/ptp-full/references/opus-recut.md", false),
+  ...stageRecordAssertions("skills/ptp-run-at-model/references/authoring-run-records.md", true),
+  // --- review writers call the stage-record script (0118_03) -----------------------------------
+  ...reviewRecordAssertions("commands/review-full.md", true, ["uniquely named temp", "code-marker-fingerprint"]),
+  ...reviewRecordAssertions("commands/review-plan-full.md", true, ["uniquely named temp"]),
+  ...reviewRecordAssertions("skills/ptp-review-brainstorm-full/SKILL.md", true, ["uniquely named temp"]),
+  ...reviewRecordAssertions("commands/review-fix.md", true, ["write-temp-then-rename"]),
+  ...reviewRecordAssertions("agents/ptp-review.md", false, [
+    "write-temp-then-rename",
+    "code-marker-fingerprint",
+    "agents whose phases",
+  ]),
+  ...reviewRecordAssertions("skills/ptp-full/references/narrow-recheck.md", false, ["atomic write protocol"]),
+  {
+    file: "skills/ptp-full/references/narrow-recheck.md",
+    kind: "requires",
+    pattern: "--update",
+    why: "a failed recheck changes only the outcome of the plan record",
+  },
+  {
+    file: "skills/ptp-full-apply/SKILL.md",
+    kind: "forbids",
+    pattern: "code-marker-fingerprint",
+    why: "the fingerprint is the script's business",
+  },
+  {
+    file: "skills/ptp-full-apply/SKILL.md",
+    kind: "forbids",
+    pattern: "backlog-continue",
+    why: "no command reads the code record to skip a review",
+  },
+  // --- the tally is added and drawn by the stage-record script (0118_04) ------------------------
+  ...[
+    "commands/review-full.md",
+    "commands/review-plan-full.md",
+    "skills/ptp-review-brainstorm-full/SKILL.md",
+    "skills/ptp-full/SKILL.md",
+    "skills/ptp-full/references/narrow-recheck.md",
+    "commands/brainstorm-full.md",
+    "skills/ptp-brainstorm-full/SKILL.md",
+    "skills/ptp-prompt-full/SKILL.md",
+    "skills/ptp-full-apply/SKILL.md",
+  ].map((file) => ({
+    file,
+    kind: "requires",
+    pattern: "the\\s+`tally`\\s+call",
+    why: "a tally is merged and drawn by scripts/ptp-stage-record.js, not by hand",
+  })),
+  ...[
+    "commands/review-full.md",
+    "commands/review-plan-full.md",
+    "skills/ptp-review-brainstorm-full/SKILL.md",
+  ].map((file) => ({
+    file,
+    kind: "forbids",
+    pattern: "write-temp-then-rename",
+    why: "the script owns the atomic write",
+  })),
+  {
+    file: "agents/ptp-review.md",
+    kind: "requires",
+    pattern: "ptp-stage-record\\.js tally",
+    why: "the review agent merges its two phases through the script",
+  },
+  {
+    file: "agents/ptp-review.md",
+    kind: "forbids",
+    pattern: "tally --table",
+    why: "the review agent returns JSON and prints no table",
+  },
+  // --- the review loop's rules are split by kind (0118_05) -------------------------------------
+  ...[
+    ["agents/ptp-review.md", "code"],
+    ["commands/review-loop.md", "code"],
+    ["commands/codex-review-loop.md", "code"],
+    ["commands/review-full.md", "code"],
+    ["commands/review-plan.md", "artifact"],
+    ["commands/review-plan-loop.md", "artifact"],
+    ["commands/codex-review-plan-loop.md", "artifact"],
+    ["commands/review-plan-full.md", "artifact"],
+    ["skills/ptp-review-brainstorm-full/SKILL.md", "brainstorm"],
+  ].map(([file, kind]) => ({
+    file,
+    kind: "requires",
+    pattern: "references/" + kind + "-kind\\.md",
+    why: "it must name the kind file that holds the " + kind + " review rules",
+  })),
+  {
+    file: "skills/ptp-skill-contract/SKILL.md",
+    kind: "requires",
+    pattern: "(?:references/<kind>-kind\\.md[\\s\\S]*){3}",
+    why: "all three places that give key computation to the loop skill must name the kind file",
   },
 ];
 

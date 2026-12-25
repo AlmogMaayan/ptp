@@ -1,0 +1,43 @@
+{
+  "kind": "plan",
+  "terminalState": "converged",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 4,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-25T17:15:09Z",
+  "dispatch": {
+    "ptp": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "codex": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 2,
+      "found": 4,
+      "accepted": 4,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 4,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 4,
+      "found": 12,
+      "accepted": 6,
+      "rejected": 6,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 6,
+      "capped": 0
+    }
+  }
+}

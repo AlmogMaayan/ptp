@@ -48,13 +48,12 @@ not carry over. Set `reviewer` to the agent's dispatch for that role (`main`/Pha
 Phase 2) per `skills/ptp-review-loop/SKILL.md` **## Inputs**, never a phase label.
 
 Each iteration of each phase runs review → filter → carry-over → confirm → fix → verify →
-terminate exactly as `skills/ptp-review-loop/SKILL.md` defines in its **## Per-iteration steps** and
-**## Terminal states** sections, at the resolved cap and the resolved severity floor. That skill is
-the normative source; read it, do not restate it.
+terminate exactly as `skills/ptp-review-loop/SKILL.md` defines in **## Per-iteration steps** and
+**## Terminal states**, at the resolved cap and severity floor. The code rules
+are in `skills/ptp-review-loop/references/code-kind.md`, the one kind file you load. Read both.
 
-- **A Codex review pass** reads the contract yourself, captures the diff yourself, runs
-  `npx -y openspec validate <change-id> --strict` and the relevant tests yourself, inlines all of it
-  into one closed-book prompt, and pipes that prompt to `codex exec -s read-only` over **stdin**
+- **A Codex review pass** follows the `codex` bullet of `code-kind.md`: you gather and run everything
+  yourself, and pipe one closed-book prompt to `codex exec -s read-only` over **stdin**
   (`-`), assembled per `ptp-codex-mode`'s flag-append rule. Never pass `--full-auto`,
   `--sandbox workspace-write`, or `--dangerously-bypass-approvals-and-sandbox`. Codex runs no
   `npx`, network or install commands, and is never asked to filter by severity: the prompt requests
@@ -65,46 +64,46 @@ the normative source; read it, do not restate it.
   `ptp-requesting-code-review` and `ptp-receiving-code-review` when you hold the `Skill` tool.
   - When the skill-set directive names `tdd-plugin=superpowers`, invoke `superpowers:requesting-code-review` in place of `ptp-requesting-code-review`.
   - When the skill-set directive names `tdd-plugin=superpowers`, invoke `superpowers:receiving-code-review` in place of `ptp-receiving-code-review`.
-- **Fix targets and routing** follow `skills/ptp-review-loop/SKILL.md`'s **## Fix dispatch** section
+- **Fix targets and routing** follow `skills/ptp-review-loop/SKILL.md`'s **## Fix dispatch**
   (freeze point, `/ptp:effort … mode:fix`, adopt-the-effort-half rule, degradation posture); a fix
   target's **model** half is honored at a spawn boundary per `skills/ptp-run-at-model/SKILL.md`.
   Routing is **role-aware**: under `roles.main = codex` this agent edits **nothing** and **both**
   phases' confirmed fixes go to the Codex main via the write-capable `codex exec` shell-out (`fixTarget`
   advisory); under `main = claude` it fixes in-session.
 
-At **every** terminal outcome, before returning your JSON, perform **exactly one**
-`openspec/changes/<change-id>/stages/code.json` write — schema, fingerprint and
-atomic write-temp-then-rename protocol per `skills/ptp-review-loop/SKILL.md`'s
-**## Review-convergence marker** and
-`skills/ptp-review-loop/references/code-marker-fingerprint.md`. Set `kind` to `"code"`, `reviewers`
-to the agents whose phases actually ran, `iterations` to the last-ran phase's count,
+At **every** terminal outcome, before returning your JSON, write `stages/code.json` **exactly once**,
+after your last fix edit and its verification, with one `Bash` run of
+`node scripts/ptp-stage-record.js write --folder "<workspace root>/openspec/changes/<change-id>" --kind code`,
+with the fields as one JSON object on stdin, per `skills/ptp-review-loop/SKILL.md`'s
+**## Review-convergence marker**, and the code fields per `code-kind.md`. Never write your own script
+for a record. Set `reviewers` to the phases that actually ran, whichever agent filled them: `ptp` for the main
+phase, `codex` for the reviewer phase. Set `iterations` to the last-ran phase's count,
 `minSeverity` to the resolved floor, and `terminalState` to `"converged"` for `BOTH_PHASES_DONE` or
-`"cap-reached"` for either cap. Set `dispatch` in this write, one entry per phase that ran, per
+`"cap-reached"` for either cap. Set `dispatch`, one entry per phase that ran, keyed as in `reviewers`, per
 `skills/ptp-run-at-model/references/dispatch-record.md`; it is not returned. Derive `gateState` from the value you return —
 `PHASE1_CAP`, `PHASE2_CAP`, or `BOTH_PHASES_DONE`, except a mode-skipped run returns
-`BOTH_PHASES_DONE` and records `gateState: "PHASE1_DONE_CODEX_SKIPPED"`. Compute the fingerprint
-after your last fix edit; if it cannot be computed, omit the field and note the omission.
+`BOTH_PHASES_DONE` and records `gateState: "PHASE1_DONE_CODEX_SKIPPED"`. The script adds the other
+fields; when it prints that the fingerprint is missing, put that line into `notes`.
 
-Set `reviewTally` by aggregating your **own two inlined phase loops** exactly as
-`skills/ptp-review-loop/SKILL.md`'s **### Combined review tally** rule states — cited, not restated.
-Two consequences for you: it is **not** resolved last-phase-wins the way
-`iterations` / `minSeverity` are, and, whenever present (marker or return), its key set
-equals `reviewers`.
-You reach the combined state **by construction**, not `deferMarker`. **Render no table**:
-your final message is JSON with no prose, so that rule's `unknown` rendering never applies.
-Carry the same aggregate into both this `stages/code.json` write and your returned JSON. If a tally
-cannot be produced, omit the field **entirely** from both — never partial, never zero-filled — and
-note the omission in `notes` per that section's *omit, never fabricate* note; like a marker-write
-failure it changes no returned field. `reviewTally` is non-deciding: no skip-predicate input, no
-fingerprint input. It rides this same atomic write.
+Set `reviewTally` to the output of one `node scripts/ptp-stage-record.js tally` run over both phases:
+your own counts for a phase that ran, a skipped entry for one that did not. The input is in
+`skills/ptp-review-loop/references/review-tally-table.md`, the rule in
+`skills/ptp-review-loop/SKILL.md`'s **### Combined review tally**. It is **not** resolved
+last-phase-wins like `iterations` / `minSeverity`, and, whenever present, its key set equals `reviewers`.
+**Render no table**: your final message is JSON with no prose. Carry the same aggregate into both the
+`stages/code.json` write and your returned JSON. When the run fails, omit the field **entirely** from
+both — never partial, never zero-filled — and put the omission and the script's reason in `notes`, per
+that section's *omit, never fabricate* note; it changes no returned field. Put a `tally notice` that a
+recount does not settle in `notes` too. `reviewTally` is non-deciding: no skip-predicate or fingerprint
+input.
 
 Write **no** marker in exactly two cases: a `FIX_TARGET_ESCALATION` return, a dispatch
 signal emitted before any edit rather than a resolved outcome; and the aborting precondition of
 `codex.mode = required` with a Codex reviewer and no `codex` on PATH, where no phase ran. In both,
 a marker would clobber a real one with evidence of a review that never happened. Both also
 carry **no** `reviewTally` — marker or return — because no phase resolved, so there is
-nothing to aggregate; a zero-filled tally would be the same fabrication. A failed marker
-write is swallowed into a `notes` line and never changes any returned field.
+nothing to aggregate; a zero-filled tally would be the same fabrication. A failed run goes into
+`notes` with the script's reason and changes no returned field; nothing else writes the file.
 
 ## Return
 

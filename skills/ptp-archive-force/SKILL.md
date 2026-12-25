@@ -67,13 +67,16 @@ If the CLI exits non-zero (rejects the change — e.g. a legacy name not startin
 
 ### d. Stage record
 
-On success — either route — write the same post-success `archive` stage record `/ptp:archive` writes:
-`<archive-location>/stages/archive.json` with `kind: "archive"`, `terminalState: "archived"`, an ISO-8601
-UTC `timestamp`, `dispatch` (filled per `skills/ptp-run-at-model/references/dispatch-record.md`),
-and — when known — `archivedTo` and `specsSynced`, via the atomic
-write-temp-then-rename protocol, into the **archived** folder only and never into the pre-move change
-folder. The record carries **no** force-archive marker: nothing in it distinguishes a force-archive from a
-gated one. A failed resolution or write is reported and does not change the archive's outcome.
+On success — either route — write the same post-success `archive` stage record `/ptp:archive` writes, into
+the **archived** folder only and never into the pre-move change folder. Run
+`node scripts/ptp-stage-record.js write --folder <absolute archive location> --kind archive`, the script
+being named relative to the ptp checkout, with one JSON object on stdin: `terminalState: "archived"`,
+`dispatch` (filled per `skills/ptp-run-at-model/references/dispatch-record.md`), and — when known —
+`archivedTo` and `specsSynced`. The script adds `kind` and `timestamp`. Never write a script of your own
+for a record. A Codex main run may start outside the ptp checkout, so a Codex work prompt carries the
+script's absolute path. The record carries **no** force-archive marker: nothing in it distinguishes a
+force-archive from a gated one. A failed resolution or run is reported, with the script's reason, and does
+not change the archive's outcome.
 
 ## Closing step
 

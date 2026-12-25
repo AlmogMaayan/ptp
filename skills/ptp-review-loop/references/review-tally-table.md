@@ -1,79 +1,64 @@
-> Loaded from skills/ptp-review-loop/SKILL.md when: rendering a review-cycle tally table.
-## Review-cycle tally table
+> Loaded from skills/ptp-review-loop/SKILL.md when: producing or printing a review-cycle tally.
+## The `tally` call
 
-The single normative owner of the review-cycle tally table format. Every surface that prints a tally
-cites this document by path and restates none of it — where a printer disagrees with this document,
-this document wins. This format is never placed in a command file, because the `prompt-compaction`
-capability pins an ordinary command body to `## Arguments`, `## Owner`, `## Report`.
+`scripts/ptp-stage-record.js` adds and merges the review counts and draws the tally table. The
+`review-tally-format` spec owns the table format. Never add counts, or draw or complete a table,
+yourself: relay the output unchanged.
 
-## Caption
+One input serves both calls:
 
-Above the table, one caption line naming the change id (`prompt` for a `kind = prompt` run, which has
-none) and the producing run's own terminal-state literal. The terminal-state literal is reproduced **verbatim** from the run that produced it — this
-format defines no terminal-state vocabulary of its own and never normalizes, abbreviates, or
-substitutes a synonym for the run's own literal. A mode-skipped terminal state (for example
-`PHASE 1 DONE — CODEX SKIPPED (mode=off)`) is reproduced exactly, never flattened into a plain done
-state.
+```bash
+node scripts/ptp-stage-record.js tally <<'JSON'
+{ "change": "<change id>", "terminalState": "<the run's own literal>", "entries": [
+  { "reviewer": "ptp", "iterations": [ { "found": 3, "droppedManual": 0, "belowThreshold": 1, "rejected": 0, "accepted": 2 } ], "fixed": 2, "capped": 0 },
+  { "reviewer": "codex", "skipped": "mode=off" }
+] }
+JSON
+```
 
-## Columns and alignment
+- **Data call**, as shown: prints the `reviewTally` object as one JSON line.
+- **Table call**, `tally --table`: prints the caption and the table. Only this call needs `change` and
+  `terminalState`. `change` is the change id, or `prompt` for a `kind = prompt` run. `terminalState` is
+  the producing run's literal, verbatim.
 
-The table carries exactly eight columns, in this order:
+The script is named relative to the ptp checkout; a Codex work prompt carries its absolute path. The call
+writes no file.
 
-`Reviewer | Cycles | Found | Accepted | Rejected | Below threshold | Fixed | Capped`
+## Entry forms
 
-`Reviewer` is left-aligned; the seven count columns (`Cycles`, `Found`, `Accepted`, `Rejected`,
-`Below threshold`, `Fixed`, `Capped`) are right-aligned.
+`entries` holds every reviewer the run was configured to run. Each entry has exactly one form:
 
-The seven count columns map one-to-one onto the `reviewTally` fields defined by the
-`review-cycle-tally` capability:
+| Form | Fields | Used for |
+|---|---|---|
+| own counts | `reviewer`, `iterations`, `fixed`, `capped` | a loop's own run: one item in `iterations` per completed iteration |
+| returned | `reviewTally` | a tally returned by a phase or member, read from a stage marker, or a recheck's counts |
+| skipped | `reviewer`, `skipped` (the run's own reason) | a configured phase that never ran |
+| unknown | `reviewer`, `unknown: true` | a phase that ran, or may have run, and returned no tally |
 
-| Column | `reviewTally` field |
-|---|---|
-| `Cycles` | `cycles` |
-| `Found` | `found` |
-| `Accepted` | `accepted` |
-| `Rejected` | `rejected` |
-| `Below threshold` | `belowThreshold` |
-| `Fixed` | `fixed` |
-| `Capped` | `capped` |
+`reviewer` is `ptp` or `codex`; pass a stored tally's legacy key `superpowers` as `ptp`. Pass a returned
+tally verbatim. Leave a count you do not know out, or pass `null`, never `0`. Entries that name the same
+reviewer are added together, so repeat a reviewer only for a recheck.
 
-`reviewTally` carries an eighth field, `droppedManual`, that gets **no column**. Its absence is why
-`Found` may exceed `Accepted` plus `Rejected` plus `Below threshold` without a finding having been
-lost — the gap is exactly the dropped count. The `review-cycle-tally` reconciliation identity
-(`found = droppedManual + belowThreshold + rejected + accepted`) is checked against the tally object,
-never against this table's visible columns; a reader who wants the `droppedManual` gap on screen adds
-a column to this document rather than re-deriving it downstream.
+A caller that holds only an aggregate takes the terminal state and any skipped entry from the same
+source: the returned terminal state, or a marker's `gateState`.
 
-## Row set
+## A notice
 
-One row per reviewer in the run's **configured** reviewer set — the phases the run was configured to
-run — and no row for a reviewer outside that set.
+When counts do not add up, the call still succeeds and prints a line such as
+`tally notice: ptp iteration 2: found 6, but the four outcomes add up to 5` on stderr. Recount your own
+iteration, correct a slip and run the call again. When someone else returned the counts, or they still
+disagree, keep the output and repeat the notice in the report.
 
-A configured reviewer that never ran renders as a **skip row** and is **never omitted**: its
-`Reviewer` cell names the reviewer together with the run's own stated reason for the skip
-(`<reviewer> — skipped (<reason>)`), and each of its seven count cells carries an em dash (`—`)
-rather than a number.
+## A failed call
 
-## Unknown counts
+A call that exits non-zero prints its reason on stderr and nothing else. It changes no terminal state.
 
-A count cell whose value cannot be sourced from `reviewTally` carries the literal `unknown`. Never
-`0`, never blank, never any other numeral — `0` would be a fabricated measurement. `unknown` applies
-**per cell**, so a partially populated tally still renders the counts it has: a reviewer with a known
-`cycles` and `found` but no readable `capped` renders `Cycles` and `Found` as numbers and `Capped` as
-`unknown`.
+- **Data call:** omit `reviewTally` and report the reason, per `SKILL.md`'s *omit, never fabricate* note.
+  An unknown count, or no reviewer that ran, fails this call and not the table call.
+- **Table call:** print the reason and the line `Review tally: unknown` in the table's place.
 
-## Totals row
+## Encoding
 
-A per-change totals row sums each count column, always rendered — even for a table with a single
-reviewer row, so a reader may rely on its presence unconditionally.
-
-The sum includes only numeric cells: a skip row's em dash and an `unknown` cell contribute nothing and
-are never coerced to `0`. Numeric cells only, no coercion of `—` or `unknown`.
-
-When any row is a skip row **or** carries an `unknown` count cell, the totals row's label reads
-`Total (partial)` rather than `Total`, so a partial sum is never read as complete.
-
-## Empty case
-
-When the run's configured reviewer set is empty, render the caption followed by the literal word
-`None`, and render no header, no rows, and no totals row.
+Terminal states hold an em dash, so use a Bash heredoc with a quoted delimiter, as above. Windows
+PowerShell can turn a piped em dash into `?`: from PowerShell, write each non-ASCII character as its JSON
+escape, `\u2014` for the em dash.

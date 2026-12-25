@@ -181,8 +181,8 @@ Report format:
 3. Phase B combined terminal state and loop summary (per `ptp-review-brainstorm-full`'s report shape)
    — or omitted (with the gate-stop note) if the brainstorm-gate fired.
 4. The relayed **review tally** — the aggregate Phase B's `ptp-review-brainstorm-full` returned,
-   rendered in the shared tally format (`skills/ptp-review-loop/references/review-tally-table.md`) —
-   cited, not restated here. Printed at **every** terminal state in the table above, the two caps
+   as the table it printed or, when only its `reviewTally` came back, drawn through the `tally` call
+   (`skills/ptp-review-loop/references/review-tally-table.md`). Printed at **every** terminal state in the table above, the two caps
    (`ITERATION CAP REACHED`, `PHASE 2 ITERATION CAP REACHED`) and the two size halts
    (`ARTIFACT BUDGET EXCEEDED`, `PHASE 2 ARTIFACT BUDGET EXCEEDED`) included: a capped run is exactly when
    the counts matter most, so the tally is never dropped for not being green. On the

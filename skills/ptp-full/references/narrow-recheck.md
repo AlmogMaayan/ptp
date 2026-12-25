@@ -72,15 +72,17 @@ A recheck never changes the full review's terminal state.  A passed one clears n
 
 The outer session writes it, because a pass that failed to run cannot.  A passed recheck writes none.
 
-Read the slice's `stages/plan.json` and write it back with two fields changed: `terminalState` is `cap-reached`, and `timestamp` is the time of this write.  Every other field keeps describing the full review, so never add the recheck's counts to it.
+Run `node scripts/ptp-stage-record.js write --folder "<absolute slice folder>" --kind plan --update` with only this on stdin: `{ "terminalState": "cap-reached" }`.  The script is named relative to the ptp checkout.  It renews `timestamp` and keeps every other field.  Those fields keep describing the full review, so never add the recheck's counts to them.
 
-With no usable marker on disk (absent, not valid JSON, or not `kind: plan`), write a new one with those two fields and `kind: plan`, `reviewers: ["ptp"]`, `iterations: 1` and `minSeverity: low`.  Add the recheck's own `dispatch` (`skills/ptp-run-at-model/references/dispatch-record.md`) and `reviewTally`, both under the key `ptp`, each only when known.
+Only when the script's reason is `no usable plan record to update`, run `write --kind plan` for the same folder without `--update`, with a whole record: `terminalState: "cap-reached"`, `reviewers: ["ptp"]`, `iterations: 1` and `minSeverity: "low"`.  Add the recheck's own `dispatch` (`skills/ptp-run-at-model/references/dispatch-record.md`) and `reviewTally`, both under the key `ptp`, each only when known.
 
-Use the atomic write protocol of `skills/ptp-review-loop/SKILL.md`.  A failed write is reported and changes no result.
+Any other failure is only reported, with the script's reason, and changes no result.  Never write your own script for a record.
 
 ## Tally counts
 
-Each recheck counts under the `ptp` key: `cycles` is 1, `found` and `accepted` are the mismatches found, `fixed` is the number fixed, `capped` is the number left open, and the other counters are 0.  A recheck that returned no counts makes the slice's whole tally `unknown`.
+Each recheck is one returned entry of the `tally` call (`skills/ptp-review-loop/references/review-tally-table.md`), beside the entries of the slice's full review: a `reviewTally` with the key `ptp`.  In it `cycles` is 1, `found` and `accepted` are the mismatches found, `fixed` is the number fixed, `capped` is the number left open, and the other counters are 0.  The call adds the passes.
+
+A recheck that returned no counts makes the slice's whole tally unknown: send one unknown entry for each reviewer that ran and no counts at all.  A skipped entry stays skipped.
 
 ## Report lines
 

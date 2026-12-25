@@ -23,6 +23,8 @@ invoking the loop; if `codex` is absent, **STOP** and tell the user to install `
 
 Invoke the `ptp-review-loop` skill (`skills/ptp-review-loop/SKILL.md`).
 
+The rules of this kind are in `skills/ptp-review-loop/references/code-kind.md`.
+
 Its per-iteration confirmation drives `ptp-receiving-code-review` (or `superpowers:receiving-code-review` when the skill-set directive names `tdd-plugin=superpowers`).
 
 ## Report

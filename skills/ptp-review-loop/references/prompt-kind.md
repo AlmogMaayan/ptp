@@ -36,6 +36,18 @@ A fix diff names the section in place of the file.
 
 Record `verify = N/A (prompt text has nothing to validate)`. Measure no artifact size.
 
+## Finding key
+
+```
+key = {
+  artifact_filename: "<prompt text>",
+  section_heading:   nearest enclosing heading or bold label, or "<no heading>" when there is none,
+  summary:           finding_one_line_description[:60]
+}
+```
+
+The key has no line number, because lines move after edits.
+
 ## At a terminal state
 
 At `DONE` and at `ITERATION CAP REACHED`, in both `deferMarker` modes:
