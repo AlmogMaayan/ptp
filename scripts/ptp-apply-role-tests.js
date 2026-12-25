@@ -487,6 +487,91 @@ const ASSERTIONS = [
     pattern: "## Split dependencies(?:(?!\\n## )[\\s\\S])*before its first review",
     why: "a repointed dependency counts only after the first review",
   },
+  // --- plan and artifact review call the check script (0117_02) -------------------------------
+  {
+    file: "commands/plan.md",
+    kind: "requires",
+    pattern: "node\\s+scripts/ptp-check\\.js\\s+--workspace\\s+<resolved\\s+workspace\\s+root>\\s+--change\\s+<change-id>",
+    why: "validation, lint and sizes come from one check call with the workspace root",
+  },
+  {
+    file: "commands/plan.md",
+    kind: "requires",
+    pattern: "no\\s+validation\\s+result",
+    why: "a missing validation result must be fetched directly",
+  },
+  {
+    file: "commands/plan.md",
+    kind: "forbids",
+    pattern: "ptp-compact-lint\\.js",
+    why: "the linter runs only through the check script",
+  },
+  {
+    file: "commands/review-plan.md",
+    kind: "requires",
+    pattern: "node\\s+scripts/ptp-check\\.js\\s+--workspace\\s+<resolved\\s+workspace\\s+root>\\s+--change\\s+<change-id>",
+    why: "validation, lint and sizes come from one check call with the workspace root",
+  },
+  {
+    file: "commands/review-plan.md",
+    kind: "requires",
+    pattern: "no\\s+validation\\s+result",
+    why: "a missing validation result must be fetched directly",
+  },
+  {
+    file: "commands/review-plan.md",
+    kind: "forbids",
+    pattern: "ptp-compact-lint\\.js",
+    why: "the linter runs only through the check script",
+  },
+  {
+    file: "commands/codex-review-plan.md",
+    kind: "requires",
+    pattern: "node\\s+scripts/ptp-check\\.js\\s+--workspace\\s+<resolved\\s+workspace\\s+root>\\s+--change\\s+<change-id>",
+    why: "validation, lint and sizes come from one check call with the workspace root",
+  },
+  {
+    file: "commands/codex-review-plan.md",
+    kind: "requires",
+    pattern: "no\\s+validation\\s+result",
+    why: "a missing validation result must be fetched directly",
+  },
+  {
+    file: "commands/codex-review-plan.md",
+    kind: "forbids",
+    pattern: "ptp-compact-lint\\.js",
+    why: "the linter runs only through the check script",
+  },
+  {
+    file: "commands/plan.md",
+    kind: "requires",
+    pattern: "Write\\s+`effort\\.md`[\\s\\S]*ptp-check\\.js[\\s\\S]*plan-run\\.json",
+    why: "the check must see the new effort.md, and the plan-run record comes last",
+  },
+  {
+    file: "commands/review-plan.md",
+    kind: "requires",
+    pattern: "word-count\\s+row[\\s\\S]{0,200}no\\s+finding",
+    why: "a word-count row must not raise a finding",
+  },
+  {
+    file: "commands/codex-review-plan.md",
+    kind: "requires",
+    pattern: "word-count\\s+row[\\s\\S]{0,200}no\\s+finding",
+    why: "a word-count row must not raise a finding",
+  },
+  {
+    file: "commands/review-plan-full.md",
+    kind: "requires",
+    pattern: "Per-iteration\\s+verification\\s+is\\s+one\\s+`scripts/ptp-check\\.js`\\s+run",
+    why: "the loop verifies through the check script",
+  },
+  {
+    file: "skills/ptp-run-at-model/references/authoring-run-records.md",
+    kind: "requires",
+    pattern: "artifacts,\\s+`effort\\.md`,\\s+check,\\s+`plan-run\\.json`,\\s+report",
+    why: "the record order must match the plan steps",
+  },
 ];
 
 function main() {

@@ -51,8 +51,8 @@ selector, the one subagent handles the whole per-change pass.)
    - For each change, gather the `artifact` review kind's **required set** from
      `openspec/changes/<change-id>/` and nothing outside it: `proposal.md`, `design.md` when
      present (its absence is never itself a finding), `tasks.md`, and `specs/**/spec.md` when
-     present, together with the authoritative `openspec validate --strict` result from step 2 and
-     the cited source excerpts from step 3. A legacy summary file in the folder is not an input
+     present, together with the authoritative check output from step 2 (and any validation result
+     fetched directly) and the cited source excerpts from step 3. A legacy summary file in the folder is not an input
      and is never inlined.
 
 `TLDR.md` and `effort.md` are never inlined for any kind.
@@ -63,15 +63,20 @@ selector, the one subagent handles the whole per-change pass.)
    and only for that iteration: once that finding is **resolved or rejected**, the next
    iteration's prompt carries the required set alone again.
 
-2. **Run validation and the compactness lint yourself and capture both results (you, via Bash):**
-   - `npx -y openspec validate <change-id> --strict` — capture stdout+stderr and the exit status. This result is **authoritative**; Codex will be told it and instructed **not** to re-run it.
-   - `node scripts/ptp-compact-lint.js --workspace <resolved workspace root> --change <change-id>` — the deterministic **compactness lint**
-     published by the `compact-artifact-contract` capability, run against the root resolved at entry
-     (`ptp-workspace`), passed as an argument and never as a `cd`. It is run **caller-side**, exactly as
-     the validation is, and its report is inlined into the step-4 prompt as authoritative text; Codex
-     still runs no commands. If the lint is unavailable, errors, or cannot be run, record a one-line
-     **non-blocking note** instead and continue — a lint failure never STOPs the review, never
-     changes a verdict, and never changes a terminal state.
+2. **Run the check yourself and capture its whole output (you, via Bash):**
+   - `node scripts/ptp-check.js --workspace <resolved workspace root> --change <change-id>` — one call for
+     the `openspec validate --strict` result, the deterministic **compactness lint** published by the
+     `compact-artifact-contract` capability, and the word-count rows. The root is the one resolved at
+     entry (`ptp-workspace`), passed as an argument and never as a `cd`. Read the printed lines, not the
+     exit code.
+   - It is run **caller-side**, and its output is **authoritative**: step 4 inlines it whole, and Codex
+     is instructed **not** to run the script or either check.
+   - A `validate:` or `lint:` line that says `could not run` is a missing result, and so is an absent
+     line; `lint: skipped` is a result. With no validation result, run
+     `npx -y openspec validate <change-id> --strict` directly, from the workspace root, and inline that
+     result beside the check output; never treat the gap as a pass. With no lint result, record a one-line
+     **non-blocking note** and continue — it never STOPs the review, never changes a verdict, and never
+     changes a terminal state.
 
 3. **Collect the cited source excerpts (you, via Read/Grep — optional but preferred).**
    - Scan the artifacts for source references of the form `path:line` (e.g. `IllustrationPicker.tsx:202`, `page.tsx:820`). For each distinct file, read a small window (±~15 lines) around each cited line, or the whole file if it is short.
@@ -103,12 +108,12 @@ selector, the one subagent handles the whole per-change pass.)
 
    The prompt contains, in order:
    - The audit instructions (below).
-   - The **authoritative** `openspec validate --strict` result from step 2, followed by the
-     **authoritative** compactness lint report from step 2 (or the one-line note that it was
-     unavailable).
+   - The whole **authoritative** check output from step 2, word-count rows included, followed, when step 2
+     produced them, by the validation result fetched directly, labeled as the **authoritative** validation
+     result in place of the `could not run` line, and the one-line lint note.
    - The full text of every member of the required set gathered in step 1, under clear `=== <filename> ===` delimiters.
    - The cited source excerpts from step 3, under `--- SOURCE <path> (around line N) ---` delimiters.
-   - A hard instruction block: *"Do NOT run any commands. Review only the text provided above. The `openspec validate` result and the compactness lint report are given — do not attempt to run either of them. If a check needs data not provided here, report that point as 'unverifiable from provided context' rather than trying to run a command."*
+   - A hard instruction block: *"Do NOT run any commands. Review only the text provided above. The output of `scripts/ptp-check.js` (the `openspec validate` result, the compactness lint report and the word counts) is given — do not attempt to run the script or either check. If a check needs data not provided here, report that point as 'unverifiable from provided context' rather than trying to run a command."*
 
    The audit instructions must tell Codex to:
    - Apply the artifact rubric **authored in `commands/review-plan.md`**, which is its single author.
@@ -116,7 +121,7 @@ selector, the one subagent handles the whole per-change pass.)
      closed-book; Codex applies them as given and never substitutes a rubric of its own.
    - Block **only** on these eight conditions — the list is exhaustive, and nothing outside it may
      block:
-     1. Validation fails (per the authoritative `openspec validate --strict` result inlined above).
+     1. Validation fails (per the authoritative validation result inlined above).
      2. Scope/capability mapping is missing or contradictory — `proposal.md` does not name the
         capabilities the spec deltas touch, or names capabilities the spec deltas do not touch.
      3. A normative (SHALL/MUST) requirement has no `#### Scenario:`.
@@ -138,9 +143,10 @@ selector, the one subagent handles the whole per-change pass.)
    - Map the conditions onto the severity vocabulary: **Critical** — a missing `proposal.md`,
      condition 1, or a spec delta contradicting the proposal's stated scope; **High** — conditions 2
      (missing mapping), 3, 4, 5, 6, 7, and 8; **Medium** / **Low** — every other observation.
-   - Treat each report in the inlined compactness lint output as an ordinary observation classified by
+   - Treat each lint report in the inlined check output as an ordinary observation classified by
      that same mapping — not as a separate finding stream — so a lint report matching a blocking
-     condition becomes a blocking finding and every other lint report is Medium or Low.
+     condition becomes a blocking finding and every other lint report is Medium or Low. A word-count row
+     by itself raises no finding, even when it shows an overrun.
    - Return **all** findings for this pass in one structured emission; there is no second review pass
      over the same artifact state.
    - Check `tasks.md` for **banned manual tasks**: flag any checkbox whose completion depends on a
@@ -186,7 +192,7 @@ selector, the one subagent handles the whole per-change pass.)
    - `codex exec` may take a while; **run it synchronously anyway**, per `ptp-codex-mode`'s *Every round runs synchronously*.
    - If the run still emits sandbox noise (`blocked by policy`, `spawn setup refresh`), it does **not** matter: Codex needs no commands here, so those lines are harmless — proceed to relay the verdict and findings. The closed-book prompt means a clean audit even if Codex's shell is fully unavailable.
 
-6. **Relay Codex's output** to the user, then add your own one-line summary with the resolved threshold and the layer it came from, the verdict, and finding counts by severity (below-threshold findings still counted and listed, marked non-blocking; an all-below-threshold report still enumerates them and is never rendered as "no findings"). If you supplied the validate result and/or source excerpts, say so (the audit is only as current as what you inlined). **Apply the threshold rule yourself** rather than trusting Codex's line blindly: if Codex's emitted `VERDICT:` line disagrees with the threshold-correct verdict (for example `VERDICT: WARN` for a High the resolved threshold demoted), **say so explicitly** and report the threshold-correct verdict.
+6. **Relay Codex's output** to the user, then add your own one-line summary with the resolved threshold and the layer it came from, the verdict, and finding counts by severity (below-threshold findings still counted and listed, marked non-blocking; an all-below-threshold report still enumerates them and is never rendered as "no findings"). If you supplied the check output and/or source excerpts, say so (the audit is only as current as what you inlined). **Apply the threshold rule yourself** rather than trusting Codex's line blindly: if Codex's emitted `VERDICT:` line disagrees with the threshold-correct verdict (for example `VERDICT: WARN` for a High the resolved threshold demoted), **say so explicitly** and report the threshold-correct verdict.
 
 7. **Guidance, not a hard block**: a threshold-correct `WARN`/`FAIL` verdict (per step 6) means the user should re-run `/ptp:plan` (or `/ptp:review-fix` for targeted fixes) before `/ptp:apply`. It does **not** auto-block apply. The threshold changes which findings produce that verdict; it does not make this gate any more or less blocking than it is today.
 
@@ -196,7 +202,7 @@ If the user invoked this command and you are the outer session, the `ptp-learn` 
 
 - **This command only reviews and displays findings. It does not fix anything.** Do not edit the artifacts, the code, or anything else — not even if findings are obvious. Report the findings and stop. To fix, the user runs `/ptp:review-fix` or re-runs `/ptp:plan`.
 - This command reviews **artifacts only** — never code logic, never the implementation diff. That's `/ptp:codex-review`'s job. (Inlining source excerpts here is solely to verify the artifacts' line references, not to review the code.)
-- The **caller** runs `openspec validate`, all file reads, **and the `review.minSeverity` resolution**, inlining the resolved value as a literal; **Codex runs no commands** and is never asked to read `config.json` or resolve the threshold itself. Pass the prompt over stdin.
+- The **caller** runs `scripts/ptp-check.js` (and the direct validation fallback), all file reads, **and the `review.minSeverity` resolution**, inlining the whole check output and the resolved value as a literal; **Codex runs no commands** and is never asked to read `config.json` or resolve the threshold itself. Pass the prompt over stdin.
 - Assemble the `codex exec` invocation per the `ptp-codex-mode` flag-append rule (always send `-m`/`-c` from the Codex lookup chain before the trailing `-`).
 - Do **not** run Codex with a writable or bypassed sandbox.
 - Do **not** invoke `/ptp:apply` from here under any circumstance.

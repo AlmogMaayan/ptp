@@ -1,0 +1,97 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-25T16:10:07Z",
+  "dispatch": {
+    "ptp": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "codex": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 12,
+      "accepted": 2,
+      "rejected": 8,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 2,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "f284859f70d67879e40cfaf5a537ec0059338f517cf146b73da05eb8f8913f41",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "scripts/ptp-compact-lint.js",
+        "skills/ptp-workspace/SKILL.md",
+        "tests/cli/compact-lint.json"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0117_00_one-check-command/brainstorm.md",
+        "openspec/changes/0117_01_check-script/brainstorm.md",
+        "openspec/changes/0117_01_check-script/design.md",
+        "openspec/changes/0117_01_check-script/effort.md",
+        "openspec/changes/0117_01_check-script/proposal.md",
+        "openspec/changes/0117_01_check-script/specs/compactness-linter/spec.md",
+        "openspec/changes/0117_01_check-script/specs/workspace/spec.md",
+        "openspec/changes/0117_01_check-script/tasks.md",
+        "openspec/changes/0117_01_check-script/tldr.md",
+        "openspec/changes/0117_02_steps-call-check-script/brainstorm.md",
+        "openspec/changes/0117_02_steps-call-check-script/design.md",
+        "openspec/changes/0117_02_steps-call-check-script/effort.md",
+        "openspec/changes/0117_02_steps-call-check-script/proposal.md",
+        "openspec/changes/0117_02_steps-call-check-script/specs/compact-writers/spec.md",
+        "openspec/changes/0117_02_steps-call-check-script/specs/compactness-linter/spec.md",
+        "openspec/changes/0117_02_steps-call-check-script/specs/prompt-compaction/spec.md",
+        "openspec/changes/0117_02_steps-call-check-script/specs/review-loop/spec.md",
+        "openspec/changes/0117_02_steps-call-check-script/tasks.md",
+        "openspec/changes/0117_02_steps-call-check-script/tldr.md",
+        "scripts/ptp-check.js",
+        "tests/cli/ptp-check.json"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/compactness-linter/spec.md",
+        "specs/workspace/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "4672c055c3b7decfa79e551e6851eff9cf5c6d1e",
+      "footprintDigest": "865e61558c8171731ac552bff4f78915458feecce2b4a5e1e58a28a2fa72c6b3",
+      "trackedDigest": "692f32b17b9027d307021c6f44711353a49f45fc93ef25c3f84b5381525b3c98",
+      "untrackedDigest": "ccc980ec712db5f9cc880b20ff7f38d19a1a69fd81b6649771337fc3bd2fea45",
+      "contractDigest": "2f5a115445736d61a190b08b0c66fc78df71e14f0ac7f20eff055079214fd6d3"
+    }
+  }
+}

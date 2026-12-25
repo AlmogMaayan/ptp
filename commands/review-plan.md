@@ -57,7 +57,7 @@ empty-argument review-all selector, the one subagent handles the whole per-chang
 
 **Dispatch of the rubric below.** At `main = claude`, run the rubric in-session exactly as written
 below. At `main = codex`, run the `codex-review-plan.md` closed-book protocol inline instead over
-this same rubric: gather the artifacts, run `openspec validate` and the compactness lint yourself,
+this same rubric: gather the artifacts, make the check call yourself (with its fallbacks) and inline its whole output,
 collect cited source excerpts yourself, build one closed-book prompt carrying the rubric below, and
 pipe it to `codex exec -s read-only` over stdin per *Role resolution* above.
 
@@ -87,20 +87,25 @@ pipe it to `codex exec -s read-only` over stdin per *Role resolution* above.
 
    **Order of the pass.** Per iteration, run exactly this, in this order:
 
-   1. `npx -y openspec validate <change-id> --strict`.
-   2. The deterministic **compactness lint** published by the `compact-artifact-contract` capability
-      (defined by `0057_02_compact-artifact-contract-and-schema`):
-      `node scripts/ptp-compact-lint.js --workspace <resolved workspace root> --change <change-id>`
-      — the root resolved at entry (`ptp-workspace`), passed as an argument, never as a `cd`.
-   3. Exactly **one** model review pass, which receives the validation result and the lint report as
-      inputs and returns **all** findings for that iteration in **one structured** emission — no
-      incremental drip, and no second model review pass over the same artifact state.
+   1. One check call, which gives the validation result, the deterministic **compactness lint** published
+      by the `compact-artifact-contract` capability, and the word-count rows:
+      `node scripts/ptp-check.js --workspace <resolved workspace root> --change <change-id>`
+      — the root resolved at entry (`ptp-workspace`), passed as an argument, never as a `cd`. Read the
+      printed lines, not the exit code.
+   2. Exactly **one** model review pass, which receives the whole check output as input and returns
+      **all** findings for that iteration in **one structured** emission — no incremental drip, and no
+      second model review pass over the same artifact state.
+
+   **Fallbacks.** A `validate:` or `lint:` line that says `could not run` is a missing result, and so is
+   an absent line; `lint: skipped` is a result. With no validation result, run
+   `npx -y openspec validate <change-id> --strict` directly, from the workspace root, before the model
+   review pass, and never treat the gap as a pass. With no lint result, record a **non-blocking note** and
+   continue — it never STOPs the review, never changes a verdict, and never changes a terminal state.
 
    Lint output is **not** a separate finding stream: each lint report is classified by the step-4
    severity mapping like any other observation, so a lint report matching a blocking condition below
-   becomes a blocking finding and every other lint report is Medium or Low. If the lint is
-   unavailable, errors, or cannot be run, record a **non-blocking note** and continue — it never
-   STOPs the review, never changes a verdict, and never changes a terminal state.
+   becomes a blocking finding and every other lint report is Medium or Low. A word-count row by itself
+   raises no finding, even when it shows an overrun.
 
    **Testability mode (`tdd`).** Resolve `tdd` from layered ptp config **once**, at the start of this
    pass, and hold it fixed — layered exactly as `review.minSeverity` above (`ptp-workspace`,

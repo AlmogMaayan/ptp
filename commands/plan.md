@@ -66,7 +66,7 @@ When the skill-set directive names `tdd-plugin=superpowers`, the second skill is
 
 **Codex work-prompt delivery.** Under `main=codex`, the PTP-owned files this run invokes —
 `ptp-brainstorming`, `ptp-writing-plans`, and the `/ptp:effort` rubric (`commands/effort.md`) that
-step 5 applies — plus their transitive closure must reach the Codex main run, per
+step 4 applies — plus their transitive closure must reach the Codex main run, per
 `ptp-run-at-model`'s *The `main=codex` direction* and `ptp-skill-contract` § *Agent neutrality*, by
 one of that section's two delivery modes. The work prompt also names
 `skills/ptp-run-at-model/references/authoring-run-records.md`, which steps 2 and 6 apply.
@@ -138,39 +138,47 @@ one of that section's two delivery modes. The work prompt also names
      `### Requirement: ...` with SHALL/MUST, then `#### Scenario:` blocks). If
      `openspec/specs/<capability>/` doesn't exist yet, treat this as a new capability. Keep each requirement description within the length rule in
      `skills/ptp-artifact-contract/SKILL.md` §2.
-   - `effort.md` — written after `tasks.md` exists. See step 5.
+   - `effort.md` — written after `tasks.md` exists. See step 4.
 
-4. **Validate.** Run `npx -y openspec validate <change-id> --strict`. Fix any validation errors
-   **without** changing the agreed direction. If validation forces a real direction change, stop and
-   surface that to the user.
-
-5. **Write `effort.md`, then lint.** Apply the `/ptp:effort` apply rubric — defined once in
+4. **Write `effort.md`.** Apply the `/ptp:effort` apply rubric — defined once in
    `commands/effort.md`, which is its **only** owner — to the shape of the `tasks.md` you just wrote, and
    write `openspec/changes/<change-id>/effort.md` containing **exactly one line**, `{model}.{effort}`
    (e.g. `opus.high`), lowercase and dot-joined with no decoration, followed by a trailing newline.
    Persist no justification and no note of any kind.
 
-   Then — with every artifact now on disk — run the **compactness linter** published by the
-   `compact-artifact-contract` capability over `<change-id>`:
+5. **Check.** With every artifact now on disk, run validation, the **compactness linter** published by
+   the `compact-artifact-contract` capability, and the word counts in one call:
 
    ```
-   node scripts/ptp-compact-lint.js --workspace <resolved workspace root> --change <change-id>
+   node scripts/ptp-check.js --workspace <resolved workspace root> --change <change-id>
    ```
 
-   and carry its findings into the step-6 report. A **keyed budget overrun** it reports is the one
-   finding that is not advisory: resolve it by **removing text**, then run step 4's validation again on the
-   trimmed text. If the overrun cannot be resolved by
-   removal, **re-invoke `ptp-writing-plans` for its `NEEDS SPLIT` division** and take that terminal
-   state at step 6 — the division is the planner's to produce, so never fabricate child ids here, and
-   never report `NEEDS SPLIT` without the payload that skill returned. Every other finding is a
-   **reporting** check — it never truncates an artifact, never blocks the STOP, and never aborts
-   planning. If the linter is unavailable or exits non-zero for
-   its own reasons, say so in one line and continue. The root is the one resolved at this command's
-   entry (`ptp-workspace`), passed as an argument and never as a working-directory change, because the
-   script is named relative to the ptp checkout.
+   The root is the one resolved at this command's entry (`ptp-workspace`), passed as an argument and
+   never as a working-directory change, because the script is named relative to the ptp checkout. Read
+   the printed lines, not the exit code:
+
+   - **Validation failed.** Fix the errors **without** changing the agreed direction. If validation
+     forces a real direction change, stop and surface that to the user.
+   - **A keyed budget overrun the linter reports** is the one lint finding that is not advisory: resolve
+     it by **removing text**. If removal cannot resolve it, **re-invoke `ptp-writing-plans` for its
+     `NEEDS SPLIT` division** and take that terminal state at step 6 — the division is the planner's to
+     produce, so never fabricate child ids here, and never report `NEEDS SPLIT` without the payload that
+     skill returned.
+   - **Every other linter finding** goes into the step-6 report only. It never truncates an artifact,
+     never blocks the STOP, and never aborts planning.
+   - **A word-count row** binds nothing by itself, even one that shows an overrun.
+
+   After each validation fix or trim, run this step again. When that edit changed `tasks.md` or the set
+   of spec files, run step 4 first.
+
+   **Fallbacks.** A `validate:` or `lint:` line that says `could not run` is a missing result, and so is
+   an absent line; `lint: skipped` is a result. With no validation result, run
+   `npx -y openspec validate <change-id> --strict` directly, from the workspace root, and handle a failure
+   as above; if that cannot run either, validation has not passed. With no lint result, say so in one line
+   of the report and continue.
 
 6. **STOP.** Do not start implementation. When every planning artifact is written and
-   `openspec validate <change-id> --strict` passed on the final text, save `stages/plan-run.json` per
+   validation passed on the final text (step 5), save `stages/plan-run.json` per
    `skills/ptp-run-at-model/references/authoring-run-records.md` as the last write, before the report. A
    refused or failed run, or `NEEDS SPLIT`, writes none and leaves an earlier one as it is.
 

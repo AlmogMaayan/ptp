@@ -21,7 +21,7 @@ Run only by an outer session, after step 4 and before step 5. A main run never s
 With a change id, consult the scout map cache per `references/scout-map-cache.md` around this spawn.
 2. Run a foreground spawn of `subagent_type: ptp:ptp-brainstorm-scout` at that model, passing the resolved effort as `effort` and one effort line `Work at **<effort>** effort.` in the prompt.
 3. Write the returned map to an OS temp file outside the workspace.
-4. Run `node scripts/ptp-scout-map-check.js <file>`, named relative to the ptp checkout as `/ptp:plan` names its linter. The check strips uncited lines, truncates an over-cap map to its first 60 lines and 900 words, and rewrites the file in place when the map then passes.
+4. Run `node scripts/ptp-scout-map-check.js <file>`, named relative to the ptp checkout as `/ptp:plan` names its check script. The check strips uncited lines, truncates an over-cap map to its first 60 lines and 900 words, and rewrites the file in place when the map then passes.
 5. On a failed check, a spawn error or an empty result, omit part (i), emit the single line `scout map omitted: <reason>`, and continue. Never STOP and never retry. On a pass with `stripped` n > 0, emit the single line `scout map stripped: <n> uncited lines`; with n = 0 print nothing. Likewise, with `truncated` n > 0, emit the single line `scout map truncated: <n> lines`.
 
 A multi-run caller may hand one checked map to several runs. The scout has no Codex twin key: it is always a Claude spawn.

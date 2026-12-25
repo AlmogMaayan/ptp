@@ -1,0 +1,22 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-25T16:15:05Z",
+  "tasksChecked": 12,
+  "tasksTotal": 12,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "dispatch": { "model": "opus", "effort": "medium" },
+  "tests": [
+    { "task": "1.2", "test": "node scripts/ptp-apply-role-tests.js", "red": "node scripts/ptp-apply-role-tests.js -> failed: 14 new 0117_02 assertions", "green": "node scripts/ptp-apply-role-tests.js -> passed" },
+    { "task": "1.3", "test": "node scripts/ptp-skill-behavior-tests.js", "red": "node scripts/ptp-skill-behavior-tests.js -> failed: the six check- ids", "green": "node scripts/ptp-skill-behavior-tests.js -> passed" },
+    { "task": "2.1", "exempt": "prose contract", "reader": "runs of /ptp:plan" },
+    { "task": "2.2", "exempt": "prose contract", "reader": "plan and scout runs" },
+    { "task": "3.1", "exempt": "prose contract", "reader": "artifact reviewers" },
+    { "task": "3.2", "exempt": "prose contract", "reader": "Codex artifact reviews" },
+    { "task": "3.3", "exempt": "prose contract", "reader": "dual-reviewer plan reviews" },
+    { "task": "4.1", "exempt": "prose contract", "reader": "loop runs" },
+    { "task": "4.2", "exempt": "prose contract", "reader": "loop runs" },
+    { "task": "5.1", "exempt": "prose contract", "reader": "changelog readers" }
+  ]
+}

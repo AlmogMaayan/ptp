@@ -246,7 +246,7 @@ Every closed-book Codex review prompt SHALL be composed from a required-artifact
 kind, plus the source excerpts the artifacts actually cite:
 
 - `artifact`: `proposal.md`, `design.md` when present, `tasks.md`, `specs/**/spec.md`, and the
-  authoritative `openspec validate --strict` result;
+  authoritative validate and `ptp-check.js` output;
 - `code`: the contract artifacts (`proposal.md`, `design.md` when present, `tasks.md`, and
   `specs/**/spec.md`), the merge-base diff, the validate result, and test results;
 - `brainstorm`: `brainstorm.md`, with no validate result;
@@ -267,7 +267,7 @@ folder at all.
 
 - **WHEN** the closed-book prompt for a `kind=artifact` review is assembled
 - **THEN** it inlines the proposal, the design when present, the tasks, the spec deltas, the
-  authoritative validate result, and the cited source excerpts, and inlines neither `TLDR.md` nor
+  authoritative check output, and the cited source excerpts, and inlines neither `TLDR.md` nor
   `effort.md`
 
 #### Scenario: a brainstorm review carries the brainstorm and no validate result
@@ -294,6 +294,16 @@ folder at all.
 
 - **WHEN** the closed-book prompt for a `kind=prompt` review is assembled
 - **THEN** it inlines the current passed text, the request context and the cited source excerpts only
+
+#### Scenario: the check output is inlined whole
+
+- **WHEN** the check output for a `kind=artifact` review holds the validation result, the lint report and a word-count row for `tldr.md`
+- **THEN** the prompt carries all three, since a row holds a file's word count and not its text
+
+#### Scenario: a validation result fetched directly is inlined too
+
+- **WHEN** the check output has no validation result and the caller validated directly
+- **THEN** the prompt carries the direct result as authoritative text beside the check output
 
 ### Requirement: A later fresh-process iteration carries only the current phase contract
 

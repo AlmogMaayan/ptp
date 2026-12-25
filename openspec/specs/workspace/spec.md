@@ -454,6 +454,11 @@ as paths relative to the ptp checkout and SHALL instead receive the resolved roo
 - **THEN** it is invoked without changing the working directory, and the resolved workspace root is
   supplied as an argument instead
 
+#### Scenario: A ptp script starts the CLI itself
+
+- **WHEN** a ptp script runs the openspec CLI as part of its own work
+- **THEN** it sets the working directory of the CLI's child process to the root it received as an argument, which satisfies this rule with no directory change in the calling shell, and `skills/ptp-workspace/SKILL.md` says so
+
 ### Requirement: The resolved workspace root propagates explicitly to every spawned run
 
 `skills/ptp-workspace/SKILL.md` SHALL state that a spawned agent, subagent, or workflow **never

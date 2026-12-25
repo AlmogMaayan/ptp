@@ -49,9 +49,25 @@ A size trim (`size-repair.md`) follows these rules too.
 ## The size measurement and the halt (step (h))
 
 For `kind` ∈ {`artifact`, `brainstorm`}, measure after the fix pass and append one
-`artifact_sizes` entry for the iteration: the word count of each artifact this `kind` owns, counted
-as the compact artifact contract defines a word (`skills/ptp-artifact-contract/SKILL.md`), with the
-spec deltas counted as their sum. An artifact breaches when either holds:
+`artifact_sizes` entry for the iteration: the word count of each artifact this `kind` owns, with the
+spec deltas counted as their sum. The counts are the word-count rows of `scripts/ptp-check.js`:
+
+| Measured | Call |
+|---|---|
+| `artifact` | the rows of step (h)'s one full run: `node scripts/ptp-check.js --workspace <root> --change <id>` |
+| `brainstorm` | `node scripts/ptp-check.js --workspace <root> --change <id> --sizes-only`, `<id>` naming the folder that holds the file, which can be an epic container |
+| a file under `openspec/brainstorms/` | `node scripts/ptp-check.js --workspace <root> --path <file> --sizes-only` |
+
+`<root>` is the resolved workspace root, passed as an argument and never as a `cd`. Read the printed
+lines, not the exit code. The row `specs (sum)` is the document `specs`; every other row carries its
+file name. Record only the documents this `kind` owns: never `tldr.md`, and not `brainstorm.md` for
+`artifact`. A row that says `soft` has no keyed budget.
+
+When a document that the kind owns exists but has no row, or its row says `unreadable`, the loop counts the words itself, as
+the compact artifact contract defines a word (`skills/ptp-artifact-contract/SKILL.md`), and applies the
+same conditions.
+
+An artifact breaches when either holds:
 
 1. **Any artifact over its keyed budget** — the budgets, their config keys, and their resolution are
    the artifact contract's, restated nowhere here.

@@ -1,0 +1,108 @@
+{
+  "script": "scripts/ptp-check.js",
+  "cases": [
+    {
+      "id": "self-test-passes",
+      "tree": {
+        "repo/openspec/changes/0001_01_demo/tasks.md": "## 1. Work\n"
+      },
+      "cwd": "repo",
+      "argv": [
+        "--self-test"
+      ],
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "missing-change-exits-two",
+      "tree": {
+        "repo/openspec/changes/0001_01_demo/tasks.md": "## 1. Work\n"
+      },
+      "cwd": "repo",
+      "argv": [
+        "--workspace",
+        ".",
+        "--change",
+        "0001_02_none"
+      ],
+      "expect": {
+        "exitCode": 2,
+        "stdoutEmpty": true,
+        "stderrContains": "Change directory not found"
+      }
+    },
+    {
+      "id": "bad-change-id-exits-two",
+      "tree": {
+        "repo/openspec/changes/0001_01_demo/tasks.md": "## 1. Work\n"
+      },
+      "cwd": "repo",
+      "argv": [
+        "--workspace",
+        ".",
+        "--change",
+        "0001_01_demo & echo x"
+      ],
+      "expect": {
+        "exitCode": 2,
+        "stdoutEmpty": true,
+        "stderrContains": "Invalid change id"
+      }
+    },
+    {
+      "id": "unknown-flag-exits-two",
+      "tree": {
+        "repo/openspec/changes/0001_01_demo/tasks.md": "## 1. Work\n"
+      },
+      "cwd": "repo",
+      "argv": [
+        "--workspace",
+        ".",
+        "--change",
+        "0001_01_demo",
+        "--bogus"
+      ],
+      "expect": {
+        "exitCode": 2,
+        "stdoutEmpty": true,
+        "stderrContains": "Unknown argument: --bogus"
+      }
+    },
+    {
+      "id": "path-without-sizes-only-exits-two",
+      "tree": {
+        "repo/openspec/changes/0001_01_demo/tasks.md": "## 1. Work\n"
+      },
+      "cwd": "repo",
+      "argv": [
+        "--path",
+        "openspec/changes/0001_01_demo/tasks.md"
+      ],
+      "expect": {
+        "exitCode": 2,
+        "stdoutEmpty": true,
+        "stderrContains": "--path needs --sizes-only"
+      }
+    },
+    {
+      "id": "nothing-to-measure-exits-two",
+      "tree": {
+        "repo/openspec/changes/0001_01_demo/prompt.md": "# Demo\n"
+      },
+      "cwd": "repo",
+      "argv": [
+        "--workspace",
+        ".",
+        "--change",
+        "0001_01_demo",
+        "--sizes-only"
+      ],
+      "expect": {
+        "exitCode": 2,
+        "stdoutEmpty": true,
+        "stderrContains": "Nothing to measure"
+      }
+    }
+  ]
+}
