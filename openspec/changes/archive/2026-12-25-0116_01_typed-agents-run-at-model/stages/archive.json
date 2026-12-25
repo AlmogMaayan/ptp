@@ -1,0 +1,8 @@
+{
+  "kind": "archive",
+  "terminalState": "archived",
+  "timestamp": "2026-12-25T13:10:19Z",
+  "dispatch": { "model": "sonnet", "effort": "medium" },
+  "archivedTo": "openspec/changes/archive/2026-12-25-0116_01_typed-agents-run-at-model",
+  "specsSynced": true
+}
