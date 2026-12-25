@@ -1,0 +1,9 @@
+{
+  "kind": "brainstorm-run",
+  "terminalState": "completed",
+  "timestamp": "2026-12-25T12:03:34Z",
+  "dispatch": {
+    "model": "opus",
+    "effort": "high"
+  }
+}

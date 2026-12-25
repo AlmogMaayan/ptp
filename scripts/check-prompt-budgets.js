@@ -42,6 +42,10 @@ const AGENT_SECTIONS = {
   'agents/ptp-apply.md': ['Inputs', 'Task', 'Return'],
   'agents/ptp-review.md': ['Inputs', 'Scope', 'Task', 'Return'],
   'agents/ptp-brainstorm-scout.md': ['Inputs', 'Task', 'Return'],
+  'agents/ptp-work-run.md': ['Inputs', 'Task', 'Return'],
+  'agents/ptp-review-run.md': ['Inputs', 'Task', 'Return'],
+  'agents/ptp-archive-run.md': ['Inputs', 'Task', 'Return'],
+  'agents/ptp-restate-run.md': ['Inputs', 'Task', 'Return'],
 };
 
 // The seven policies this capability closes over. The name is spelled here
@@ -776,6 +780,10 @@ function fixtures() {
   });
   push('agent file with an out-of-schema section', 'agent-shape', true, (f) => {
     f['agents/ptp-review.md'] = fm(GOOD_DESC, '## Inputs\n\nX.\n\n## Scope\n\nW.\n\n## Task\n\nY.\n\n## Return\n\nZ.\n\n## History\n\nNarration.\n');
+  });
+
+  push('main-run agent file with a fourth section', 'agent-shape', true, (f) => {
+    f['agents/ptp-work-run.md'] = fm(GOOD_DESC, '## Inputs\n\nX.\n\n## Task\n\nY.\n\n## Return\n\nZ.\n\n## Notes\n\nExtra.\n');
   });
 
   // router fallbacks

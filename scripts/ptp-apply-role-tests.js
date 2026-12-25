@@ -284,6 +284,19 @@ const ASSERTIONS = [
     pattern: "never from its own knowledge",
     why: "a run copies dispatch values and never self-reports them",
   },
+  // --- the main-run agent types (0116_01) ------------------------------------------------------
+  {
+    file: "skills/ptp-run-at-model/SKILL.md",
+    kind: "requires",
+    pattern: "\\n     - \\(b\\)(?:(?!\\n     - \\(c\\))[\\s\\S])*does\\s+not\\s+hold\\s+`Skill`",
+    why: "part (b) must give a file path to a type without the Skill tool",
+  },
+  ...["work", "review", "archive", "restate"].map((kind) => ({
+    file: "agents/ptp-" + kind + "-run.md",
+    kind: "requires",
+    pattern: "name\\s+the\\s+missing\\s+tool\\s+and\\s+the\\s+step",
+    why: "a main run that lacks a needed tool must refuse and say which tool and step",
+  })),
   // --- dual-reviewer trim handoff and size-halt outcome (0114_02) -----------------------------
   {
     file: "commands/review-plan-full.md",

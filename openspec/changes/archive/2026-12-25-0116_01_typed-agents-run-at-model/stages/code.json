@@ -1,0 +1,87 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 5,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-25T13:05:01Z",
+  "dispatch": {
+    "ptp": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "codex": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 0,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 5,
+      "found": 36,
+      "accepted": 5,
+      "rejected": 8,
+      "belowThreshold": 23,
+      "droppedManual": 0,
+      "fixed": 5,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "d2801e55142845b67ffd8331f9a8f91980ce7a2a4a64f3204f96ed5b37a7fd7e",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "scripts/check-agent-types.js",
+        "scripts/check-prompt-budgets.js",
+        "scripts/ptp-apply-role-tests.js",
+        "skills/ptp-run-at-model/SKILL.md"
+      ],
+      "codeUntracked": [
+        "agents/ptp-archive-run.md",
+        "agents/ptp-restate-run.md",
+        "agents/ptp-review-run.md",
+        "agents/ptp-work-run.md",
+        "openspec/changes/0116_00_typed-agents-run-at-model/brainstorm.md",
+        "openspec/changes/0116_01_typed-agents-run-at-model/design.md",
+        "openspec/changes/0116_01_typed-agents-run-at-model/effort.md",
+        "openspec/changes/0116_01_typed-agents-run-at-model/proposal.md",
+        "openspec/changes/0116_01_typed-agents-run-at-model/specs/run-at-model/spec.md",
+        "openspec/changes/0116_01_typed-agents-run-at-model/tasks.md",
+        "openspec/changes/0116_01_typed-agents-run-at-model/tldr.md"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/run-at-model/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "051300ba2129fa656f81556965e48170406ededa",
+      "footprintDigest": "2acae72ddd024825ae937d1b2475e3d4829b74b213d1e5929c14da602df51f72",
+      "trackedDigest": "8d27cd24c18406d2de479c97fc8a91a846aa2b72e78bffa02055b7b77bb975f4",
+      "untrackedDigest": "faa5e2edac6e178cc046f7cc7621d9b11878e564fbee15210d4ee847d67f9eec",
+      "contractDigest": "99c53aa0344f6edded1e7c6d687337c7c47533e42ed15e3d68b80e6568c18850"
+    }
+  }
+}

@@ -187,13 +187,47 @@ The skill then runs, **in this order**:
    differs.
 
    - **`main == claude` (default — unchanged from before this change).** **Spawn ONE foreground
-     subagent** via the Agent tool with `subagent_type: general-purpose`, `model` = the resolved
-     model and `effort` = the resolved effort token (see *Effort as an Agent-tool parameter*). `ptp-run-at-model` is a skill, not an agent: its own name, and any other skill's name, is
-     never a valid agent type, and the caller never leaves the agent type open for the harness to fill
-     with the skill's own name. The prompt MUST contain:
+     subagent** via the Agent tool with `subagent_type` = the type of the matching row in the table
+     below, `model` = the resolved model and `effort` = the resolved effort token (see *Effort as an
+     Agent-tool parameter*).
+
+     | Type | Tools | Work |
+     |---|---|---|
+     | `ptp:ptp-work-run` (default) | Read, Write, Edit, Bash, Glob, Grep, Skill | every other run |
+     | `ptp:ptp-review-run` | Read, Edit, Bash, Glob, Grep, Skill | review runs and their fixes |
+     | `ptp:ptp-archive-run` | Read, Edit, Bash, Grep | archive runs |
+     | `ptp:ptp-restate-run` | Read, Bash, Glob, Grep | prompt restatement runs |
+     | `general-purpose` | all | `/ptp:analyze` only |
+
+     The **work of the run** picks the row, not the command name, so one command can use two types. A
+     run that no other row matches takes the default. These runs are easy to place wrongly:
+     - **Review type:** also `/ptp:review-fix`, every `/ptp:codex-review*` command, the recheck pass of
+       `/ptp:full`, and the review run of `/ptp:brainstorm-full`, `/ptp:prompt-full` and
+       `/ptp:prompt-fix-full`.
+     - **Archive type:** also the archive runs of a combined flow, but not its deploy or merge run.
+     - **Restate type:** the five restatement runs that the *Spawn-site audit* in step 3 lists.
+       `/ptp:prompt-write` and `/ptp:prompt-write-to-backlog` write, so they take the default.
+
+     No caller passes an agent type. `ptp-run-at-model` is a skill, not an agent: its own name, and any
+     other skill's name, is never a valid agent type. When the harness rejects the type, relay
+     `refused` with the harness error (a new type needs a Claude Code restart), and never retry with
+     another type.
+
+     The prompt MUST contain:
      - (a) the **effort line** `Work at **<effort>** effort.`, naming the same token passed as `effort`, and beside it the model sentence ``You are running at model `<model>`.``, naming the same value passed as `model`, so the run can copy both into its stage record (`references/dispatch-record.md`);
      - (b) an instruction to perform the command's actual work — invoke the same underlying skill, or
-       run the same documented steps the command would have run in-session;
+       run the same documented steps the command would have run in-session. When the chosen type does
+       not hold `Skill`, never tell the run to invoke a skill. Give it the absolute path of the file
+       that holds the work, and the plugin folder, which is two folders above this skill's base
+       directory. Say that plugin files named inside that file are in the plugin folder, and that
+       `openspec/…` paths still start from the workspace root:
+
+       | Run | File to read, in the plugin folder |
+       |---|---|
+       | `/ptp:archive` | `commands/archive.md`, step 6 |
+       | `/ptp:archive-force` | `skills/ptp-archive-force/SKILL.md` |
+       | restatement runs | `skills/ptp-prompt-draft/SKILL.md` |
+
      - (c) **for a branch-guarded command** (one for which step 2 ran the outer branch guard): a note
        that the subagent's own `ptp-branch-guard` check will be a **no-op** because HEAD is already on
        the feature branch, so it must **not** attempt to launch `ptp-branch-prep`. **For a

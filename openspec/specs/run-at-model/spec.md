@@ -38,9 +38,8 @@ SHALL NOT fan out to multiple subagents for a single command invocation. When th
 defined by the "ptp-run-at-model runs main work as the resolved main agent" requirement, and SHALL
 NOT spawn an Agent-tool subagent for that work.
 
-In the `claude` direction the spawn SHALL name the harness built-in agent type `general-purpose` —
-written in the skill's step 5 as `subagent_type: general-purpose` beside the resolved `model` — and
-SHALL NOT leave the agent type to the caller's choice. `ptp-run-at-model` is a skill, not an agent:
+In the `claude` direction the spawn SHALL take its agent type from the table in the skill's step 5,
+beside the resolved `model`, and SHALL NOT leave the agent type to the caller's choice. `ptp-run-at-model` is a skill, not an agent:
 its own name, and any other skill's name, SHALL NEVER be passed as the agent type. This prohibition
 SHALL be written in prose only, never as a key-and-value example, so the agent-type check never
 reads it as a spawn site. No prose under `skills/`, `commands/`, `workflows/` or `agents/` SHALL
@@ -74,8 +73,7 @@ shared-tree-writing stage concurrent.
 
 #### Scenario: The spawn names the general-purpose agent type
 
-- **WHEN** a wrapped command (for example `/ptp:archive` at `sonnet.medium`) reaches step 5 with the
-  main agent resolved to `claude`
+- **WHEN** `/ptp:analyze` reaches step 5 with the main agent resolved to `claude`
 - **THEN** the Agent-tool call carries the `general-purpose` agent type and the resolved `model`,
   and never the skill name `ptp:ptp-run-at-model`, so the harness does not reject the spawn with
   "Agent type not found"
@@ -1922,8 +1920,8 @@ in-memory `--self-test`, run as the `agent-types` step of `scripts/ptp-test.js`.
 non-zero, printing one `<path>:<line>: <rule>: <detail>` line per finding, when any of these holds:
 
 - the region of `skills/ptp-run-at-model/SKILL.md` from the `5. **Run the main work**` line through
-  the first following line containing `The prompt MUST contain` does not name
-  `subagent_type: general-purpose`, or that region cannot be found;
+  the first following line containing `The prompt MUST contain` does not set
+  `subagent_type` from its table, or that region cannot be found;
 - a `subagent_type` or `agentType` value in any `.md` or `.js` file under `skills/`, `commands/`,
   `workflows/` or `agents/` is neither in the fixed built-in allowlist (`claude`,
   `claude-code-guide`, `Explore`, `general-purpose`, `Plan`, `statusline-setup`) nor `ptp:<name>`
@@ -1990,7 +1988,7 @@ When the main agent is `codex`, effort SHALL be sourced exactly as *The `main=co
 #### Scenario: The spawn carries effort natively
 
 - **WHEN** the main agent is `claude` and the resolved effort is `high`
-- **THEN** the Agent-tool call carries `effort` set to `high` beside the `general-purpose` agent type and the resolved `model`, and the prompt carries `Work at **high** effort.` with no deliberation sentence
+- **THEN** the Agent-tool call carries `effort` set to `high` beside the agent type and the resolved `model`, and the prompt carries `Work at **high** effort.` with no deliberation sentence
 
 #### Scenario: An unknown effort token falls back to high
 
@@ -2177,3 +2175,110 @@ A Claude main run's prompt SHALL carry ``You are running at model `<model>`.`` b
 
 - **WHEN** the main agent is `codex`, the caller's target is `opus.high`, and the call resolves to `gpt-6-astra` with effort `high`
 - **THEN** the work prompt names `gpt-6-astra` and `high`, and does not name `opus`
+
+### Requirement: Step 5 holds the main-run agent type table
+
+Step 5 of `ptp-run-at-model` SHALL hold this table.
+
+| Type | Tools | Work |
+|---|---|---|
+| `ptp:ptp-work-run` (default) | Read, Write, Edit, Bash, Glob, Grep, Skill | every other run |
+| `ptp:ptp-review-run` | Read, Edit, Bash, Glob, Grep, Skill | review runs and their fixes |
+| `ptp:ptp-archive-run` | Read, Edit, Bash, Grep | archive runs |
+| `ptp:ptp-restate-run` | Read, Bash, Glob, Grep | prompt restatement runs |
+| `general-purpose` | all | `/ptp:analyze` only |
+
+#### Scenario: Each ptp row has its agent file
+
+- **WHEN** a spawn names the type of a `ptp:` row
+- **THEN** `agents/<name>.md` defines it, with that `name` and exactly the tools of its row
+
+### Requirement: The work of a run picks its agent type
+
+The skill SHALL take `subagent_type` from the table row that matches the work of the run, not from the command name.  A run that no other row matches SHALL use the default row.
+
+A caller SHALL NOT pass an agent type.
+
+When the harness rejects the type, the skill SHALL relay `refused` with the harness error, and SHALL NOT retry with another type.
+
+#### Scenario: One command uses two types
+
+- **WHEN** `/ptp:prompt-full` starts its restatement run and then its review run
+- **THEN** the first spawn uses `ptp:ptp-restate-run` and the second uses `ptp:ptp-review-run`
+
+#### Scenario: A review-family run and its fixes share the review type
+
+- **WHEN** `/ptp:review-plan-full`, `/ptp:review-fix`, `/ptp:codex-review` or the review run of `/ptp:brainstorm-full` reaches step 5
+- **THEN** the spawn uses `ptp:ptp-review-run`
+
+#### Scenario: An archive inside a combined flow
+
+- **WHEN** `/ptp:archive-and-deploy` starts its archive runs and then its deploy run
+- **THEN** each archive run uses `ptp:ptp-archive-run`, and the deploy run uses the default type
+
+#### Scenario: A command the table does not name
+
+- **WHEN** `/ptp:learn` or `/ptp:prompt-write` reaches step 5
+- **THEN** the spawn uses `ptp:ptp-work-run`
+
+#### Scenario: The harness does not know the type
+
+- **WHEN** the Agent call fails because the agent type is not found
+- **THEN** the session reports `refused` with that error, and starts no `general-purpose` run in its place
+
+### Requirement: A type without the Skill tool is given a file path
+
+When the chosen type does not hold `Skill`, part (b) of the spawn prompt SHALL give the absolute path of the skill or command file that holds the work, and the plugin folder, where the plugin files named inside it are.  OpenSpec paths still start from the workspace root.
+
+It SHALL NOT tell the run to invoke a skill.
+
+#### Scenario: An archive run reads its command file
+
+- **WHEN** `/ptp:archive` spawns its archive run
+- **THEN** the prompt gives the absolute path of `commands/archive.md` in the plugin folder and names step 6 as the work
+
+### Requirement: Main-run agent files hold only shared run rules
+
+The agent file of each `ptp:` row in the step 5 table SHALL hold only `## Inputs`, `## Task` and `## Return`.
+
+It SHALL state what the prompt carries, that the run starts no agent, workflow or further main run, what to do when a tool is missing, and that the run returns the relay result.  It SHALL NOT restate the steps of any command.
+
+#### Scenario: An agent file gains a section
+
+- **WHEN** one of these files gains a fourth top-level section
+- **THEN** `node scripts/check-prompt-budgets.js` exits non-zero and names that file
+
+### Requirement: A main run that lacks a needed tool refuses
+
+When a required step needs a tool the run's agent type does not hold, and no tool it holds can do that step, the run SHALL return `refused` and name the tool and the step.
+
+#### Scenario: A required step needs a browser tool
+
+- **WHEN** a `ptp:ptp-work-run` run reaches a required step that only a browser MCP tool can do
+- **THEN** it returns `refused` and names that tool and that step
+
+#### Scenario: Bash can do the step
+
+- **WHEN** a `ptp:ptp-review-run` run must create a file and holds no `Write`
+- **THEN** it creates the file through `Bash` and does not refuse
+
+### Requirement: The agent-type check covers the step 5 table and the agent files
+
+`scripts/check-agent-types.js` SHALL also fail when the step 5 region holds a fixed `subagent_type:` value, holds any other set of types than the five in the table, marks a row other than `ptp:ptp-work-run` as default, or names `general-purpose` outside the `/ptp:analyze` row.
+
+It SHALL fail when the agent file of a `ptp:` row is missing or differs from the row in `name` or in its set of tools, and when any `agents/*.md` has no `tools:` value.
+
+#### Scenario: A row and its agent file differ
+
+- **WHEN** `agents/ptp-archive-run.md` lists `Write`, which its row does not
+- **THEN** the check exits non-zero and names that file
+
+#### Scenario: An agent file has no tool list
+
+- **WHEN** any file under `agents/` has no `tools:` value in its front matter
+- **THEN** the check exits non-zero and names that file, because such an agent gets every tool
+
+#### Scenario: The default falls back to general-purpose
+
+- **WHEN** the default mark moves to the `general-purpose` row
+- **THEN** the check exits non-zero
