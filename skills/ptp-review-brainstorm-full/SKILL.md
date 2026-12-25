@@ -46,7 +46,8 @@ agent is Codex, so pass `reviewer = codex`. Invoke the **`ptp-review-loop`** ski
 - `reviewer = <the dispatch of the agent playing main>` (`ptp` by default; `codex` when `roles.main=codex` — the `reviewer` input names the review dispatch running the pass, per `ptp-review-loop` **## Inputs**)
 - `change-id` = the resolved change id
 
-The loop drives the full iteration: review→confirm→fix-`brainstorm.md`→verify(N/A) until it terminates
+The loop drives the full iteration, in both phases with the brainstorm rules of
+`skills/ptp-review-loop/references/brainstorm-kind.md`: review→confirm→fix-`brainstorm.md`→verify(N/A) until it terminates
 `DONE` (zero confirmed findings, or a passed final-pass fix check), `ITERATION CAP REACHED` (the configured `review.maxIterations`,
 default 1) or `ARTIFACT BUDGET EXCEEDED`. For each iteration's review pass the loop applies the existing **`ptp-review-brainstorm`**
 rubric inline over the located `brainstorm.md` — **defer** to that skill for the rubric; do **not**
@@ -159,8 +160,8 @@ not a halt. The `Codex phase skipped (mode=…)` line is always reported (never 
   1. Phase 1 loop summary — per-iteration table, total fixes, rejected/carry-over set, terminal state.
   2. Phase 2 loop summary (same) — or, if Codex was mode-skipped, the `Codex phase skipped (mode=…)`
      line in place of a Phase 2 table.
-  3. The aggregate **review tally**, rendered in the shared tally format
-     (`skills/ptp-review-loop/references/review-tally-table.md`) over the aggregate built by
+  3. The aggregate **review tally**: relay the table that the `tally` call prints
+     (`skills/ptp-review-loop/references/review-tally-table.md`), its entries built by
      `ptp-review-loop`'s **### Combined review tally** rule — cited, not restated here. **All six
      rows** of the combined-terminal-state table above print it (`BOTH PHASES DONE`,
      `PHASE 1 DONE — CODEX SKIPPED (mode=…)`, `PHASE 2 ITERATION CAP REACHED`, the Phase-1
@@ -204,29 +205,27 @@ run resolves (after Phase 2, or after Phase 1 if Phase 2 is gated off), the orch
 - `iterations` = the **last phase's** iteration count.
 - `minSeverity` = the **last phase that ran**'s severity threshold (lowercase canonical), the same last-phase rule as `iterations`. In the normal case both phases resolve the same value and the rule is a no-op.
 - `dispatch` = one entry per phase that ran, keyed as in `reviewers`, filled by this orchestrator itself per `skills/ptp-run-at-model/references/dispatch-record.md`.
-- `reviewTally` = **the same aggregate** the report's tally item renders, built by `ptp-review-loop`'s
-  **### Combined review tally** rule — cited, not restated. Only its two marker-side consequences are
-  stated here: it is **not** resolved last-phase-wins the way `iterations` / `minSeverity` above are,
-  and, whenever the field is written at all, its key set equals `reviewers`. It rides the **same single atomic write** below —
-  **no second write**, no additional file, no change to the write-temp-then-rename protocol. Any
-  `unknown` the table prints is a **print-side** rendering only: the written record instead follows
-  the `stage-records` capability's **unproducible-tally rule**, per `ptp-review-loop`'s
-  **## Review-convergence marker** *omit, never fabricate* note, which also owns where the omission is
-  reported; the note is reported but not fatal and changes no terminal state. `reviewTally` is
-  non-deciding.
+- `reviewTally` = what the data call of the `tally` call prints for the entries of the report's tally
+  item, per `ptp-review-loop`'s **### Combined review tally** rule — cited, not restated. It is **not**
+  resolved last-phase-wins the way `iterations` / `minSeverity` above are, and, whenever the field is
+  written at all, its key set equals `reviewers`. It is one more field of the single write below, never a
+  second write. When the data call fails, the table still prints its `unknown` cells, and the
+  record omits the field per `ptp-review-loop`'s **## Review-convergence marker** *omit, never fabricate*
+  note, which also owns where the omission is reported; that note changes no terminal state.
+  `reviewTally` is non-deciding.
 
-The combined write uses the **same atomic write-temp-then-rename protocol** as `ptp-review-loop`
-(serialize to a uniquely named temp file in `stages/`, then replace `stages/brainstorm.json` via a
-replace-if-exists rename only after the complete write succeeds; on any failure clean up the temp file
-and leave the live marker untouched), so a failed overwrite cannot truncate or
-corrupt the prior marker.
+Write the record with one run of
+`node scripts/ptp-stage-record.js write --folder "<absolute change folder>" --kind brainstorm`, with the
+fields above as one JSON object on stdin, per `ptp-review-loop`'s **## Review-convergence marker** section. The
+script is named relative to the ptp checkout; a Codex work prompt carries the script's absolute path.
+The script adds the remaining fields. Never write your own script for a record. When Codex plays main
+and Phase 1 caps or halts on the artifact budget, its `dispatch` and `reviewTally` entries, returned
+under `codex`, are written under `ptp` with the same values.
 
-Because there is **never a provisional per-phase marker on disk** (every phase defers), there is no
-window within a single run in which the marker under-reports the reviewer set. Failure semantics: on a **first** review (no prior marker) a failed single write leaves **no** marker — and
-status falls back to the inferred value — **never** a fabricated single-reviewer marker; on a
-**re-review** a failed overwrite leaves the **prior run's real marker** in place (the accepted staleness
-case — there is no freshness/expiry mechanism per the non-goals). A marker-write failure is reported but
-does not change the terminal state the run reached.
+Because every phase defers, there is **never a provisional per-phase marker** on disk. A failed run is
+reported with the script's reason, does not change the terminal state the run reached, and leaves the
+prior record, or none on a first review (status falls back to the inferred value); nothing else writes
+the file.
 
 `kind = brainstorm` always feeds `stages/brainstorm.json`; there is no `code` exemption here because
 this orchestrator only ever drives the brainstorm kind.

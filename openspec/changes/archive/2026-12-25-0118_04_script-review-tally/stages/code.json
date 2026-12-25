@@ -1,0 +1,145 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "timestamp": "2026-12-25T18:49:30Z",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 1,
+  "minSeverity": "medium",
+  "dispatch": {
+    "ptp": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "codex": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 1,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 1,
+      "found": 8,
+      "accepted": 0,
+      "rejected": 7,
+      "belowThreshold": 1,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "be9484e4bf90494191e417f2c2bbb9a6e61955fec57408f6a163cf479b8dbd87",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-apply.md",
+        "agents/ptp-review.md",
+        "commands/apply.md",
+        "commands/archive.md",
+        "commands/brainstorm-full.md",
+        "commands/review-fix.md",
+        "commands/review-full.md",
+        "commands/review-plan-full.md",
+        "scripts/ptp-apply-role-tests.js",
+        "scripts/ptp-test.js",
+        "skills/ptp-archive-force/SKILL.md",
+        "skills/ptp-brainstorm-full/SKILL.md",
+        "skills/ptp-full-apply/SKILL.md",
+        "skills/ptp-full/SKILL.md",
+        "skills/ptp-full/references/narrow-recheck.md",
+        "skills/ptp-full/references/opus-recut.md",
+        "skills/ptp-prompt-full/SKILL.md",
+        "skills/ptp-review-brainstorm-full/SKILL.md",
+        "skills/ptp-review-loop/SKILL.md",
+        "skills/ptp-review-loop/behavior-tests.md",
+        "skills/ptp-review-loop/references/bounded-review.md",
+        "skills/ptp-review-loop/references/code-marker-fingerprint.md",
+        "skills/ptp-review-loop/references/code-marker-skip-eligibility.md",
+        "skills/ptp-review-loop/references/review-cycle-tally.md",
+        "skills/ptp-review-loop/references/review-tally-table.md",
+        "skills/ptp-run-at-model/references/authoring-run-records.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0118_00_review-loop-slimming/brainstorm.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/brainstorm.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/design.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/effort.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/proposal.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/specs/stage-records/spec.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/tasks.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/tldr.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/brainstorm.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/design.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/effort.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/proposal.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/specs/review-loop/spec.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/specs/stage-records/spec.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/tasks.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/tldr.md",
+        "openspec/changes/0118_03_script-review-stage-records/brainstorm.md",
+        "openspec/changes/0118_03_script-review-stage-records/design.md",
+        "openspec/changes/0118_03_script-review-stage-records/effort.md",
+        "openspec/changes/0118_03_script-review-stage-records/proposal.md",
+        "openspec/changes/0118_03_script-review-stage-records/specs/review-loop/spec.md",
+        "openspec/changes/0118_03_script-review-stage-records/specs/stage-records/spec.md",
+        "openspec/changes/0118_03_script-review-stage-records/tasks.md",
+        "openspec/changes/0118_03_script-review-stage-records/tldr.md",
+        "openspec/changes/0118_04_script-review-tally/brainstorm.md",
+        "openspec/changes/0118_04_script-review-tally/design.md",
+        "openspec/changes/0118_04_script-review-tally/effort.md",
+        "openspec/changes/0118_04_script-review-tally/proposal.md",
+        "openspec/changes/0118_04_script-review-tally/specs/review-cycle-tally/spec.md",
+        "openspec/changes/0118_04_script-review-tally/specs/review-loop/spec.md",
+        "openspec/changes/0118_04_script-review-tally/specs/review-tally-format/spec.md",
+        "openspec/changes/0118_04_script-review-tally/tasks.md",
+        "openspec/changes/0118_04_script-review-tally/tldr.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/brainstorm.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/design.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/effort.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/proposal.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/manual-task-rubric/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/prompt-compaction/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/review-loop/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/skill-contract/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/tasks.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/tldr.md",
+        "scripts/ptp-code-fingerprint.js",
+        "scripts/ptp-stage-record.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/review-cycle-tally/spec.md",
+        "specs/review-loop/spec.md",
+        "specs/review-tally-format/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "d5e80e30cc70b7a64b2e8d18f7f0ebf436582b34",
+      "footprintDigest": "9317436b5f14c2a3b93ee4176cd38e7419a8f40dd7330258af6940530aa6695f",
+      "trackedDigest": "c6b97ed60dcaadfe4850327f65ed37752a61d95b6d6b5aa75ab1f7b29c7333df",
+      "untrackedDigest": "52cc5f93d3ed827c5a9cfbd80190b62393449ddc96fcb86cf0e1c725d86b2a33",
+      "contractDigest": "110e99a9091c5b600ae15883068699f65aff2fe9a82e7d815b3bebef7d61707f"
+    }
+  }
+}

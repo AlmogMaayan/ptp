@@ -87,17 +87,19 @@ exact order. No step asks the user a question:
      performed step 6. **Only after** the archive reports success (never before, and never into the
      pre-move change folder), resolve the archive location: take it from the archive operation's own
      report — for the fallback, the folder it moved the change to — else fall back to the deterministic
-     `openspec/changes/archive/<YYYY-MM-DD>-<change-id>`. If that folder exists, write
-     `<location>/stages/archive.json` (creating `stages/` on demand) with `kind: "archive"`,
-     `terminalState: "archived"`, an ISO-8601 UTC `timestamp`, `dispatch` (filled per
+     `openspec/changes/archive/<YYYY-MM-DD>-<change-id>`. If that folder exists, run
+     `node scripts/ptp-stage-record.js write --folder <absolute location> --kind archive`, the script
+     being named relative to the ptp checkout, with one JSON object on stdin:
+     `terminalState: "archived"`, `dispatch` (filled per
      `skills/ptp-run-at-model/references/dispatch-record.md`), and — when known — `archivedTo`
-     (repo-relative) and `specsSynced`. `specsSynced` is defined by **outcome, not by flag**: `true` when
+     (repo-relative) and `specsSynced`. The script adds `kind` and `timestamp`, and creates `stages/` on
+     demand. Never write a script of your own for a record. A Codex main run may start outside the ptp
+     checkout, so a Codex work prompt carries the script's absolute path. `specsSynced` is defined by
+     **outcome, not by flag**: `true` when
      delta specs were synchronized into the main specs, `false` when none were — on the CLI path that
-     `false` is exactly the `--skip-specs` case. Write it atomically: serialize to a uniquely named temp
-     file in the same `stages/` directory, then replace via a replace-if-exists rename only after the
-     complete write succeeds; on failure clean up the temp file and leave any existing file untouched.
+     `false` is exactly the `--skip-specs` case.
      A write that is **attempted** and honestly reported as failed (location could not be resolved, or
-     the write itself errored) is **not a gate**: report that and continue — the archive already
+     the script failed, reported with its reason) is **not a gate**: report that and continue — the archive already
      succeeded, its terminal state is unchanged, and the archive stage simply reads as unknown. That
      leniency covers only a reported, attempted failure — it does not excuse never attempting the write
      at all, which is exactly what step 7's outer-session check below exists to catch. A refused archive

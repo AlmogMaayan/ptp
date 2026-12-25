@@ -211,14 +211,10 @@ as `"low"`, so pre-existing markers remain valid and require no migration. No re
 *start* consuming the field: the `/ptp:status` review columns read only `kind`, `terminalState`,
 `reviewers`, `iterations` and `dispatch`, and SHALL work unchanged with or without `minSeverity` —
 their optional-field tolerance ignores every other field, and their existing rule that a marker's `kind` must match the row being read means a
-`kind: "code"` marker SHALL NOT be rendered by any existing `/ptp:status` row. A re-review SHALL, on a
+`kind: "code"` marker SHALL NOT be rendered by the brainstorm-review or plan-review row. A re-review SHALL, on a
 successful write, overwrite the same per-kind file (last-write-wins); if a re-review's write fails the
-prior marker SHALL remain intact (the accepted staleness case). To guarantee that intact-on-failure
-property, the marker SHALL be written atomically — serialized to a uniquely named temporary file in the
-SAME `stages/` directory and, only after the complete write succeeds, used to replace the live marker
-file via a replace-if-exists rename (the existing destination SHALL NOT cause the replace to fail). On
-any write or replace failure the temporary file SHALL be cleaned up and the live marker left untouched,
-so a partial or failed write never truncates or corrupts the existing marker.
+prior marker SHALL remain intact (the accepted staleness case). The marker
+SHALL be written by `scripts/ptp-stage-record.js write`, which guarantees that property.
 
 `reviewers` names the review **phases** that ran, each by the skill set that governs it — not the agent
 that filled the role — which is why its members are the same in either `roles.main` direction. The main
@@ -241,8 +237,7 @@ marker's `minSeverity` SHALL be the threshold used by the last phase that ran, t
 applied to `iterations`.
 A standalone `-loop` run writes its single-reviewer marker directly. Every writer of the marker — the
 standalone `-loop` run, the `-full` orchestrator's single combined write, and `/ptp:review-fix` — SHALL
-use the same atomic write-temp-then-rename protocol so that a failed write never truncates or corrupts
-an existing marker. The marker SHALL be the loop's only durable on-disk side effect beyond the artifact
+use that script. The marker SHALL be the loop's only durable on-disk side effect beyond the artifact
 edits it already makes; the existing rule that loop control state (`iteration`, `rejected_findings`,
 `per_iteration_summary`) is NEVER persisted SHALL remain in force and SHALL NOT be read as forbidding
 this terminal marker. The marker placement SHALL NOT break `openspec validate --strict` or
@@ -292,12 +287,12 @@ floor. `/ptp:review-fix` runs no loop and hits no iteration cap.
 #### Scenario: Code kind writes a code marker
 
 - **WHEN** the loop reaches either terminal state for `kind = code`
-- **THEN** it writes `openspec/changes/<change-id>/stages/code.json` with `kind: "code"`, the terminal state, a `gateState`, the reviewer(s) that ran, the iteration count, the effective `minSeverity`, an ISO-8601 UTC timestamp, and — when it can be computed — a `fingerprint`, using the same atomic write-temp-then-rename protocol, and its existing terminal report is otherwise unchanged
+- **THEN** it writes `openspec/changes/<change-id>/stages/code.json` with `kind: "code"`, the terminal state, a `gateState`, the reviewer(s) that ran, the iteration count, the effective `minSeverity`, an ISO-8601 UTC timestamp, and — when it can be computed — a `fingerprint`, written through the stage-record script, and its existing terminal report is otherwise unchanged
 
 #### Scenario: An existing status row ignores a code marker
 
 - **WHEN** `/ptp:status` reads the brainstorm-review or plan-review row for a change whose folder contains `stages/code.json`
-- **THEN** the `kind: "code"` marker matches no row being read and is not rendered by any existing row, and no `/ptp:status` column is added by this change
+- **THEN** the `kind: "code"` marker does not match the row being read and is not rendered by it
 
 #### Scenario: Dual-reviewer combined marker records both reviewers
 
@@ -1508,8 +1503,8 @@ requirement.
 The per-kind review-convergence markers SHALL be members of the **stage-record family** defined by the
 `stage-records` capability. The markers written by `ptp-review-loop`, the `-full` orchestrators, and
 `/ptp:review-fix` are the family's three **review** kinds (`brainstorm`, `plan`,
-`code`), one file per kind under the change's stage-record folder, written with the shared atomic
-write-temp-then-rename protocol.
+`code`), one file per kind under the change's stage-record folder, written with the shared
+stage-record script.
 
 Their behavior SHALL be unchanged by that membership. The review kinds' terminal states (`converged` /
 `cap-reached`), their fields (`reviewers`, `iterations`, `minSeverity`, and — for `code` only —
@@ -1579,8 +1574,8 @@ High / an actionable High / an actionable Critical.
 
 This rubric SHALL be applied identically by `commands/review-plan.md`, `commands/review-plan-loop.md`,
 `commands/review-plan-full.md`, `commands/codex-review-plan.md`,
-`commands/codex-review-plan-loop.md`, and the `superpowers` / `artifact` and `codex` / `artifact`
-dispatch bullets of `skills/ptp-review-loop/SKILL.md`. Every surface other than
+`commands/codex-review-plan-loop.md`, and both review passes of
+`skills/ptp-review-loop/references/artifact-kind.md`. Every surface other than
 `commands/review-plan.md` SHALL **reference** the two lists rather than restate them.
 
 Artifact review SHALL load `proposal.md`, `design.md` (which may be absent, absence never being a
@@ -1644,8 +1639,8 @@ requirement.
 #### Scenario: Every reader references one authored rubric
 
 - **WHEN** a reader consults `commands/review-plan-loop.md`, `commands/review-plan-full.md`,
-  `commands/codex-review-plan.md`, `commands/codex-review-plan-loop.md`, or the artifact dispatch
-  bullets of `skills/ptp-review-loop/SKILL.md`
+  `commands/codex-review-plan.md`, `commands/codex-review-plan-loop.md`, or the review passes of
+  `skills/ptp-review-loop/references/artifact-kind.md`
 - **THEN** each names the blocking conditions and the must-not-require list by reference to
   `commands/review-plan.md` and none of them restates a competing rubric
 
@@ -1738,17 +1733,14 @@ beyond of `effort.md` SHALL be ignored rather than validated.
 
 ### Requirement: Dual-reviewer orchestrators aggregate the two phase tallies by one shared rule
 
-The aggregation of the two phases' `reviewTally` returns into one per-change aggregate SHALL be
+The rule that combines the two phases' `reviewTally` returns into one per-change aggregate SHALL be
 stated exactly once, in `skills/ptp-review-loop/SKILL.md`'s `## Review-convergence marker` section
 beside the `deferMarker` contract. The three dual-reviewer orchestrators — `/ptp:review-full`,
 `/ptp:review-plan-full`, `/ptp:review-brainstorm-full` — SHALL cite that rule
 and the shared tally format by reference and SHALL NOT restate either.
 
-The rule SHALL be: a phase that ran contributes its returned tally **verbatim**, keyed by its
-reviewer (`ptp` or `codex`); the orchestrator SHALL NOT re-derive, clamp, or zero any counter, so the
-`capped` value of a run comes from the phase that capped. A phase that did **not** run SHALL
-contribute no entry and SHALL render as the shared format's skip row. A phase that ran but whose
-tally is absent or unparseable SHALL render as that format's `unknown`, never as `0`; neither case
+The aggregate SHALL come from the `tally` job of `scripts/ptp-stage-record.js`.  A phase that ran SHALL be passed with its returned tally **verbatim**; the orchestrator SHALL NOT re-derive, clamp, or zero any counter.  A phase that did **not** run SHALL be passed as skipped and render as the shared format's skip row.  A phase that ran but whose
+tally is absent or unparseable SHALL be passed as unknown and render as that format's `unknown`, never `0`; neither case
 SHALL abort the run or change its terminal state.
 
 #### Scenario: The capping phase supplies the capped column
@@ -1762,7 +1754,7 @@ SHALL abort the run or change its terminal state.
 
 - **WHEN** the reviewer is Codex and `codex.mode` skips the reviewer phase, or Phase 1 capped so
   Phase 2 never started
-- **THEN** that phase contributes no entry and renders as the shared format's skip row, distinct from
+- **THEN** that phase adds no key to the aggregate and renders as the shared format's skip row, distinct from
   the `unknown` rendering used for a phase that ran without a readable tally
 
 ### Requirement: The aggregate review tally is printed at every dual-reviewer terminal state
@@ -2337,3 +2329,123 @@ On `ARTIFACT BUDGET EXCEEDED` and `PHASE 2 ARTIFACT BUDGET EXCEEDED`, both orche
 
 - **WHEN** either budget halt ends a run
 - **THEN** the one combined marker records `cap-reached`, with no field for trimmed names or open findings
+
+### Requirement: The stage-record script computes the code fingerprint
+
+Without `--update`, `scripts/ptp-stage-record.js write --kind code` SHALL compute the `fingerprint` for the passed change folder itself, right before it writes the record.  The result SHALL be the one that "The code review-convergence marker carries a content fingerprint" defines.
+
+The script SHALL refuse a fingerprint from its caller and then write nothing.  With `--update` it SHALL keep the recorded fingerprint, or its absence, unchanged.
+
+#### Scenario: A code record is written
+
+- **WHEN** the script writes a code record without `--update`, in a repository where every input can be computed
+- **THEN** the record holds a version 2 `fingerprint`, equal to the one the commands of that requirement give for the same files
+
+#### Scenario: Nothing changed between two writes
+
+- **WHEN** the script writes the code record of an active change twice, in a repository that tracks `openspec/`, and nothing but that record changed in between
+- **THEN** both records hold the same `value`
+
+#### Scenario: The workspace sits below the repository root
+
+- **WHEN** the passed folder is `products/a/openspec/changes/<change-id>` and git does not ignore it
+- **THEN** no path under its `stages/` folder is in the footprint
+
+#### Scenario: The caller passes a fingerprint
+
+- **WHEN** the fields on stdin hold a `fingerprint`
+- **THEN** the script exits non-zero with a one-line reason and leaves any old record as it was
+
+#### Scenario: An update after an edit
+
+- **WHEN** a reviewed file changed after the record was written, and the script then runs with `--update`
+- **THEN** the record still holds the fingerprint of the first write
+
+### Requirement: The number of changed paths does not limit the fingerprint
+
+The script SHALL compute the fingerprint for a path set that is longer than the command-line limit of the operating system.
+
+For the scoped tracked diff it MAY use other path arguments than one `:(literal)` argument per recorded path.  This is the only exception to the invocation rules of "The code review-convergence marker carries a content fingerprint".  The bytes it hashes SHALL be those of the invocation defined there.
+
+#### Scenario: More paths than one command line can hold
+
+- **WHEN** the changed tracked paths together are longer than 32,767 characters
+- **THEN** the record holds a fingerprint that lists every one of them
+
+#### Scenario: A configured file order
+
+- **WHEN** the git setting `diff.orderFile` changes the order of files in a diff
+- **THEN** the tracked digest is that of one call in the configured order
+
+### Requirement: The script leaves out a fingerprint it cannot compute
+
+When any fingerprint input cannot be computed, the script SHALL write the code record without the `fingerprint` field, print one line that says so with the reason, and exit `0`.
+
+#### Scenario: No git
+
+- **WHEN** git is not on the path, or the passed folder is in no git repository
+- **THEN** the record is written without `fingerprint`, one line gives the reason, and the exit code is `0`
+
+#### Scenario: A path that JSON cannot hold
+
+- **WHEN** a changed path holds an LF byte or is not valid UTF-8
+- **THEN** the record is written without `fingerprint`, and the reason still fits on one line
+
+#### Scenario: The path list changes during the run
+
+- **WHEN** the list of changed tracked paths after the scoped diff differs from the recorded one
+- **THEN** the record is written without `fingerprint`, and one line gives the reason
+
+### Requirement: Review records are written only by the stage-record script
+
+Every writer of `stages/brainstorm.json`, `stages/plan.json` or `stages/code.json` SHALL write it with `node scripts/ptp-stage-record.js write`.
+
+It SHALL pass only the fields it decides, and SHALL NOT pass `kind`, `timestamp` or `fingerprint` as fields.  It SHALL NOT write the file in any other way, also not after a failed run.
+
+#### Scenario: A loop run passes only its outcome
+
+- **WHEN** a standalone code loop converges
+- **THEN** it runs `write --kind code` with `terminalState`, `gateState`, `reviewers`, `iterations`, `minSeverity`, and `dispatch` and `reviewTally` when known
+- **AND** `kind`, `timestamp` and `fingerprint` come from the script
+
+#### Scenario: The run is made after the last fix
+
+- **WHEN** a code review fixed findings in its last pass
+- **THEN** its record is written after the last fix edit and its verification, so the fingerprint describes the reviewed state
+
+#### Scenario: A failed run is reported only
+
+- **WHEN** the script exits non-zero at the end of a review
+- **THEN** the report gives the script's reason, the review keeps its result, and an older record stays as it was
+- **AND** the writer does not create the file by hand or with a script of its own
+
+#### Scenario: Two reviewers still make one record
+
+- **WHEN** a dual-reviewer run ends, also at a Phase 1 cap
+- **THEN** the script is run once, for the combined record
+
+#### Scenario: Codex plays main and Phase 1 caps
+
+- **WHEN** a dual-reviewer run under `roles.main=codex` ends at a Phase 1 cap
+- **THEN** the record has `reviewers: ["ptp"]`, and the main phase's `dispatch` and `reviewTally` entries stand under `ptp` with unchanged values
+
+### Requirement: A failed recheck changes only the outcome of the plan record
+
+After a failed recheck, the outer session SHALL run the stage-record script with `--update`, passing only `terminalState: "cap-reached"`.
+
+When the script reports that no usable record exists, the outer session SHALL write a whole `cap-reached` record.  Any other failure SHALL only be reported.
+
+#### Scenario: The fields of the full review survive
+
+- **WHEN** a slice's plan record says `converged` with two reviewers and its recheck fails
+- **THEN** the record says `cap-reached` with a new timestamp, and every other field is as the full review wrote it
+
+#### Scenario: No usable record
+
+- **WHEN** the slice has no plan record, or one that is not usable
+- **THEN** a whole record is written with `reviewers: ["ptp"]`, `iterations: 1` and `minSeverity: "low"`
+
+#### Scenario: Another failure writes nothing
+
+- **WHEN** the update fails for any other reason, such as a read-only folder
+- **THEN** the failure is reported, no whole record is written, and the recheck result stays the same

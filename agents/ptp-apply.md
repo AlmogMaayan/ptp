@@ -60,14 +60,13 @@ Your prompt carries these resolved values. Take each verbatim; never re-derive o
    repo itself — detected by a `.claude-plugin/plugin.json` whose `name` is `ptp` — that project suite
    is `node scripts/ptp-test.js <change-id>`; a consuming project's generic test/lint path is
    unchanged. Re-read `tasks.md` and confirm every task line shows `[x]` before returning `completed`.
-6. Immediately before returning — at every terminal state — write the `apply` stage record to
-   `openspec/changes/<change-id>/stages/apply.json`, creating `stages/` on demand:
+6. Immediately before returning — at every terminal state — write the `apply` stage record with this
+   call, `scripts/ptp-stage-record.js` being named relative to the ptp checkout:
 
-   ```json
+   ```bash
+   node scripts/ptp-stage-record.js write --folder <workspace root>/openspec/changes/<change-id> --kind apply <<'JSON'
    {
-     "kind": "apply",
      "terminalState": "completed",
-     "timestamp": "2026-08-08T14:31:07Z",
      "tasksChecked": 12,
      "tasksTotal": 12,
      "validationPassed": true,
@@ -78,12 +77,13 @@ Your prompt carries these resolved values. Take each verbatim; never re-derive o
        { "task": "3.3", "exempt": "prose contract", "reader": "the apply executor" }
      ]
    }
+   JSON
    ```
 
-   `terminalState` is exactly the `stageReached` you are about to return. `timestamp` is an ISO-8601
-   UTC instant; the remaining fields are optional and mirror what you return, except `dispatch` and
-   `tests`, which stay in the record. Fill `dispatch` per
-   `skills/ptp-run-at-model/references/dispatch-record.md`. The optional, apply-only
+   The script adds `kind` and `timestamp`. Never write a script of your own for a record.
+   `terminalState` is exactly the `stageReached` you are about to return. The other fields are optional
+   and mirror what you return, except `dispatch` and `tests`, which stay in the record. Fill `dispatch`
+   per `skills/ptp-run-at-model/references/dispatch-record.md`. The optional, apply-only
    `tests` array records the test evidence behind checked tasks — at most one entry per task, in one of
    two closed shapes: an executed `{ task, test, red, green }` (`red` = `<command> -> failed: <reason>`,
    `green` = `<command> -> passed`) or an exempt `{ task, exempt: "prose contract", reader }`. Its
@@ -91,12 +91,8 @@ Your prompt carries these resolved values. Take each verbatim; never re-derive o
    code that produced neither a `red` nor a valid `exempt` entry MUST NOT be checked `[x]`: leave it
    unchecked and return `stageReached: "blocked"` naming it in `notes`. Under `advisory`, record entries
    when you ran the tests but never block on their absence. The `tests` evidence lives only in this
-   record — your **Return** contract stays byte-identical and nothing gates on the array. Write
-   atomically: a
-   uniquely named temp file in the same `stages/` directory, then a replace-if-exists rename only
-   after the complete write succeeds; on any failure clean up the temp file and leave any existing
-   file untouched. A record-write failure is reported in `notes` and is never fatal. Nothing gates on
-   the record.
+   record — your **Return** contract stays byte-identical and nothing gates on the array. A failed run
+   is reported in `notes` with the script's reason and changes no result. Nothing gates on the record.
 7. Stop. Never archive, never commit, never stage anything. Editing `tasks.md` is bookkeeping, not
    committing.
 

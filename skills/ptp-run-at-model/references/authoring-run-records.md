@@ -6,22 +6,21 @@ Both are lifecycle records of the stage-record family.  They decide nothing: no 
 
 ## Shapes
 
-`stages/brainstorm-run.json` in the change folder:
+Save `stages/brainstorm-run.json` in the change folder with this call, `scripts/ptp-stage-record.js` being named relative to the ptp checkout:
 
-```json
-{
-  "kind": "brainstorm-run",
-  "terminalState": "completed",
-  "timestamp": "2026-12-23T09:15:00Z",
-  "dispatch": { "model": "opus", "effort": "high" }
-}
+```bash
+node scripts/ptp-stage-record.js write --folder <absolute change folder> --kind brainstorm-run <<'JSON'
+{ "terminalState": "completed", "dispatch": { "model": "opus", "effort": "high" } }
+JSON
 ```
 
-`stages/plan-run.json` differs only in `kind`, which is `plan-run`.
+`stages/plan-run.json` is saved by the same call with `--kind plan-run`.
+
+The script adds `kind` and `timestamp`.  Never write a script of your own for a record.  A Codex main run may start outside the ptp checkout, so a Codex work prompt carries the script's absolute path.
 
 `completed` is the only `terminalState` of either kind.  `dispatch` follows the copy and omit rules of [`dispatch-record.md`](dispatch-record.md): the lifecycle shape, with the values of the run that wrote the file.
 
-Write each record with the atomic write-temp-then-rename protocol of [`ptp-review-loop`](../../ptp-review-loop/SKILL.md), creating `stages/` on demand.  A new record replaces an older one.
+A new record replaces an older one.  A failed run changes nothing: see *Notices*.
 
 ## `brainstorm-run`: who writes it, and when
 

@@ -34,7 +34,7 @@ set:
 
 | Field | Content |
 |---|---|
-| `key` | the stable finding key, computed per `skills/ptp-review-loop/SKILL.md` for the review kind in play |
+| `key` | the stable finding key, computed per `skills/ptp-review-loop/references/<kind>-kind.md` for the review kind in play |
 | `severity` | one label from the `review-severity` capability's domain and ordering |
 | `location` | the file plus line range (code), or the nearest enclosing heading (artifact, brainstorm) |
 | `defect` | one sentence naming what is wrong |
@@ -45,7 +45,7 @@ The first field's canonical name is `key`, never `stable key`. Nothing else is e
 restatement, no review essay, no praise, no per-iteration narrative. Widening or narrowing the set
 amends the `skill-contract` capability, not an individual skill.
 
-`skills/ptp-review-loop/SKILL.md` owns key computation and the `review-severity` capability owns the
+`skills/ptp-review-loop/references/<kind>-kind.md` owns key computation and the `review-severity` capability owns the
 severity domain; neither is restated here. This is an emission shape only — it alters no loop behavior,
 no `review.minSeverity` or `review.maxIterations` resolution, no convergence counting, no rejection
 carry-over, no stage marker, and no code fingerprint.
@@ -164,7 +164,7 @@ discharge obligation, not permanent: a later change may discharge it by adding c
 |---|---|
 | Artifact shapes for proposal, design, tasks, effort, brainstorm | the `compact-artifact-contract` capability |
 | Severity labels, their domain and ordering | the `review-severity` capability |
-| Stable finding key computation | `skills/ptp-review-loop/SKILL.md` |
+| Stable finding key computation | `skills/ptp-review-loop/references/<kind>-kind.md` |
 | Review loop iteration, convergence, carry-over, stage markers, fingerprints | `skills/ptp-review-loop/SKILL.md` |
 | Normative content of the Superpowers migration policy hosted above | the `superpowers-migration` capability |
 | Codex mode resolution and the reviewer gate | `skills/ptp-codex-mode/SKILL.md` |

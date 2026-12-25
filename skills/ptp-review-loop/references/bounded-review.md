@@ -82,7 +82,7 @@ can never halt this way: they edit source or passed text, not budgeted artifacts
 
 Report:
 
-1. **Tally table** (`deferMarker=false`), per `references/review-tally-table.md`.
+1. **Tally table** (`deferMarker=false`), from the `tally` call (`review-tally-table.md`).
 2. **Which condition fired** — over-budget, or three-round growth — naming the artifact. When the extra
    review ran or its call failed, name the extra review and its open items as the reason.
 3. **The `artifact_sizes` series**, one row per iteration, so the growth is visible, then the trim lines
@@ -93,8 +93,8 @@ Report:
 5. Explicit statement: "Do not archive. Do not run `/ptp:apply`. This change is too large to review
    within budget — split it and re-plan."
 
-Finalize `fixed` and `capped` (`review-cycle-tally.md`) and `openFindings` before item 1's table is
-printed. Both `deferMarker` modes return `reviewTally`, `openFindings` and
+Finalize `fixed` and `capped` (`review-cycle-tally.md`) and `openFindings` before the report's `tally`
+call, so item 1's table and the returned `reviewTally` hold them. Both `deferMarker` modes return `reviewTally`, `openFindings` and
 `trimmedDocuments` (`size-repair.md`).
 
 **Marker write.** Identical to `ITERATION CAP REACHED`'s, with `terminalState: "cap-reached"` and

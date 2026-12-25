@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change 0053_03_plan-review-manual-task-rubric. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Superpowers artifact rubric detects banned manual tasks in `tasks.md`
 
 The Superpowers artifact rubric authored inline in `commands/review-plan.md` step 3 SHALL, as a named
@@ -206,7 +208,7 @@ Three human-facing summaries SHALL each name the banned-manual-task check alongs
 quality, so a reader of any artifact-loop surface can see the check exists without opening
 `commands/review-plan.md`. Those three summaries are the rubric-item sentence in
 `commands/review-plan-loop.md`, the same sentence in `commands/review-plan-full.md`, and the
-`superpowers`/`artifact` dispatch bullet of `skills/ptp-review-loop/SKILL.md`.
+`ptp` review pass in `skills/ptp-review-loop/references/artifact-kind.md`.
 
 These summaries SHALL remain summaries: they SHALL NOT restate the executor test, the exception, the
 severity, the finding shape, or the fix contract, all of which remain authored once in
@@ -215,7 +217,7 @@ severity, the finding shape, or the fix contract, all of which remain authored o
 #### Scenario: A loop-command reader sees the check
 
 - **WHEN** a reader opens `commands/review-plan-loop.md`, `commands/review-plan-full.md`, or
-  `skills/ptp-review-loop/SKILL.md` at the sentence listing the artifact rubric's items
+  `skills/ptp-review-loop/references/artifact-kind.md` at the sentence listing the artifact rubric's items
 - **THEN** that sentence names the banned-manual-task check as part of `tasks.md` quality
 
 #### Scenario: The summaries do not become a second definition
@@ -223,4 +225,3 @@ severity, the finding shape, or the fix contract, all of which remain authored o
 - **WHEN** the same three sentences are read
 - **THEN** none of them restates the executor test, the exception, the severity, the finding shape, or
   the fix contract
-

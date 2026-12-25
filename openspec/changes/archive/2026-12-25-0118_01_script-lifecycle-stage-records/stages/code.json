@@ -1,0 +1,124 @@
+{
+  "kind": "code",
+  "terminalState": "converged",
+  "gateState": "BOTH_PHASES_DONE",
+  "reviewers": [
+    "ptp",
+    "codex"
+  ],
+  "iterations": 2,
+  "minSeverity": "medium",
+  "timestamp": "2026-12-25T17:45:09Z",
+  "dispatch": {
+    "ptp": {
+      "model": "sonnet",
+      "effort": "high"
+    },
+    "codex": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "reviewTally": {
+    "ptp": {
+      "cycles": 1,
+      "found": 2,
+      "accepted": 0,
+      "rejected": 0,
+      "belowThreshold": 2,
+      "droppedManual": 0,
+      "fixed": 0,
+      "capped": 0
+    },
+    "codex": {
+      "cycles": 2,
+      "found": 14,
+      "accepted": 1,
+      "rejected": 5,
+      "belowThreshold": 8,
+      "droppedManual": 0,
+      "fixed": 1,
+      "capped": 0
+    }
+  },
+  "fingerprint": {
+    "version": 2,
+    "algorithm": "sha256",
+    "value": "14203b4d877888894d5aeef753e6a69d93daedda05ee4632a9e6d209ad2129f9",
+    "footprint": {
+      "codeTracked": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "agents/ptp-apply.md",
+        "commands/apply.md",
+        "commands/archive.md",
+        "scripts/ptp-apply-role-tests.js",
+        "scripts/ptp-test.js",
+        "skills/ptp-archive-force/SKILL.md",
+        "skills/ptp-full/references/opus-recut.md",
+        "skills/ptp-run-at-model/references/authoring-run-records.md"
+      ],
+      "codeUntracked": [
+        "openspec/changes/0118_00_review-loop-slimming/brainstorm.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/brainstorm.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/design.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/effort.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/proposal.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/specs/stage-records/spec.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/tasks.md",
+        "openspec/changes/0118_01_script-lifecycle-stage-records/tldr.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/brainstorm.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/design.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/effort.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/proposal.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/specs/review-loop/spec.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/specs/stage-records/spec.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/tasks.md",
+        "openspec/changes/0118_02_script-code-marker-fingerprint/tldr.md",
+        "openspec/changes/0118_03_script-review-stage-records/brainstorm.md",
+        "openspec/changes/0118_03_script-review-stage-records/design.md",
+        "openspec/changes/0118_03_script-review-stage-records/effort.md",
+        "openspec/changes/0118_03_script-review-stage-records/proposal.md",
+        "openspec/changes/0118_03_script-review-stage-records/specs/review-loop/spec.md",
+        "openspec/changes/0118_03_script-review-stage-records/specs/stage-records/spec.md",
+        "openspec/changes/0118_03_script-review-stage-records/tasks.md",
+        "openspec/changes/0118_03_script-review-stage-records/tldr.md",
+        "openspec/changes/0118_04_script-review-tally/brainstorm.md",
+        "openspec/changes/0118_04_script-review-tally/design.md",
+        "openspec/changes/0118_04_script-review-tally/effort.md",
+        "openspec/changes/0118_04_script-review-tally/proposal.md",
+        "openspec/changes/0118_04_script-review-tally/specs/review-cycle-tally/spec.md",
+        "openspec/changes/0118_04_script-review-tally/specs/review-loop/spec.md",
+        "openspec/changes/0118_04_script-review-tally/specs/review-tally-format/spec.md",
+        "openspec/changes/0118_04_script-review-tally/tasks.md",
+        "openspec/changes/0118_04_script-review-tally/tldr.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/brainstorm.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/design.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/effort.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/proposal.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/manual-task-rubric/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/prompt-compaction/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/review-loop/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/specs/skill-contract/spec.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/tasks.md",
+        "openspec/changes/0118_05_split-review-loop-by-kind/tldr.md",
+        "scripts/ptp-stage-record.js"
+      ],
+      "contract": [
+        "design.md",
+        "proposal.md",
+        "specs/stage-records/spec.md",
+        "tasks.md"
+      ]
+    },
+    "inputs": {
+      "baseBranch": "master",
+      "mergeBase": "d5e80e30cc70b7a64b2e8d18f7f0ebf436582b34",
+      "footprintDigest": "fe4f115cb5504f7c449ab06b0e32ff3363785cba469659706395e56aa0fca9a7",
+      "trackedDigest": "faa85920c43e4d6518cc129e9bf73c071e3cbb164d0cfc8cfd690360a1fbd65e",
+      "untrackedDigest": "888ab00fd6acff69c4730b1ee9c09c9b7138528baa5e56b98a3dbaf8c4f6f9d8",
+      "contractDigest": "f8a5874383e85718eb716e7a99a9b23f0abd38492a3612ab08098b08d4115d04"
+    }
+  }
+}

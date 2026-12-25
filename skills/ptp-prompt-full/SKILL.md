@@ -82,8 +82,8 @@ the run builds. It carries no learned insights, so no part (j).
 
 Phase 1 runs the main agent. Phase 2 runs the reviewer agent, only when Phase 1 ended `DONE` and the
 gate decision permits it. It takes the `promptText` Phase 1 returned and fresh loop state. The phase
-order, the gate and the combined states follow `skills/ptp-review-brainstorm-full/SKILL.md`. The tally
-merge follows `ptp-review-loop`'s *Combined review tally*. There is no combined marker write, because
+order, the gate and the combined states follow `skills/ptp-review-brainstorm-full/SKILL.md`. The two
+tallies are merged through the `tally` call, per `ptp-review-loop`'s *Combined review tally*. There is no combined marker write, because
 there is no change folder.
 
 **Return.** The run returns the final text, the combined state, the open findings, the merged tally
@@ -130,8 +130,8 @@ text of the restatement run without its `## Lesson insights` section. A capped o
 relays it. The first two combined states are green. Every other state in the last two rows also lists
 the open findings.
 
-The tally prints in the format of `skills/ptp-review-loop/references/review-tally-table.md`. When the
-review run returned no tally, print `Review tally: unknown`.
+The table comes from the `tally` call (`skills/ptp-review-loop/references/review-tally-table.md`), with
+`change` set to `prompt` and the state above as `terminalState`. When the review run returned no tally, print `Review tally: unknown`.
 
 ## Lesson
 

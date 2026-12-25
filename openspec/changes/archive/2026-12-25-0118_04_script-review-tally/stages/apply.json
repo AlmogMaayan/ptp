@@ -1,0 +1,84 @@
+{
+  "kind": "apply",
+  "terminalState": "completed",
+  "timestamp": "2026-12-25T18:36:40Z",
+  "tasksChecked": 15,
+  "tasksTotal": 15,
+  "validationPassed": true,
+  "writer": "ptp-apply-agent",
+  "dispatch": {
+    "model": "opus",
+    "effort": "medium"
+  },
+  "tests": [
+    {
+      "task": "1.2",
+      "test": "node scripts/ptp-apply-role-tests.js",
+      "red": "node scripts/ptp-apply-role-tests.js -> failed: 13 new rows, before the callers changed",
+      "green": "node scripts/ptp-apply-role-tests.js -> passed"
+    },
+    {
+      "task": "1.3",
+      "test": "node scripts/ptp-skill-behavior-tests.js",
+      "red": "node scripts/ptp-skill-behavior-tests.js -> failed: 5 new or repointed ids, before the review loop changed",
+      "green": "node scripts/ptp-skill-behavior-tests.js -> passed"
+    },
+    {
+      "task": "2.1",
+      "test": "node scripts/ptp-stage-record.js --self-test",
+      "red": "node scripts/ptp-stage-record.js --self-test -> failed: unknown job: tally (8 cases)",
+      "green": "node scripts/ptp-stage-record.js --self-test -> passed"
+    },
+    {
+      "task": "2.2",
+      "test": "node scripts/ptp-stage-record.js --self-test",
+      "red": "node scripts/ptp-stage-record.js --self-test -> failed: unknown flag: --table (10 cases)",
+      "green": "node scripts/ptp-stage-record.js --self-test -> passed"
+    },
+    {
+      "task": "3.1",
+      "exempt": "prose contract",
+      "reader": "callers that print a tally"
+    },
+    {
+      "task": "3.2",
+      "exempt": "prose contract",
+      "reader": "loop runs"
+    },
+    {
+      "task": "3.3",
+      "exempt": "prose contract",
+      "reader": "loop runs"
+    },
+    {
+      "task": "3.4",
+      "exempt": "prose contract",
+      "reader": "loop runs that halt on size"
+    },
+    {
+      "task": "4.1",
+      "exempt": "prose contract",
+      "reader": "dual-reviewer runs"
+    },
+    {
+      "task": "4.2",
+      "exempt": "prose contract",
+      "reader": "the ptp-review agent"
+    },
+    {
+      "task": "4.3",
+      "exempt": "prose contract",
+      "reader": "/ptp:full and /ptp:full-plan runs"
+    },
+    {
+      "task": "4.4",
+      "exempt": "prose contract",
+      "reader": "runs of these commands"
+    },
+    {
+      "task": "5.1",
+      "exempt": "prose contract",
+      "reader": "changelog readers"
+    }
+  ]
+}

@@ -6,12 +6,12 @@
     { "id": "tdd-vague-still-dropped", "kind": "requires", "pattern": "vague\\s+`?needs\\s+more\\s+tests`?[\\s\\S]{0,240}still\\s+dropped", "why": "a vague `needs more tests` finding carrying no spec-requirement pointer is still dropped under tdd=mandatory, exactly as under advisory" },
     { "id": "fix-inline-codex-routes-to-main", "kind": "requires", "pattern": "`roles\\.main = codex` the Claude reviewer holding the loop context edits \\*\\*nothing\\*\\*[\\s\\S]{0,120}the fix is performed by the \\*\\*Codex main\\*\\* via the write-capable `codex exec`", "why": "under fixDispatch=inline at roles.main=codex the Claude reviewer edits nothing and the Codex main performs the fix via the write-capable codex exec shell-out" },
     { "id": "fix-inline-claude-byte-identical", "kind": "requires", "pattern": "`roles\\.main = claude` \\(the default\\) it fixes \\*\\*in the running Claude session\\*\\*[\\s\\S]{0,900}\\*\\*byte-identical\\*\\* to the behavior before this change", "why": "under fixDispatch=inline at roles.main=claude the fix is performed in the running Claude session and the direction is byte-identical to the pre-change behavior" },
-    { "id": "brainstorm-decision-quality-pointer", "kind": "requires", "pattern": "decision-quality checks A-D", "why": "the brainstorm kind points at the decision-quality checks" },
+    { "id": "brainstorm-decision-quality-pointer", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "decision-quality checks A-D", "why": "the brainstorm kind points at the decision-quality checks" },
     { "id": "brainstorm-no-old-parenthetical", "kind": "forbids", "pattern": "semantic-sufficiency check \\(existence", "why": "the old parenthetical is replaced by the pointer" }
-    ,{ "id": "scout-map-outside-required-set", "kind": "requires", "pattern": "Scout map \\(kind .brainstorm.\\)[\\s\\S]{0,300}outside the required set", "why": "a forwarded scout map is prompt context outside the required set" }
-    ,{ "id": "scout-map-never-evidence", "kind": "requires", "pattern": "never a finding.s evidence", "why": "a forwarded map is never a finding's evidence" }
-    ,{ "id": "scout-map-absent-unchanged", "kind": "requires", "pattern": "With no map the payload is unchanged", "why": "with no map the payload is unchanged" }
-    ,{ "id": "brainstorm-required-set-unchanged", "kind": "requires", "pattern": "Inline exactly the required set: .brainstorm\\.md. and the cited source excerpts, and no .openspec validate. result", "why": "the brainstorm required set is unchanged" }
+    ,{ "id": "scout-map-outside-required-set", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "Scout map[\\s\\S]{0,300}outside the required set", "why": "a forwarded scout map is prompt context outside the required set" }
+    ,{ "id": "scout-map-never-evidence", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "never a finding.s evidence", "why": "a forwarded map is never a finding's evidence" }
+    ,{ "id": "scout-map-absent-unchanged", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "With no map the payload is unchanged", "why": "with no map the payload is unchanged" }
+    ,{ "id": "brainstorm-required-set-unchanged", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "Inline exactly the required set: .brainstorm\\.md. and the cited source excerpts, and no .openspec validate. result", "why": "the brainstorm required set is unchanged" }
     ,{ "id": "final-pass-fix-check-pointer", "kind": "requires", "pattern": "iteration == MAX_ITERATIONS[\\s\\S]{0,200}final-pass-fix-check\\.md", "why": "step (i) sends the last allowed pass to the final-pass fix check" }
     ,{ "id": "cap-not-split-evidence", "kind": "forbids", "pattern": "evidence the change is too large", "why": "reaching the cap is no longer treated as evidence the change is too large" }
     ,{ "id": "fix-diff-never-git-diff", "kind": "requires", "file": "references/final-pass-fix-check.md", "pattern": "never taken from .git diff.", "why": "the fix diff is never taken from git diff" }
@@ -29,7 +29,7 @@
     ,{ "id": "open-findings-returned", "kind": "requires", "pattern": "deferMarker = true[\\s\\S]{0,700}openFindings", "why": "a deferred-marker phase returns the open findings" }
     ,{ "id": "tally-size-halt-return", "kind": "requires", "file": "references/review-cycle-tally.md", "pattern": "at every terminal state, `ARTIFACT BUDGET EXCEEDED` included", "why": "a size halt returns its tally" }
     ,{ "id": "capped-not-from-candidates", "kind": "requires", "file": "references/review-cycle-tally.md", "pattern": "never from `fixed_candidates`", "why": "capped counts open findings, not candidates" }
-    ,{ "id": "tally-before-size-check", "kind": "requires", "pattern": "accumulate this iteration's cycle[\\s\\S]*Size measurement", "why": "a halting pass is tallied before the size check" }
+    ,{ "id": "tally-before-size-check", "kind": "requires", "pattern": "\\n### \\(h\\) Verify\\n(?:(?!\\n### )[\\s\\S])*record\\s+this\\s+iteration's\\s+five\\s+counts(?:(?!\\n### )[\\s\\S])*Size measurement", "why": "a halting pass is tallied before the size check" }
     ,{ "id": "tally-no-two-state-return", "kind": "forbids", "pattern": "at both `DONE` and `ITERATION CAP REACHED`", "why": "the tally is returned at every terminal state" }
     ,{ "id": "size-repair-pointer", "kind": "requires", "pattern": "Size measurement[\\s\\S]{0,700}references/size-repair\\.md", "why": "step (h) sends a size breach to the size repair" }
     ,{ "id": "size-repair-growth-route", "kind": "requires", "file": "references/bounded-review.md", "pattern": "growing rounds\\)\\.[\\s\\S]{0,120}the size repair in `size-repair\\.md` before any halt", "why": "a breach by either condition goes to the size repair before the halt" }
@@ -52,12 +52,33 @@
     ,{ "id": "size-repair-lost-fact-no-carry-over", "kind": "requires", "file": "references/size-repair.md", "pattern": "\\| \\(d\\) \\| a finding that the trim removed a required fact is never a carry-over", "why": "a rejection made before the trim cannot hide a fact the trim lost" }
     ,{ "id": "trimmed-documents-input", "kind": "requires", "pattern": "\\n## Inputs\\n(?:(?!\\n## )[\\s\\S])*\\n\\| `trimmedDocuments` \\|", "why": "the loop takes the documents an earlier run trimmed" }
     ,{ "id": "trimmed-documents-outcome", "kind": "requires", "pattern": "deferMarker = true[\\s\\S]{0,700}`openFindings` and `trimmedDocuments`", "why": "a deferred-marker phase returns the documents it trimmed" }
-    ,{ "id": "check-call-main-pass", "kind": "requires", "pattern": "\\n- `ptp` / `artifact`[^\\n]*ptp-check\\.js", "why": "the main artifact pass runs the check script" }
-    ,{ "id": "check-call-codex-pass", "kind": "requires", "pattern": "\\n- `codex` / `artifact`[^\\n]*ptp-check\\.js", "why": "the caller runs the check script for a Codex artifact pass" }
-    ,{ "id": "check-call-verify", "kind": "requires", "pattern": "\\n- `kind=artifact`[^\\n]*ptp-check\\.js", "why": "step (h) verifies an artifact round with the check script" }
+    ,{ "id": "check-call-main-pass", "kind": "requires", "file": "references/artifact-kind.md", "pattern": "\\n- `ptp`:[^\\n]*ptp-check\\.js", "why": "the main artifact pass runs the check script" }
+    ,{ "id": "check-call-codex-pass", "kind": "requires", "file": "references/artifact-kind.md", "pattern": "\\n- `codex`:[^\\n]*ptp-check\\.js", "why": "the caller runs the check script for a Codex artifact pass" }
+    ,{ "id": "check-call-verify", "kind": "requires", "file": "references/artifact-kind.md", "pattern": "\\n## Verify \\(step \\(h\\)\\)\\n(?:(?!\\n## )[\\s\\S])*ptp-check\\.js", "why": "step (h) verifies an artifact round with the check script" }
     ,{ "id": "check-sizes-from-rows", "kind": "requires", "file": "references/bounded-review.md", "pattern": "ptp-check\\.js[\\s\\S]*counts\\s+the\\s+words\\s+itself", "why": "sizes come from the rows, and the loop counts a missing one" }
     ,{ "id": "check-sizes-only-brainstorm", "kind": "requires", "file": "references/bounded-review.md", "pattern": "--sizes-only", "why": "a brainstorm is measured without validation" }
     ,{ "id": "check-sizes-only-trim", "kind": "requires", "file": "references/size-repair.md", "pattern": "measures again[^\\n]*--sizes-only", "why": "a trim is measured without validation" }
+    ,{ "id": "stage-script-call", "kind": "requires", "pattern": "ptp-stage-record\\.js write --folder", "why": "the loop writes its record with the stage-record script" }
+    ,{ "id": "stage-no-own-script", "kind": "requires", "pattern": "Never\\s+write\\s+your\\s+own\\s+script\\s+for\\s+a\\s+record", "why": "no agent writes a script of its own for a record" }
+    ,{ "id": "stage-no-temp-steps", "kind": "forbids", "pattern": "uniquely named temp|replace-if-exists|write-temp-then-rename", "why": "the script owns the atomic write" }
+    ,{ "id": "stage-no-old-example", "kind": "forbids", "pattern": "\"fingerprint\":\\s*\\{", "why": "the version 1 example is gone" }
+    ,{ "id": "stage-no-fingerprint-file", "kind": "forbids", "pattern": "code-marker-fingerprint", "why": "the script owns the fingerprint computation" }
+    ,{ "id": "stage-skip-rules-cite-spec", "kind": "forbids", "file": "references/code-marker-skip-eligibility.md", "pattern": "Code-marker fingerprint", "why": "the skip rules cite the spec, not a deleted section" }
+    ,{ "id": "tally-script-call", "kind": "requires", "pattern": "ptp-stage-record\\.js tally", "why": "the script adds the counts" }
+    ,{ "id": "tally-table-call", "kind": "requires", "file": "references/review-tally-table.md", "pattern": "tally --table", "why": "the script draws the table" }
+    ,{ "id": "tally-table-no-format", "kind": "forbids", "file": "references/review-tally-table.md", "pattern": "right-aligned", "why": "the spec and the script own the table format" }
+    ,{ "id": "tally-no-hand-sum", "kind": "forbids", "file": "references/review-cycle-tally.md", "pattern": "by addition", "why": "no agent adds the counts by hand" }
+    ,{ "id": "kind-load-one", "kind": "requires", "pattern": "exactly one kind file", "why": "a run loads only the file of its own kind" }
+    ,{ "id": "kind-no-payload", "kind": "forbids", "pattern": "First-iteration payload", "why": "the payload rules live in the kind files" }
+    ,{ "id": "kind-no-old-key-file", "kind": "forbids", "pattern": "stable-finding-key", "why": "each kind file holds its own finding key" }
+    ,{ "id": "kind-key-code", "kind": "requires", "file": "references/code-kind.md", "pattern": "line_range_bucket[\\s\\S]*<unlabeled>", "why": "the code key and its value for an unrankable severity" }
+    ,{ "id": "kind-key-artifact", "kind": "requires", "file": "references/artifact-kind.md", "pattern": "## Finding key[\\s\\S]*artifact_filename", "why": "the artifact key" }
+    ,{ "id": "kind-key-brainstorm", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "## Finding key[\\s\\S]*artifact_filename", "why": "the brainstorm key, written out in full" }
+    ,{ "id": "kind-key-prompt", "kind": "requires", "file": "references/prompt-kind.md", "pattern": "## Finding key[\\s\\S]*artifact_filename", "why": "the prompt key, written out in full" }
+    ,{ "id": "kind-no-apply", "kind": "requires", "file": "references/code-kind.md", "pattern": "\\*\\*Never\\*\\* invoke `/ptp:apply`", "why": "a code fix never runs the apply command" }
+    ,{ "id": "kind-no-plan", "kind": "requires", "file": "references/artifact-kind.md", "pattern": "\\*\\*Never\\*\\* regenerate artifacts via `/ptp:plan`", "why": "an artifact fix never regenerates the plan" }
+    ,{ "id": "kind-no-brainstorm", "kind": "requires", "file": "references/brainstorm-kind.md", "pattern": "\\*\\*Never\\*\\* regenerate the brainstorm via `/ptp:brainstorm`", "why": "a brainstorm fix never regenerates the brainstorm" }
+    ,{ "id": "brainstorm-no-old-parenthetical-kind", "kind": "forbids", "file": "references/brainstorm-kind.md", "pattern": "semantic-sufficiency check \\(existence", "why": "the brainstorm file does not restate the sufficiency list" }
   ]
 }
 ```

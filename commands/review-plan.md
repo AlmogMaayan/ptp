@@ -81,8 +81,8 @@ pipe it to `codex exec -s read-only` over stdin per *Role resolution* above.
 
    This file is the **single author** of the artifact rubric. Every other artifact-review surface —
    `commands/review-plan-loop.md`, `commands/review-plan-full.md`, `commands/codex-review-plan.md`,
-   `commands/codex-review-plan-loop.md`, and the `artifact` dispatch bullets of
-   `skills/ptp-review-loop/SKILL.md` — **references** the two closed lists below and never restates
+   `commands/codex-review-plan-loop.md`, and the review pass of
+   `skills/ptp-review-loop/references/artifact-kind.md` — **references** the two closed lists below and never restates
    them.
 
    **Order of the pass.** Per iteration, run exactly this, in this order:

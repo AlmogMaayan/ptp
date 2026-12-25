@@ -23,6 +23,8 @@ invoking the loop; if `codex` is absent, **STOP** and tell the user to install `
 
 Invoke the `ptp-review-loop` skill (`skills/ptp-review-loop/SKILL.md`).
 
+The rules of this kind are in `skills/ptp-review-loop/references/artifact-kind.md`, which applies the rubric of `commands/review-plan.md`, its `tasks.md` quality with the banned-manual-task check included.
+
 ## Report
 
 Report the change id where the command resolved one, the resulting state, any failures, and the next command to run.
